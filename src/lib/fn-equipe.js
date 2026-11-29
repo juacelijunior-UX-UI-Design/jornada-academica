@@ -60,6 +60,8 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     ]);
     return {
       ok: true,
+      pode_remover_contas: context.user.role === "admin",
+      usuario_atual_id: context.user.id,
       membros: membros.map((m) => ({
         id: m.id,
         nome: m.nome,

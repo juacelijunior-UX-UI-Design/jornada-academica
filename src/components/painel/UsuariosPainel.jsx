@@ -8,6 +8,7 @@ import { PERFIS } from "@/lib/perfis";
 import EquipeForm from "@/components/painel/EquipeForm";
 import EquipeLista from "@/components/painel/EquipeLista";
 import SolicitacoesCheckin from "@/components/painel/SolicitacoesCheckin";
+import RemoverConta from "@/components/painel/RemoverConta";
 
 const ABAS = [
   { id: "pedidos", titulo: "Monitores", Icone: ScanLine },
@@ -113,8 +114,8 @@ export default function UsuariosPainel() {
                 {data.contas.length} conta(s) no site. Para dar acesso ao painel, use a aba Equipe.
               </p>
               <p className="jr-legenda mt-1">
-                Para excluir um login, use <strong>App Users</strong> no painel do Base44. Para liberar uma nova
-                inscrição, apague a inscrição na aba Inscrições.
+                Administradores do aplicativo podem remover contas pelos botões abaixo. Isso mantém inscrições,
+                presenças e certificados. Para liberar uma nova inscrição, use a aba Inscrições.
               </p>
             </div>
             <label className="relative w-full sm:w-72">
@@ -150,6 +151,9 @@ export default function UsuariosPainel() {
                         <span className="rounded-full bg-[#e9effc] px-2.5 py-0.5 font-semibold text-navy">{PERFIS[perfil]}</span>
                       ) : (
                         <span className="rounded-full bg-[#eef1f8] px-2.5 py-0.5 font-semibold text-tinta-suave">Sem perfil de equipe</span>
+                      )}
+                      {data.pode_remover_contas && (
+                        <RemoverConta conta={c} propria={c.id === data.usuario_atual_id} />
                       )}
                     </span>
                   </li>
