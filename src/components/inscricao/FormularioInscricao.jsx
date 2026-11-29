@@ -68,6 +68,7 @@ export default function FormularioInscricao({ aberta, motivo }) {
   const [arquivo, setArquivo] = useState(null);
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState("");
+  const [precisaEntrar, setPrecisaEntrar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState(null);
 
@@ -89,6 +90,7 @@ export default function FormularioInscricao({ aberta, motivo }) {
     evento.preventDefault();
     if (enviando) return;
     setErroGeral("");
+    setPrecisaEntrar(false);
     const locais = validarInscricao({ ...form, arquivo });
     if (Object.keys(locais).length) {
       setErros(locais);
@@ -134,6 +136,7 @@ export default function FormularioInscricao({ aberta, motivo }) {
           focarPrimeiro(resposta.erros);
         }
         if (resposta.erro) setErroGeral(resposta.erro);
+        setPrecisaEntrar(Boolean(resposta.precisa_entrar));
         return;
       }
       setResultado(resposta.participante);
@@ -195,7 +198,14 @@ export default function FormularioInscricao({ aberta, motivo }) {
 
           {erroGeral && (
             <div className="jr-alerta jr-alerta-erro mb-6" role="alert">
-              {erroGeral}
+              <div>
+                <p className="m-0">{erroGeral}</p>
+                {precisaEntrar && (
+                  <Link to="/login" className="mt-1.5 inline-flex font-semibold underline">
+                    Entrar no site
+                  </Link>
+                )}
+              </div>
             </div>
           )}
 

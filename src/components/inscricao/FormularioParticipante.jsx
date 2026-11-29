@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, CheckCircle2, Info, Loader2, QrCode, ShoppingBasket, Ticket, UserCheck, UserPlus } from "lucide-react";
+import { ArrowRight, CheckCircle2, Info, Loader2, QrCode, ShoppingBasket, UserCheck, UserPlus } from "lucide-react";
 import Campo from "@/components/inscricao/Campo";
 import IngressoCard from "@/components/ingresso/IngressoCard";
 import { CARGA_HORARIA_PARTICIPANTE } from "@/lib/evento";
@@ -146,16 +146,10 @@ export default function FormularioParticipante() {
         <div id="aviso-ja-inscrito" className="mt-5 overflow-hidden rounded-xl border border-[#b7c8f0]" role="status">
           <div className="flex items-start gap-3 bg-[#e9effc] px-4 py-3.5">
             <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-navy text-amarelo">
-              {jaInscrito.tipo === "submissao" ? (
-                <Ticket className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Info className="h-5 w-5" aria-hidden="true" />
-              )}
+              <Info className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <strong className="block font-heading text-[1.02rem] text-navy">
-                {jaInscrito.tipo === "submissao" ? "Você já está inscrito no evento" : "Você já é participante"}
-              </strong>
+              <strong className="block font-heading text-[1.02rem] text-navy">Já existe uma inscrição com estes dados</strong>
               <p className="m-0 mt-1 text-[0.92rem] leading-snug text-tinta">{jaInscrito.texto}</p>
             </div>
           </div>

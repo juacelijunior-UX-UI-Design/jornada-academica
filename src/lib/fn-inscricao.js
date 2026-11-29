@@ -17,11 +17,25 @@ import {
 } from "@/lib/validacao";
 import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
 import { motivoInscricoesFechadas, obterConfiguracao, todos } from "@/lib/jornada.server";
+import { ipDoPedido, permitir } from "@/lib/limite.server";
 
 const soDigitosOuVazio = (v) => (typeof v === "string" ? v : "");
 
+// Mensagem única: não diz qual dado coincidiu nem que tipo de inscrição já existe.
+const JA_INSCRITO =
+  "Já existe uma inscrição com estes dados. Use o QR Code que enviamos por e-mail ou acesse Minha inscrição, entrando com o mesmo e-mail.";
+const JA_EXISTE_SUBMISSAO =
+  "Já existe uma inscrição com estes dados. Para transformá-la em submissão, entre no site com o mesmo e-mail da inscrição e informe o mesmo CPF. Para ver seu ingresso, acesse Minha inscrição.";
+const MUITAS_TENTATIVAS =
+  "Recebemos muitas inscrições deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente.";
+
 // Inscrição pública de trabalho. Valida tudo de novo no servidor antes de gravar.
 export const criarInscricao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  // A inscrição é pública, mas limitada por origem: evita criação em massa de registros e e-mails pelo Gmail do evento.
+  if (!permitir(`inscricao:${ipDoPedido()}`, 20, 60 * 60 * 1000)) {
+    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
+  }
+
   const base44 = context.getBase44().asServiceRole;
   const config = await obterConfiguracao(base44);
 
@@ -53,23 +67,22 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
   const converter =
     porCpf && porEmail && porCpf.id === porEmail.id && porCpf.tipo === "participante" ? porCpf : null;
 
+  // Converter é alterar a inscrição de alguém: CPF e e-mail digitados não provam posse.
+  // Só a conta logada com esse mesmo e-mail pode converter.
+  if (converter) {
+    const dono = await context
+      .getBase44()
+      .auth.me()
+      .catch(() => null);
+    if (String(dono?.email || "").trim().toLowerCase() !== email) {
+      return { ok: false, precisa_entrar: true, erro: JA_EXISTE_SUBMISSAO };
+    }
+  }
+
+  // Mesma resposta nos dois caminhos: quem já tem inscrição não descobre, pela resposta,
+  // se o par CPF + e-mail corresponde a uma inscrição de participante ou a um trabalho.
   if (!converter && (porCpf || porEmail)) {
-    const dup = {};
-    const avisoParticipante =
-      "Use o mesmo CPF e o mesmo e-mail da sua inscrição de participante para transformá-la em submissão.";
-    if (porCpf) {
-      dup.cpf =
-        porCpf.tipo === "participante"
-          ? `Este CPF já tem inscrição de participante com outro e-mail. ${avisoParticipante}`
-          : "Este CPF já tem um trabalho submetido. Cada pessoa pode submeter um trabalho.";
-    }
-    if (porEmail) {
-      dup.email =
-        porEmail.tipo === "participante"
-          ? `Este e-mail já tem inscrição de participante com outro CPF. ${avisoParticipante}`
-          : "Este e-mail já tem um trabalho submetido. Cada pessoa pode submeter um trabalho.";
-    }
-    return { ok: false, erros: dup };
+    return { ok: false, precisa_entrar: true, erro: JA_EXISTE_SUBMISSAO };
   }
 
   const dadosSubmissao = {
@@ -127,6 +140,11 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
 // Inscrição de participante (ouvinte, sem trabalho): nome, CPF, telefone e e-mail.
 // Vale também depois do período de submissão, para quem só vai assistir.
 export const criarParticipacao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  // Mesmo limite por origem da submissão: a inscrição pública não serve para criar registros em massa.
+  if (!permitir(`participacao:${ipDoPedido()}`, 20, 60 * 60 * 1000)) {
+    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
+  }
+
   const base44 = context.getBase44().asServiceRole;
 
   const erros = validarParticipante(data || {});
@@ -138,23 +156,9 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
   const jaExiste = await todos(base44.entities.Participante.list("-created_date"));
   const existente =
     jaExiste.find((p) => p.cpf === cpf) || jaExiste.find((p) => String(p.email).toLowerCase() === email);
-  if (existente) {
-    // Uma inscrição por pessoa: quem já submeteu (ou já é participante) usa o QR Code que já tem.
-    const porCpf = existente.cpf === cpf;
-    const dado = porCpf ? "este CPF" : "este e-mail";
-    if (existente.tipo !== "participante") {
-      return {
-        ok: false,
-        ja_inscrito: "submissao",
-        erro: `Você já tem um trabalho submetido com ${dado}. Sua inscrição já vale para todas as atividades do evento: use o QR Code que enviamos por e-mail ou acesse Minha inscrição.`,
-      };
-    }
-    return {
-      ok: false,
-      ja_inscrito: "participante",
-      erro: `Já existe uma inscrição de participante com ${dado}. Use o QR Code que enviamos por e-mail ou acesse Minha inscrição.`,
-    };
-  }
+  // Uma inscrição por pessoa. A resposta é sempre a mesma, sem revelar qual dado coincidiu
+  // nem se a inscrição existente é de participante ou de trabalho.
+  if (existente) return { ok: false, ja_inscrito: "existente", erro: JA_INSCRITO };
 
   const criado = await base44.entities.Participante.create({
     tipo: "participante",
