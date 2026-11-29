@@ -112,6 +112,10 @@ export default function UsuariosPainel() {
               <p className="jr-legenda">
                 {data.contas.length} conta(s) no site. Para dar acesso ao painel, use a aba Equipe.
               </p>
+              <p className="jr-legenda mt-1">
+                Para excluir um login, use <strong>App Users</strong> no painel do Base44. Para liberar uma nova
+                inscrição, apague a inscrição na aba Inscrições.
+              </p>
             </div>
             <label className="relative w-full sm:w-72">
               <span className="sr-only">Buscar conta</span>
