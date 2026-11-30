@@ -1,8 +1,31 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Award, CalendarCheck, Clock, Loader2, Search, UserCheck, Users } from "lucide-react";
+import { Award, CalendarCheck, Clock, Globe, Loader2, Search, Send, Ticket, UserCheck, Users } from "lucide-react";
 import CartaoFaixa from "@/components/painel/CartaoFaixa";
+
+// Tipo de inscrição de cada pessoa: submeteu trabalho (aluno ou público externo) ou é participante.
+const TIPOS = {
+  aluno: { Icone: Send, texto: "Submissão · Aluno", curto: "Submissão", classe: "border-[#c7cdfa] bg-[#eef0ff] text-[#3b2fb0]" },
+  externo: { Icone: Globe, texto: "Submissão · Externo", curto: "Submissão", classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]" },
+  participante: { Icone: Ticket, texto: "Participante", curto: "Participante", classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]" },
+};
+const FILTROS_TIPO = [
+  { id: "", texto: "Todos" },
+  { id: "submissao", texto: "Submeteram trabalho" },
+  { id: "participante", texto: "Participantes" },
+];
+const formatoTexto = (f) => (f === "banner" ? "Banner" : f ? "Comunicação oral" : "");
+
+function SeloTipo({ p }) {
+  const t = TIPOS[p.tipo] || TIPOS.aluno;
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.78rem] font-semibold ${t.classe}`}>
+      <t.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+      {t.texto}
+    </span>
+  );
+}
 
 // Número da chamada (inscritos, presentes...), em quadrinho.
 function Indicador({ Icone, rotulo, valor, texto = false }) {
@@ -51,6 +74,7 @@ export default function ChamadaPainel() {
   const [selecionados, setSelecionados] = useState(() => new Set());
   const [idsCpf, setIdsCpf] = useState(null);
   const [salvando, setSalvando] = useState(false);
+  const [tipo, setTipo] = useState("");
 
   const sessoes = data?.sessoes ?? [];
   const participantes = useMemo(() => data?.participantes ?? [], [data]);
@@ -89,17 +113,28 @@ export default function ChamadaPainel() {
     };
   }, [busca, buscarCpfServer]);
 
+  const contagemTipo = useMemo(() => {
+    const participante = participantes.filter((p) => p.tipo === "participante").length;
+    return { "": participantes.length, participante, submissao: participantes.length - participante };
+  }, [participantes]);
+
   const visiveis = useMemo(() => {
     const termo = norm(busca.trim());
     const digitos = busca.replace(/\D/g, "");
-    if (!termo) return participantes;
-    return participantes.filter(
+    const base =
+      tipo === "participante"
+        ? participantes.filter((p) => p.tipo === "participante")
+        : tipo === "submissao"
+          ? participantes.filter((p) => p.tipo !== "participante")
+          : participantes;
+    if (!termo) return base;
+    return base.filter(
       (p) =>
         norm(p.nome).includes(termo) ||
         (digitos && String(p.matricula ?? "").includes(digitos)) ||
         (idsCpf?.has(p.id) ?? false)
     );
-  }, [participantes, busca, idsCpf]);
+  }, [participantes, busca, idsCpf, tipo]);
 
   const pendentesSelecionados = [...selecionados].filter((id) => !presentes.has(id));
 
@@ -234,6 +269,33 @@ export default function ChamadaPainel() {
       </CartaoFaixa>
 
       <div className="jr-card overflow-hidden">
+        <div role="group" aria-label="Filtrar por tipo de inscrição" className="flex flex-wrap items-center gap-2 border-b border-linea bg-fundo/40 px-4 py-3">
+          <span className="mr-1 text-[0.8rem] font-bold uppercase tracking-[0.08em] text-tinta-suave">Tipo:</span>
+          {FILTROS_TIPO.map((f) => {
+            const ativo = tipo === f.id;
+            return (
+              <button
+                key={f.id || "todos"}
+                type="button"
+                aria-pressed={ativo}
+                onClick={() => {
+                  setTipo(f.id);
+                  setSelecionados(new Set());
+                }}
+                className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[0.88rem] font-semibold transition ${
+                  ativo ? "border-navy bg-navy text-white" : "border-linea bg-white text-navy hover:bg-fundo"
+                }`}
+              >
+                {f.id === "submissao" && <Send className="h-3.5 w-3.5" aria-hidden="true" />}
+                {f.id === "participante" && <Ticket className="h-3.5 w-3.5" aria-hidden="true" />}
+                {f.texto}
+                <span className={`rounded-full px-1.5 text-[0.75rem] ${ativo ? "bg-white/20" : "bg-fundo text-tinta-suave"}`}>
+                  {contagemTipo[f.id]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-linea p-4">
           <p className="mb-0 text-[0.95rem] font-semibold text-navy">
             {pendentesSelecionados.length
@@ -279,8 +341,10 @@ export default function ChamadaPainel() {
                     <span className="min-w-0 flex-1">
                       <span className="block break-words font-medium text-navy">{p.nome}</span>
                       <span className="block text-[0.85rem] text-tinta-suave">
-                        {p.matricula || "—"}
-                        {p.curso ? ` · ${p.curso}` : ""}
+                        {[p.matricula, p.curso, p.tipo !== "participante" && formatoTexto(p.formato)].filter(Boolean).join(" · ") || "—"}
+                      </span>
+                      <span className="mt-1 block">
+                        <SeloTipo p={p} />
                       </span>
                     </span>
                     <span
@@ -296,7 +360,7 @@ export default function ChamadaPainel() {
             })}
           </ul>
           <div className="hidden overflow-x-auto rounded-lg md:block">
-            <table className="w-full min-w-[38rem] border-collapse text-left">
+            <table className="w-full min-w-[46rem] border-collapse text-left">
               <caption className="sr-only">
                 Participantes da sessão {sessao?.titulo}
               </caption>
@@ -306,6 +370,7 @@ export default function ChamadaPainel() {
                     <span className="sr-only">Selecionar</span>
                   </th>
                   <th scope="col" className="px-4 py-2.5">Nome</th>
+                  <th scope="col" className="px-4 py-2.5">Inscrição</th>
                   <th scope="col" className="px-4 py-2.5">Matrícula</th>
                   <th scope="col" className="px-4 py-2.5">Curso</th>
                   <th scope="col" className="px-4 py-2.5">Presença</th>
@@ -327,6 +392,12 @@ export default function ChamadaPainel() {
                         />
                       </td>
                       <td className="px-4 py-3 font-medium text-navy">{p.nome}</td>
+                      <td className="px-4 py-3">
+                        <SeloTipo p={p} />
+                        {p.tipo !== "participante" && p.formato && (
+                          <span className="mt-1 block text-[0.78rem] text-tinta-suave">{formatoTexto(p.formato)}</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-tinta">{p.matricula || "—"}</td>
                       <td className="px-4 py-3 text-tinta">{p.curso || "—"}</td>
                       <td className="px-4 py-3">
