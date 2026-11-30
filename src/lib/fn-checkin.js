@@ -130,6 +130,55 @@ export const listarSolicitacoesCheckin = createServerFn({ method: "GET" })
     };
   });
 
+// Corrige os dados de uma inscrição de monitor (só o administrador).
+// Se o pedido já foi aprovado, o cadastro na equipe acompanha o nome e o e-mail novos.
+export const editarSolicitacaoCheckin = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const { perfil } = await acessoDe(base44, context.user);
+    if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores editam as inscrições de monitores." };
+    if (!data?.id) return { ok: false, erro: "Inscrição inválida." };
+
+    let s = null;
+    try {
+      s = await base44.entities.SolicitacaoCheckin.get(data.id);
+    } catch {
+      s = null;
+    }
+    if (!s) return { ok: false, erro: "Inscrição não encontrada." };
+
+    const nome = String(data?.nome || "").trim().replace(/\s+/g, " ").slice(0, 150);
+    const email = String(data?.email || "").trim().toLowerCase().slice(0, 150);
+    const telefone = normalizarTelefone(data?.telefone).slice(0, 11);
+    const matricula = apenasDigitos(data?.matricula).slice(0, 20);
+    const curso = cursoPadrao(data?.curso).slice(0, 100);
+
+    const erros = {};
+    if (nome.split(" ").filter(Boolean).length < 2) erros.nome = "Informe nome e sobrenome.";
+    else if (/\d/.test(nome)) erros.nome = "O nome não pode ter números.";
+    if (!EMAIL.test(email)) erros.email = "E-mail inválido.";
+    if (telefone && telefone.length < 10) erros.telefone = "Informe o telefone com DDD.";
+    if (matricula && matricula.length < 4) erros.matricula = "Matrícula muito curta (somente números).";
+    if (Object.keys(erros).length) return { ok: false, erros };
+
+    const emailAntigo = String(s.email || "").toLowerCase();
+    if (email !== emailAntigo) {
+      const outros = (await todos(base44.entities.SolicitacaoCheckin.filter({ email }))).filter((x) => x.id !== s.id);
+      if (outros.length) return { ok: false, erros: { email: "Já existe uma inscrição de monitor com este e-mail." } };
+    }
+
+    await base44.entities.SolicitacaoCheckin.update(s.id, { nome, email, telefone, matricula, curso });
+
+    if (s.status === "aprovada") {
+      const membros = await todos(base44.entities.Equipe.filter({ email: emailAntigo }));
+      for (const m of membros) {
+        await base44.entities.Equipe.update(m.id, { nome, email });
+      }
+    }
+    return { ok: true };
+  });
+
 // Aprova (vira Monitor de Frequência) ou recusa um pedido.
 export const decidirSolicitacaoCheckin = createServerFn({ method: "POST" })
   .middleware([requireUser])
