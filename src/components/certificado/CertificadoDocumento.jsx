@@ -7,6 +7,9 @@ import { ASSINATURA_CERTIFICADO, FAIXAS, LOGO_JORNADA, LOGO_UNINASSAU } from "@/
 const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados }, ref) {
   const assinatura = ASSINATURA_CERTIFICADO;
   const evento = "6ª Jornada Acadêmica da UNINASSAU Teresina";
+  // Títulos longos (até 200 caracteres) e nomes em duas linhas: a letra diminui para tudo caber na página.
+  const extensao = String(dados.titulo || "").length + (String(dados.nome || "").length > 34 ? 60 : 0);
+  const fonteTexto = extensao > 190 ? 14.5 : extensao > 140 ? 15.5 : extensao > 100 ? 16.5 : 17;
 
   return (
     <div ref={ref} style={{ width: 1123, background: "#ffffff", padding: 0 }}>
@@ -117,7 +120,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
           )}
 
           {dados.apresentou && dados.titulo ? (
-            <p style={{ margin: "20px 0 0", maxWidth: 860, fontSize: 17, lineHeight: 1.6 }}>
+            <p style={{ margin: "18px 0 0", maxWidth: 880, fontSize: fonteTexto, lineHeight: 1.55 }}>
               apresentou o trabalho <strong>“{dados.titulo}”</strong>, na modalidade{" "}
               <strong>{dados.formato}</strong>, na <strong>{evento}</strong>, realizada nos dias{" "}
               <strong>{dados.datas}</strong>, em {dados.local}, com carga horária total de{" "}
