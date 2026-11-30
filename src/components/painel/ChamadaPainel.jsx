@@ -300,7 +300,7 @@ export default function ChamadaPainel() {
           <p className="mb-0 text-[0.95rem] font-semibold text-navy">
             {pendentesSelecionados.length
               ? `${pendentesSelecionados.length} selecionado(s)`
-              : "Nenhum aluno selecionado"}
+              : "Ninguém selecionado"}
           </p>
           <div className="flex w-full flex-wrap gap-2 sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
             <button
