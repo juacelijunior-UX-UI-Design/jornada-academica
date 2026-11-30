@@ -1,21 +1,67 @@
+import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Trash2 } from "lucide-react";
+import { ChevronDown, GraduationCap, Headset, Loader2, ScanLine, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { removerMembro, salvarMembro } from "@/lib/fn-equipe";
 import { PERFIS, PERFIS_EQUIPE } from "@/lib/perfis";
 
+// Cor e ícone de cada perfil: o seletor vira uma etiqueta colorida (continua clicável para trocar).
+const ESTILO_PERFIL = {
+  administrador: { Icone: ShieldCheck, classe: "border-navy bg-navy text-white hover:bg-royal" },
+  suporte: { Icone: Headset, classe: "border-[#b7c8f0] bg-[#e9effc] text-[#0040ce] hover:bg-[#dbe5fb]" },
+  professor: { Icone: GraduationCap, classe: "border-[#a8dcbc] bg-[#e8f6ee] text-[#166b3b] hover:bg-[#d6efe0]" },
+  monitor: { Icone: ScanLine, classe: "border-[#f3d27a] bg-[#fff6d9] text-[#7a5800] hover:bg-[#ffefc2]" },
+};
+
+function SeletorPerfil({ membro: m, salvando, onMudar }) {
+  const estilo = ESTILO_PERFIL[m.perfil] || ESTILO_PERFIL.monitor;
+  const { Icone } = estilo;
+  return (
+    <div className="relative inline-flex w-full max-w-[15.5rem] items-center">
+      <span className="pointer-events-none absolute left-3 flex" aria-hidden="true">
+        {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icone className="h-4 w-4" />}
+      </span>
+      <select
+        className={`min-h-10 w-full cursor-pointer appearance-none rounded-full border-[1.5px] py-1.5 pl-9 pr-9 text-[0.92rem] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-amarelo/50 disabled:cursor-wait disabled:opacity-70 ${estilo.classe}`}
+        value={m.perfil}
+        disabled={salvando}
+        aria-label={`Perfil de ${m.nome || m.email}`}
+        onChange={(e) => onMudar(m, e.target.value)}
+      >
+        {PERFIS_EQUIPE.map((p) => (
+          <option key={p} value={p} className="bg-white font-medium text-tinta">
+            {PERFIS[p]}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4" aria-hidden="true" />
+    </div>
+  );
+}
+
 export default function EquipeLista({ membros, onAtualizar }) {
   const salvar = useServerFn(salvarMembro);
   const remover = useServerFn(removerMembro);
+  const [salvando, setSalvando] = useState(null);
 
   async function mudarPerfil(m, perfil) {
+    if (perfil === m.perfil || salvando) return;
+    if (
+      perfil === "administrador" &&
+      !window.confirm(`Tornar ${m.nome || m.email} administrador? O administrador tem acesso total ao painel.`)
+    ) {
+      return;
+    }
+    setSalvando(m.id);
     try {
       const res = await salvar({ data: { id: m.id, nome: m.nome, email: m.email, perfil, ativo: m.ativo } });
       if (!res?.ok) return toast.error(res?.erro || "Não foi possível salvar.");
-      toast.success("Perfil atualizado.");
-      onAtualizar?.();
+      toast.success(`${m.nome || m.email}: agora é ${PERFIS[perfil]}.`);
+      await onAtualizar?.();
     } catch {
       toast.error("Não foi possível salvar.");
+    } finally {
+      setSalvando(null);
     }
   }
 
@@ -52,16 +98,7 @@ export default function EquipeLista({ membros, onAtualizar }) {
               <td className="px-3 py-2.5 font-semibold text-navy">{m.nome || "—"}</td>
               <td className="px-3 py-2.5">{m.email}</td>
               <td className="px-3 py-2.5">
-                <select
-                  className="jr-input min-h-10 py-1"
-                  value={m.perfil}
-                  aria-label={`Perfil de ${m.nome || m.email}`}
-                  onChange={(e) => mudarPerfil(m, e.target.value)}
-                >
-                  {PERFIS_EQUIPE.map((p) => (
-                    <option key={p} value={p}>{PERFIS[p]}</option>
-                  ))}
-                </select>
+                <SeletorPerfil membro={m} salvando={salvando === m.id} onMudar={mudarPerfil} />
               </td>
               <td className="px-3 py-2.5 text-right">
                 <button
