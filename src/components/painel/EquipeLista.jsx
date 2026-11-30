@@ -6,7 +6,7 @@ import { removerMembro, salvarMembro } from "@/lib/fn-equipe";
 import { PERFIS, PERFIS_EQUIPE } from "@/lib/perfis";
 
 // Cor e ícone de cada perfil: o seletor vira uma etiqueta colorida (continua clicável para trocar).
-const ESTILO_PERFIL = {
+export const ESTILO_PERFIL = {
   administrador: { Icone: ShieldCheck, cor: "text-white", classe: "border-navy bg-navy hover:bg-royal" },
   suporte: { Icone: Headset, cor: "text-[#0040ce]", classe: "border-[#b7c8f0] bg-[#e9effc] hover:bg-[#dbe5fb]" },
   professor: { Icone: GraduationCap, cor: "text-[#166b3b]", classe: "border-[#a8dcbc] bg-[#e8f6ee] hover:bg-[#d6efe0]" },
