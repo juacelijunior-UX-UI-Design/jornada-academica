@@ -122,13 +122,13 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
           </p>
 
           <div style={{ marginTop: "auto", width: "100%" }}>
-            <p style={{ margin: "0 0 2px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
+            <p style={{ margin: "0 0 10px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
 
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <img
                 src={assinatura.imagem}
                 alt={`Assinatura de ${assinatura.nome}`}
-                style={{ display: "block", height: 128, width: "auto", marginBottom: -14, position: "relative", zIndex: 1 }}
+                style={{ display: "block", height: 118, width: "auto", marginBottom: 2 }}
               />
               <div style={{ width: 320, borderTop: "1.5px solid #011c63", paddingTop: 8 }}>
                 <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: "#011c63" }}>{assinatura.nome}</p>
