@@ -8,8 +8,15 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
   const assinatura = ASSINATURA_CERTIFICADO;
   const evento = "6ª Jornada Acadêmica da UNINASSAU Teresina";
   // Títulos longos (até 200 caracteres) e nomes em duas linhas: a letra diminui para tudo caber na página.
-  const extensao = String(dados.titulo || "").length + (String(dados.nome || "").length > 34 ? 60 : 0);
-  const fonteTexto = extensao > 190 ? 14.5 : extensao > 140 ? 15.5 : extensao > 100 ? 16.5 : 17;
+  const coautores = Array.isArray(dados.coautores) ? dados.coautores.filter(Boolean) : [];
+  const listaCoautores =
+    coautores.length > 1 ? `${coautores.slice(0, -1).join(", ")} e ${coautores[coautores.length - 1]}` : coautores[0] || "";
+  const extensao =
+    String(dados.titulo || "").length +
+    (listaCoautores ? listaCoautores.length + 20 : 0) +
+    (String(dados.nome || "").length > 34 ? 60 : 0);
+  const fonteTexto =
+    extensao > 420 ? 12 : extensao > 340 ? 13 : extensao > 260 ? 13.8 : extensao > 190 ? 14.5 : extensao > 140 ? 15.5 : extensao > 100 ? 16.5 : 17;
   const compacto = extensao > 150; // nome longo + título longo: nome e assinatura um pouco menores
 
   return (
@@ -122,7 +129,13 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
 
           {dados.apresentou && dados.titulo ? (
             <p style={{ margin: "18px 0 0", maxWidth: 880, fontSize: fonteTexto, lineHeight: 1.55 }}>
-              apresentou o trabalho <strong>“{dados.titulo}”</strong>, na modalidade{" "}
+              apresentou o trabalho <strong>“{dados.titulo}”</strong>,{" "}
+              {listaCoautores ? (
+                <>
+                  em coautoria com <strong>{listaCoautores}</strong>,{" "}
+                </>
+              ) : null}
+              na modalidade{" "}
               <strong>{dados.formato}</strong>, na <strong>{evento}</strong>, realizada nos dias{" "}
               <strong>{dados.datas}</strong>, em {dados.local}, com carga horária total de{" "}
               <strong>{dados.horas} horas</strong>.
