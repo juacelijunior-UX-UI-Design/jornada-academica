@@ -17,12 +17,12 @@ function SeletorPerfil({ membro: m, salvando, onMudar }) {
   const estilo = ESTILO_PERFIL[m.perfil] || ESTILO_PERFIL.monitor;
   const { Icone } = estilo;
   return (
-    <div className={`relative inline-flex w-full max-w-[15.5rem] items-center ${estilo.cor}`}>
+    <div className={`relative inline-flex w-full items-center md:max-w-[15.5rem] ${estilo.cor}`}>
       <span className="pointer-events-none absolute left-3 z-10 flex" aria-hidden="true">
         {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icone className="h-4 w-4" />}
       </span>
       <select
-        className={`min-h-10 w-full cursor-pointer appearance-none text-current rounded-full border-[1.5px] py-1.5 pl-9 pr-9 text-[0.92rem] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-amarelo/50 disabled:cursor-wait disabled:opacity-70 ${estilo.classe}`}
+        className={`min-h-10 w-full cursor-pointer appearance-none text-current rounded-full border-[1.5px] py-1.5 pl-9 pr-8 text-[0.86rem] font-semibold sm:text-[0.92rem] md:pr-9 outline-none transition focus-visible:ring-4 focus-visible:ring-amarelo/50 disabled:cursor-wait disabled:opacity-70 ${estilo.classe}`}
         value={m.perfil}
         disabled={salvando}
         aria-label={`Perfil de ${m.nome || m.email}`}
