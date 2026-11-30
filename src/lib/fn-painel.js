@@ -38,6 +38,8 @@ export const carregarChamada = createServerFn({ method: "GET" })
         matricula: a.matricula,
         curso: a.curso,
         cpf: mascararCpf(a.cpf),
+        tipo: a.tipo === "participante" ? "participante" : a.tipo === "externo" ? "externo" : "aluno",
+        formato: a.formato || "",
         presencas: a.presencas,
         percentual: a.percentual,
         elegivel: a.elegivel,
