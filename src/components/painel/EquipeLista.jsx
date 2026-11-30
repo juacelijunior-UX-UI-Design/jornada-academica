@@ -82,7 +82,33 @@ export default function EquipeLista({ membros, onAtualizar }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-linea">
+    <>
+    {/* Celular: um cartão por pessoa, com tudo visível (sem rolar para o lado) */}
+    <ul className="divide-y divide-linea overflow-hidden rounded-lg border border-linea md:hidden">
+      {membros.map((m) => (
+        <li key={m.id} className="space-y-2.5 p-3.5">
+          <div className="min-w-0">
+            <strong className="block break-words font-semibold leading-snug text-navy">{m.nome || "—"}</strong>
+            <span className="block break-all text-[0.85rem] text-tinta-suave">{m.email}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <SeletorPerfil membro={m} salvando={salvando === m.id} onMudar={mudarPerfil} />
+            </div>
+            <button
+              type="button"
+              onClick={() => excluir(m)}
+              aria-label={`Remover ${m.nome || m.email}`}
+              className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-linea text-vermelho-texto transition hover:bg-[#fdecee]"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div className="hidden overflow-x-auto rounded-lg border border-linea md:block">
       <table className="w-full min-w-[34rem] text-left text-[0.95rem]">
         <thead className="border-b-[3px] border-amarelo bg-navy text-[0.8rem] font-bold uppercase tracking-wide text-white">
           <tr>
@@ -115,5 +141,6 @@ export default function EquipeLista({ membros, onAtualizar }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }
