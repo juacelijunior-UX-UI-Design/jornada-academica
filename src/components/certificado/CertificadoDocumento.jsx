@@ -100,7 +100,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "flex-start",
-              padding: "22px 0 10px",
+              padding: "14px 0 10px",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
