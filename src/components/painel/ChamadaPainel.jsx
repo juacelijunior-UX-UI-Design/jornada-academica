@@ -337,7 +337,7 @@ export default function ChamadaPainel() {
                     />
                     <span className="min-w-0">
                       <span className="block break-words font-semibold text-navy">{p.nome}</span>
-                      <span className="block text-[0.82rem] text-tinta-suave">{detalhes || "—"}</span>
+                      {detalhes && <span className="block text-[0.82rem] text-tinta-suave">{detalhes}</span>}
                     </span>
                     <span className="col-start-2 row-start-2 md:col-start-auto md:row-start-auto">
                       <SeloTipo p={p} />
