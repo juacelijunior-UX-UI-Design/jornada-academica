@@ -148,7 +148,7 @@ function BotaoEditar({ onClick, nome }) {
       type="button"
       onClick={onClick}
       aria-label={`Editar inscrição de ${nome}`}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-linea px-4 font-semibold text-royal transition hover:bg-fundo"
+      className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-linea px-4 font-semibold text-royal transition hover:bg-fundo"
     >
       <Pencil className="h-4 w-4" aria-hidden="true" />
       Editar
@@ -247,13 +247,13 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                 </span>
               </div>
               {s.status === "pendente" ? (
-                <div className="flex flex-none flex-wrap gap-2">
+                <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-none [&>button]:justify-center [&>button]:px-2 sm:[&>button]:px-4">
                   <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />
                   <button
                     type="button"
                     onClick={() => responder(s, true)}
                     disabled={ocupado === s.id}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#1e8e4e] px-4 font-semibold text-white transition hover:bg-[#166b3b] disabled:opacity-60"
+                    className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg bg-[#1e8e4e] px-4 font-semibold text-white transition hover:bg-[#166b3b] disabled:opacity-60"
                   >
                     {ocupado === s.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
                     Aprovar
@@ -262,7 +262,7 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                     type="button"
                     onClick={() => responder(s, false)}
                     disabled={ocupado === s.id}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-linea px-4 font-semibold text-vermelho-texto transition hover:bg-[#fdecee] disabled:opacity-60"
+                    className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-linea px-4 font-semibold text-vermelho-texto transition hover:bg-[#fdecee] disabled:opacity-60"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                     Recusar
