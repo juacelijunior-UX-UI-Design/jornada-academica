@@ -79,6 +79,7 @@ const FILTROS = [
   { id: "todas", titulo: "Todas" },
   { id: "com", titulo: "Com perfil" },
   { id: "sem", titulo: "Sem perfil" },
+  { id: "nenhuma", titulo: "Sem inscrição" },
 ];
 
 const semAcento = (t) =>
@@ -109,13 +110,17 @@ export default function UsuariosPainel() {
   const contagemFiltro = useMemo(() => {
     const todas = data?.contas || [];
     const com = todas.filter((c) => perfis.has(String(c.email || "").toLowerCase())).length;
-    return { todas: todas.length, com, sem: todas.length - com };
+    const nenhuma = todas.filter((c) => !perfis.has(String(c.email || "").toLowerCase()) && !c.inscricoes?.length).length;
+    return { todas: todas.length, com, sem: todas.length - com, nenhuma };
   }, [data, perfis]);
 
   const contas = useMemo(() => {
     const termo = semAcento(busca.trim());
     let lista = data?.contas || [];
-    if (filtro !== "todas") lista = lista.filter((c) => perfis.has(String(c.email || "").toLowerCase()) === (filtro === "com"));
+    const temPerfil = (c) => perfis.has(String(c.email || "").toLowerCase());
+    if (filtro === "com") lista = lista.filter(temPerfil);
+    else if (filtro === "sem") lista = lista.filter((c) => !temPerfil(c));
+    else if (filtro === "nenhuma") lista = lista.filter((c) => !temPerfil(c) && !c.inscricoes?.length);
     return termo ? lista.filter((c) => semAcento(`${c.nome} ${c.email}`).includes(termo)) : lista;
   }, [data, busca, filtro, perfis]);
 
