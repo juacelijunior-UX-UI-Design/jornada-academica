@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Crown, Globe, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserRound } from "lucide-react";
+import { Crown, Globe, Info, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserRound, UserX, Users } from "lucide-react";
 import { listarUsuarios } from "@/lib/fn-equipe";
 import { listarSolicitacoesCheckin } from "@/lib/fn-checkin";
 import { PERFIS } from "@/lib/perfis";
@@ -75,11 +75,16 @@ function SeloPerfil({ perfil, inscricoes }) {
   );
 }
 
-const FILTROS = [
-  { id: "todas", titulo: "Todas" },
-  { id: "com", titulo: "Com perfil" },
-  { id: "sem", titulo: "Sem perfil" },
-  { id: "nenhuma", titulo: "Sem inscrição" },
+// Cartões de resumo (também funcionam como filtro). Quem tem perfil conta em "Equipe";
+// os demais, pelo tipo de inscrição feita no site (uma pessoa pode ter mais de um tipo).
+const CATEGORIAS = [
+  { id: "todas", titulo: "Todas as contas", Icone: Users, cor: "bg-navy text-amarelo" },
+  { id: "equipe", titulo: "Equipe do evento", Icone: ShieldCheck, cor: "bg-[#e9effc] text-[#0040ce]" },
+  { id: "aluno", titulo: "Submissão · Aluno", Icone: Send, cor: "bg-[#eef0ff] text-[#3b2fb0]" },
+  { id: "externo", titulo: "Submissão · Externo", Icone: Globe, cor: "bg-[#e7f7f7] text-[#0f6464]" },
+  { id: "participante", titulo: "Participante", Icone: Ticket, cor: "bg-[#fdf0f7] text-[#9d174d]" },
+  { id: "monitor", titulo: "Pedido de monitor", Icone: ScanLine, cor: "bg-[#fff6d9] text-[#7a5800]" },
+  { id: "nenhuma", titulo: "Sem inscrição", Icone: UserX, cor: "bg-[#eef1f8] text-tinta-suave" },
 ];
 
 const semAcento = (t) =>
@@ -107,22 +112,34 @@ export default function UsuariosPainel() {
   const perfis = useMemo(() => new Map((data?.membros || []).map((m) => [String(m.email).toLowerCase(), m.perfil])), [data]);
   const perfilDe = (email) => perfis.get(String(email || "").toLowerCase());
 
+  // Categoria(s) de cada conta.
+  const categoriasDe = useMemo(() => {
+    return (c) => {
+      if (perfis.has(String(c.email || "").toLowerCase())) return ["equipe"];
+      const tipos = (c.inscricoes || []).map((i) => i.tipo);
+      return tipos.length ? tipos : ["nenhuma"];
+    };
+  }, [perfis]);
+
   const contagemFiltro = useMemo(() => {
     const todas = data?.contas || [];
-    const com = todas.filter((c) => perfis.has(String(c.email || "").toLowerCase())).length;
-    const nenhuma = todas.filter((c) => !perfis.has(String(c.email || "").toLowerCase()) && !c.inscricoes?.length).length;
-    return { todas: todas.length, com, sem: todas.length - com, nenhuma };
-  }, [data, perfis]);
+    const n = Object.fromEntries(CATEGORIAS.map((k) => [k.id, 0]));
+    n.todas = todas.length;
+    for (const c of todas) for (const k of categoriasDe(c)) n[k] = (n[k] || 0) + 1;
+    return n;
+  }, [data, categoriasDe]);
 
   const contas = useMemo(() => {
     const termo = semAcento(busca.trim());
     let lista = data?.contas || [];
-    const temPerfil = (c) => perfis.has(String(c.email || "").toLowerCase());
-    if (filtro === "com") lista = lista.filter(temPerfil);
-    else if (filtro === "sem") lista = lista.filter((c) => !temPerfil(c));
-    else if (filtro === "nenhuma") lista = lista.filter((c) => !temPerfil(c) && !c.inscricoes?.length);
-    return termo ? lista.filter((c) => semAcento(`${c.nome} ${c.email}`).includes(termo)) : lista;
-  }, [data, busca, filtro, perfis]);
+    if (filtro !== "todas") lista = lista.filter((c) => categoriasDe(c).includes(filtro));
+    if (termo) lista = lista.filter((c) => semAcento(`${c.nome} ${c.email}`).includes(termo));
+    // Ordem alfabética pelo nome (contas sem nome no fim, pelo e-mail).
+    return [...lista].sort((a, b) => {
+      if (!a.nome !== !b.nome) return a.nome ? -1 : 1;
+      return String(a.nome || a.email).localeCompare(String(b.nome || b.email), "pt-BR", { sensitivity: "base" });
+    });
+  }, [data, busca, filtro, categoriasDe]);
 
   if (isLoading) {
     return (
@@ -187,18 +204,52 @@ export default function UsuariosPainel() {
 
       {abaAtual === "contas" && (
         <section className="jr-card p-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="mb-1 font-heading text-[1.1rem] font-extrabold text-navy">Contas cadastradas</h2>
-              <p className="jr-legenda">
-                {data.contas.length} conta(s) no site. Para dar acesso ao painel, use a aba Equipe.
-              </p>
-              <p className="jr-legenda mt-1">
-                Administradores do aplicativo podem remover contas pelos botões abaixo. Isso mantém inscrições,
-                presenças e certificados. Para liberar uma nova inscrição, use a aba Inscrições.
-              </p>
+          <div className="flex flex-wrap items-center gap-3 border-b border-linea pb-4">
+            <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-navy text-amarelo">
+              <UserRound className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="font-heading text-[1.15rem] font-extrabold text-navy">Contas cadastradas no site</h2>
+              <p className="jr-legenda">Veja quem criou conta e o que cada pessoa fez. Para dar acesso ao painel, use a aba Equipe.</p>
             </div>
-            <label className="relative w-full sm:w-72">
+          </div>
+
+          <div role="group" aria-label="Resumo e filtro das contas" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+            {CATEGORIAS.map(({ id, titulo, Icone, cor }) => {
+              const ativo = filtro === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={ativo}
+                  onClick={() => setFiltro(id)}
+                  className={`flex min-w-0 flex-col items-start gap-2 rounded-xl border-2 p-3 text-left transition ${
+                    ativo ? "border-navy bg-[#f4f7fe] shadow-[0_6px_16px_rgba(1,28,99,0.14)]" : "border-linea bg-white hover:border-[#b7c8f0] hover:bg-fundo/40"
+                  }`}
+                >
+                  <span className={`grid h-8 w-8 place-items-center rounded-lg ${cor}`}>
+                    <Icone className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy">{contagemFiltro[id] || 0}</span>
+                  <span className="text-[0.8rem] font-semibold leading-tight text-tinta-suave">{titulo}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="m-0 text-[0.9rem] text-tinta-suave">
+              Mostrando <strong className="text-navy">{contas.length}</strong> de {data.contas.length} contas
+              {filtro !== "todas" && (
+                <>
+                  {" "}·{" "}
+                  <button type="button" onClick={() => setFiltro("todas")} className="font-semibold text-royal hover:underline">
+                    ver todas
+                  </button>
+                </>
+              )}
+            </p>
+            <label className="relative w-full sm:w-80">
               <span className="sr-only">Buscar conta</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-suave" aria-hidden="true" />
               <input
@@ -209,28 +260,6 @@ export default function UsuariosPainel() {
                 className="jr-input !min-h-11 pl-9"
               />
             </label>
-          </div>
-
-          <div role="group" aria-label="Filtrar contas" className="mt-4 flex flex-wrap gap-2">
-            {FILTROS.map((f) => {
-              const ativo = filtro === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={ativo}
-                  onClick={() => setFiltro(f.id)}
-                  className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[0.88rem] font-semibold transition ${
-                    ativo ? "border-navy bg-navy text-white" : "border-linea bg-white text-navy hover:bg-fundo"
-                  }`}
-                >
-                  {f.titulo}
-                  <span className={`rounded-full px-1.5 text-[0.75rem] ${ativo ? "bg-white/20" : "bg-fundo text-tinta-suave"}`}>
-                    {contagemFiltro[f.id]}
-                  </span>
-                </button>
-              );
-            })}
           </div>
 
           {contas.length === 0 ? (
