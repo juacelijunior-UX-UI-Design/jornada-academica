@@ -1,13 +1,11 @@
 import { forwardRef } from "react";
 import { Image } from "@/components/ui/image";
-import { FAIXAS, LOGO_JORNADA, LOGO_UNINASSAU } from "@/lib/evento";
+import { ASSINATURA_CERTIFICADO, FAIXAS, LOGO_JORNADA, LOGO_UNINASSAU } from "@/lib/evento";
 
 // Documento do certificado em tamanho A4 paisagem (1123×794 px a 96 dpi).
+// Assinatura única, centralizada: imagem da assinatura com carimbo do Coordenador Acadêmico.
 const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados }, ref) {
-  const assinaturas = [
-    { nome: dados.reitora_nome, cargo: "Reitora" },
-    { nome: dados.coordenador_nome, cargo: "Coordenador da VI Jornada Acadêmica" },
-  ].filter((a) => a.nome);
+  const assinatura = ASSINATURA_CERTIFICADO;
 
   return (
     <div ref={ref} style={{ width: 1123, background: "#ffffff", padding: 0 }}>
@@ -124,17 +122,18 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
           </p>
 
           <div style={{ marginTop: "auto", width: "100%" }}>
-            <p style={{ margin: "0 0 34px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
+            <p style={{ margin: "0 0 2px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
 
-            <div style={{ display: "flex", justifyContent: "center", gap: 90 }}>
-              {assinaturas.map((a) => (
-                <div key={a.nome} style={{ minWidth: 260 }}>
-                  <div style={{ borderTop: "1.5px solid #011c63", paddingTop: 8 }}>
-                    <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: "#011c63" }}>{a.nome}</p>
-                    <p style={{ margin: 0, fontSize: 13, color: "#5b6480" }}>{a.cargo}</p>
-                  </div>
-                </div>
-              ))}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+              <img
+                src={assinatura.imagem}
+                alt={`Assinatura de ${assinatura.nome}`}
+                style={{ display: "block", height: 128, width: "auto", marginBottom: -14, position: "relative", zIndex: 1 }}
+              />
+              <div style={{ width: 320, borderTop: "1.5px solid #011c63", paddingTop: 8 }}>
+                <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: "#011c63" }}>{assinatura.nome}</p>
+                <p style={{ margin: 0, fontSize: 13, color: "#5b6480" }}>{assinatura.cargo}</p>
+              </div>
             </div>
           </div>
         </div>
