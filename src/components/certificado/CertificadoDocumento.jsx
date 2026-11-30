@@ -69,19 +69,19 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            padding: "52px 90px 60px",
+            padding: "38px 90px 58px",
             textAlign: "center",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <Image src={LOGO_UNINASSAU} alt="UNINASSAU Teresina" fittingType="fit" style={{ height: 40, width: "auto" }} />
-            <span style={{ width: 1, height: 40, background: "#d5dbea" }} />
-            <Image src={LOGO_JORNADA} alt="VI Jornada Acadêmica" fittingType="fit" style={{ height: 40, width: "auto" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+            <Image src={LOGO_UNINASSAU} alt="UNINASSAU Teresina" fittingType="fit" style={{ height: 70, width: "auto" }} />
+            <span style={{ width: 1.5, height: 72, background: "#d5dbea" }} />
+            <Image src={LOGO_JORNADA} alt="VI Jornada Acadêmica" fittingType="fit" style={{ height: 90, width: "auto" }} />
           </div>
 
           <p
             style={{
-              margin: "28px 0 0",
+              margin: "16px 0 0",
               fontFamily: '"Montserrat", Arial, sans-serif',
               fontSize: 13,
               letterSpacing: "0.32em",
@@ -93,7 +93,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             Certificado
           </p>
 
-          <p style={{ margin: "22px 0 0", fontSize: 16, color: "#5b6480" }}>
+          <p style={{ margin: "12px 0 0", fontSize: 16, color: "#5b6480" }}>
             Certificamos que
           </p>
 
