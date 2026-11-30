@@ -316,6 +316,17 @@ export default function UsuariosPainel() {
               })}
             </ul>
           )}
+
+          {data.pode_remover_contas && (
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-fundo px-3.5 py-2.5 text-[0.85rem] text-tinta-suave">
+              <Info className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
+              <span>
+                <strong className="text-navy">Remover</strong> apaga só o login: inscrições, presenças e certificados são mantidos.
+                Antes de remover uma conta “Sem inscrição”, busque o nome na aba Inscrições: a pessoa pode ter se inscrito
+                com outro e-mail.
+              </span>
+            </p>
+          )}
         </section>
       )}
     </div>
