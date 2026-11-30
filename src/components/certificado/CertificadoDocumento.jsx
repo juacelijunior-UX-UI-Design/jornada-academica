@@ -104,7 +104,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <span style={{ width: 56, height: 2, background: "#ffcb0c" }} />
+              <div style={{ width: 56, height: 2, background: "#ffcb0c", position: "relative", top: 5 }} />
               <p
                 style={{
                   margin: 0,
@@ -119,7 +119,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
               >
                 Certificado
               </p>
-              <span style={{ width: 56, height: 2, background: "#ffcb0c" }} />
+              <div style={{ width: 56, height: 2, background: "#ffcb0c", position: "relative", top: 5 }} />
             </div>
 
             <p style={{ margin: "14px 0 0", fontSize: 15, color: "#5b6480" }}>Certificamos que</p>
@@ -138,7 +138,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
               {dados.nome}
             </h2>
 
-            <span style={{ display: "block", width: 90, height: 3, borderRadius: 2, background: "#ffcb0c", marginTop: 10 }} />
+            <div style={{ width: 90, height: 3, borderRadius: 2, background: "#ffcb0c", margin: "14px auto 0", flex: "none" }} />
 
             {dados.cpf && (
               <p style={{ margin: "8px 0 0", fontSize: 13.5, color: "#5b6480", letterSpacing: "0.02em" }}>CPF {dados.cpf}</p>
