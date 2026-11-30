@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarDays, CheckSquare, Loader2, PenLine, Save } from "lucide-react";
+import { CalendarDays, CheckSquare, Loader2, PenLine, Save, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import Campo from "@/components/inscricao/Campo";
 import { salvarConfiguracoes } from "@/lib/fn-admin";
@@ -15,7 +15,7 @@ function Bloco({ Icone, titulo, descricao, children }) {
     <fieldset className="m-0 min-w-0 border-0 border-t border-linea p-0 pt-5 first:border-t-0 first:pt-0">
       <legend className="sr-only">{titulo}</legend>
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-fundo">
+        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-[#e9effc]">
           <Icone className="h-5 w-5 text-royal" aria-hidden="true" />
         </span>
         <div>
@@ -100,11 +100,16 @@ export default function ConfigFormulario({ config, cargaTotal, onSalvo }) {
 
   return (
     <section className="jr-card overflow-hidden" aria-labelledby="titulo-config">
-      <div className="border-b border-linea px-5 py-4 sm:px-6">
-        <h2 id="titulo-config" className="font-heading text-[1.2rem] font-extrabold text-navy">
-          Configurações do evento
-        </h2>
-        <p className="jr-legenda mt-0.5">Altere o que precisar e clique em "Salvar configurações" no fim.</p>
+      <div className="flex items-start gap-3 border-b border-linea px-5 py-4 sm:px-6">
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-navy text-amarelo">
+          <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="titulo-config" className="font-heading text-[1.15rem] font-extrabold leading-tight text-navy">
+            Configurações do evento
+          </h2>
+          <p className="jr-legenda mt-0.5">Altere o que precisar e clique em "Salvar configurações" no fim.</p>
+        </div>
       </div>
 
       <form onSubmit={enviar} noValidate>
@@ -252,7 +257,7 @@ export default function ConfigFormulario({ config, cargaTotal, onSalvo }) {
           </Bloco>
         </div>
 
-        <div className="flex justify-end border-t border-linea bg-fundo/50 px-5 py-4 sm:px-6">
+        <div className="sticky bottom-0 z-10 flex justify-end border-t border-linea bg-white/95 px-5 py-4 backdrop-blur sm:px-6">
           <button
             type="submit"
             disabled={salvando}
