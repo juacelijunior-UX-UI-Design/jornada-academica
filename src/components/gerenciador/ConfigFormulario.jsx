@@ -257,7 +257,7 @@ export default function ConfigFormulario({ config, cargaTotal, onSalvo }) {
           </Bloco>
         </div>
 
-        <div className="sticky bottom-0 z-10 flex justify-end border-t border-linea bg-white/95 px-5 py-4 backdrop-blur sm:px-6">
+        <div className="flex justify-end border-t border-linea bg-fundo/50 px-5 py-4 sm:px-6">
           <button
             type="submit"
             disabled={salvando}
