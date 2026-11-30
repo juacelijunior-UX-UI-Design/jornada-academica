@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Crown, Loader2, ScanLine, Search, ShieldCheck, UserRound } from "lucide-react";
+import { Crown, Globe, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserRound } from "lucide-react";
 import { listarUsuarios } from "@/lib/fn-equipe";
 import { listarSolicitacoesCheckin } from "@/lib/fn-checkin";
 import { PERFIS } from "@/lib/perfis";
@@ -32,15 +32,41 @@ const AVATAR = {
   monitor: "bg-[#fff6d9] text-[#7a5800]",
 };
 
-function SeloPerfil({ perfil }) {
-  const e = ESTILO_PERFIL[perfil];
-  if (!e) {
+// Tipo de inscrição de quem não tem perfil de equipe.
+const ESTILO_INSCRICAO = {
+  aluno: { Icone: Send, texto: "Submissão · Aluno", classe: "border-[#c7cdfa] bg-[#eef0ff] text-[#3b2fb0]" },
+  externo: { Icone: Globe, texto: "Submissão · Público externo", classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]" },
+  participante: { Icone: Ticket, texto: "Participante", classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]" },
+  monitor: { Icone: ScanLine, texto: "Pedido de monitor", classe: "border-dashed border-[#f3d27a] bg-[#fffaf0] text-[#7a5800]" },
+};
+const ORDEM_INSCRICAO = ["aluno", "externo", "participante", "monitor"];
+
+function SelosInscricao({ inscricoes }) {
+  const lista = [...(inscricoes || [])].sort((a, b) => ORDEM_INSCRICAO.indexOf(a.tipo) - ORDEM_INSCRICAO.indexOf(b.tipo));
+  if (!lista.length) {
     return (
       <span className="inline-flex items-center whitespace-nowrap rounded-full border border-dashed border-[#c5cde0] px-2.5 py-1 text-[0.8rem] font-semibold text-tinta-suave">
-        Sem perfil de equipe
+        Sem inscrição no evento
       </span>
     );
   }
+  return lista.map((i) => {
+    const e = ESTILO_INSCRICAO[i.tipo];
+    if (!e) return null;
+    const extra = i.tipo === "monitor" ? (i.status === "recusada" ? " · recusado" : " · aguardando") : "";
+    return (
+      <span key={i.tipo} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8rem] font-semibold ${e.classe}`}>
+        <e.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+        {e.texto}
+        {extra}
+      </span>
+    );
+  });
+}
+
+function SeloPerfil({ perfil, inscricoes }) {
+  const e = ESTILO_PERFIL[perfil];
+  if (!e) return <SelosInscricao inscricoes={inscricoes} />;
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8rem] font-semibold ${e.classe} ${e.cor}`}>
       <e.Icone className="h-3.5 w-3.5" aria-hidden="true" />
@@ -240,7 +266,7 @@ export default function UsuariosPainel() {
                           Administrador do app
                         </span>
                       )}
-                      <SeloPerfil perfil={perfil} />
+                      <SeloPerfil perfil={perfil} inscricoes={c.inscricoes} />
                     </span>
                     {data.pode_remover_contas && (
                       <span className="col-span-2 flex justify-end sm:col-span-1">
