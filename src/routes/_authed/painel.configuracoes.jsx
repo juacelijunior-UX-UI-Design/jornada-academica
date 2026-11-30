@@ -40,7 +40,7 @@ function Numero({ Icone, valor, rotulo, detalhe, cor = "navy" }) {
 }
 
 // Cabeçalho padrão dos blocos da página (mesmo estilo do formulário de configurações).
-export function CabecalhoBloco({ id, Icone, titulo, descricao }) {
+function CabecalhoBloco({ id, Icone, titulo, descricao }) {
   return (
     <div className="flex items-start gap-3 border-b border-linea px-5 py-4 sm:px-6">
       <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-navy text-amarelo">
