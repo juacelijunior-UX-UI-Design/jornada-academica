@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { apenasDigitos, mascaraCpf } from "@/lib/validacao";
-import { EVENTO, cargaHorariaCertificado } from "@/lib/evento";
+import { EVENTO, apresentouTrabalho, cargaHorariaCertificado } from "@/lib/evento";
 import { CODIGO_VALIDO, garantirCertificado } from "@/lib/certificado.server";
 import {
   calcularResumo,
@@ -89,6 +89,10 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
       cpf: mascaraCpf(aluno.cpf),
       curso: aluno.curso,
       horas: cargaHorariaCertificado(aluno),
+      // Quem apresentou recebe o texto com o título e a modalidade do trabalho.
+      apresentou: apresentouTrabalho(aluno),
+      titulo: apresentouTrabalho(aluno) ? String(aluno.titulo || "").trim() : "",
+      formato: apresentouTrabalho(aluno) ? (aluno.formato === "banner" ? "Banner" : "Comunicação oral") : "",
       reitora_nome: config.reitora_nome,
       coordenador_nome: config.coordenador_nome,
       evento: EVENTO.nome,
