@@ -54,10 +54,28 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     const { perfil } = await acessoDe(base44, context.user);
     if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores gerenciam usuários." };
 
-    const [contas, membros] = await Promise.all([
+    const [contas, membros, inscritos, pedidos] = await Promise.all([
       base44.entities.User.list(),
       todos(base44.entities.Equipe.list("nome")),
+      todos(base44.entities.Participante.list("-created_date")),
+      todos(base44.entities.SolicitacaoCheckin.list("-created_date")),
     ]);
+    // Inscrições de cada e-mail (submissão de aluno, de público externo, participante e pedido de monitor),
+    // para mostrar na aba Contas o que cada pessoa sem perfil de equipe fez no site.
+    const inscricoesPorEmail = new Map();
+    const anotar = (email, item) => {
+      const chave = String(email || "").trim().toLowerCase();
+      if (!chave) return;
+      const l = inscricoesPorEmail.get(chave) || [];
+      if (!l.some((x) => x.tipo === item.tipo)) l.push(item);
+      inscricoesPorEmail.set(chave, l);
+    };
+    for (const p of inscritos) {
+      anotar(p.email, { tipo: p.tipo === "participante" ? "participante" : p.tipo === "externo" ? "externo" : "aluno" });
+    }
+    for (const s of pedidos) {
+      if (s.status !== "aprovada") anotar(s.email, { tipo: "monitor", status: s.status });
+    }
     return {
       ok: true,
       pode_remover_contas: context.user.role === "admin",
@@ -74,6 +92,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
         nome: u.full_name || "",
         email: u.email,
         role: u.role,
+        inscricoes: inscricoesPorEmail.get(String(u.email || "").trim().toLowerCase()) || [],
       })),
     };
   });
