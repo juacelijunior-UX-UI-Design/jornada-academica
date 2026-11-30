@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Award, CalendarCheck, Clock, Globe, Loader2, Search, Send, Ticket, UserCheck, Users } from "lucide-react";
-import CartaoFaixa from "@/components/painel/CartaoFaixa";
 
 // Tipo de inscrição de cada pessoa: submeteu trabalho (aluno ou público externo) ou é participante.
 const TIPOS = {
@@ -27,20 +26,19 @@ function SeloTipo({ p }) {
   );
 }
 
-// Número da chamada (inscritos, presentes...), em quadrinho.
-function Indicador({ Icone, rotulo, valor, texto = false }) {
+// Número da chamada (inscritos, presentes...), com ícone colorido.
+function Indicador({ Icone, rotulo, valor, cor, extra }) {
   return (
-    <div className="flex min-w-0 items-start gap-2.5 rounded-lg border border-linea bg-fundo/50 px-3 py-2.5">
-      <Icone className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
+    <div className="flex min-w-0 items-center gap-3 border-t border-linea px-5 py-4 sm:border-t-0">
+      <span className={`grid h-10 w-10 flex-none place-items-center rounded-xl ${cor}`}>
+        <Icone className="h-5 w-5" aria-hidden="true" />
+      </span>
       <div className="min-w-0">
-        <span className="block text-[0.72rem] font-bold uppercase tracking-[0.06em] text-tinta-suave">{rotulo}:</span>
-        <span
-          className={`block break-words text-navy ${
-            texto ? "text-[0.88rem] font-semibold leading-snug" : "font-heading text-[1.35rem] font-extrabold leading-tight"
-          }`}
-        >
-          {valor}
+        <span className="flex items-baseline gap-2">
+          <span className="font-heading text-[1.6rem] font-extrabold leading-none text-navy">{valor}</span>
+          {extra && <span className="text-[0.8rem] font-semibold text-[#166b3b]">{extra}</span>}
         </span>
+        <span className="mt-1 block text-[0.8rem] font-semibold leading-tight text-tinta-suave">{rotulo}</span>
       </div>
     </div>
   );
@@ -205,22 +203,25 @@ export default function ChamadaPainel() {
   }
 
   const totalPresentes = participantes.filter((p) => presentes.has(p.id)).length;
+  const pendentesVisiveis = visiveis.filter((p) => !presentes.has(p.id));
+  const todosMarcados = pendentesVisiveis.length > 0 && pendentesVisiveis.every((p) => selecionados.has(p.id));
+  const percentual = participantes.length ? Math.round((totalPresentes / participantes.length) * 100) : 0;
 
   return (
-    <div className="space-y-5">
-      <CartaoFaixa
-        Icone={CalendarCheck}
-        titulo="Sessão e busca"
-        descricao="Escolha a atividade e encontre a pessoa pelo nome, matrícula ou CPF."
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label htmlFor="sessao" className="jr-label">
-              Sessão
+    <div className="space-y-5 pb-24">
+      {/* 1. Sessão e números */}
+      <section className="jr-card overflow-hidden" aria-labelledby="titulo-sessao">
+        <div className="flex flex-wrap items-end gap-4 border-b border-linea p-5">
+          <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-navy text-amarelo">
+            <CalendarCheck className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1 basis-64">
+            <label id="titulo-sessao" htmlFor="sessao" className="block text-[0.75rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">
+              Sessão da chamada
             </label>
             <select
               id="sessao"
-              className="jr-input"
+              className="jr-input mt-1 font-semibold text-navy"
               value={sessaoId}
               onChange={(e) => {
                 setSessaoEscolhida(e.target.value);
@@ -238,190 +239,163 @@ export default function ChamadaPainel() {
               ))}
             </select>
           </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-linea bg-fundo px-3.5 py-2 text-[0.85rem] font-semibold text-navy">
+            <Clock className="h-4 w-4 text-royal" aria-hidden="true" />
+            Regra: {data?.regra}
+          </span>
+        </div>
 
-          <div>
-            <label htmlFor="busca" className="jr-label">
-              Buscar
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-tinta-suave"
-                aria-hidden="true"
-              />
-              <input
-                id="busca"
-                type="search"
-                className="jr-input pl-10"
-                placeholder="Nome, matrícula ou CPF"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-              />
-            </div>
+        <div className="grid grid-cols-2 divide-linea sm:grid-cols-4 sm:divide-x">
+          <Indicador Icone={Users} rotulo="Inscritos" valor={participantes.length} cor="bg-navy text-amarelo" />
+          <Indicador Icone={UserCheck} rotulo="Presentes nesta sessão" valor={totalPresentes} cor="bg-[#e8f6ee] text-[#166b3b]" extra={`${percentual}%`} />
+          <Indicador Icone={Send} rotulo="Submeteram trabalho" valor={contagemTipo.submissao} cor="bg-[#eef0ff] text-[#3b2fb0]" />
+          <Indicador Icone={Award} rotulo="Elegíveis ao certificado" valor={data?.total_elegiveis ?? 0} cor="bg-[#fff6d9] text-[#7a5800]" />
+        </div>
+      </section>
+
+      {/* 2. Lista com barra de ferramentas */}
+      <section className="jr-card overflow-hidden" aria-label={`Lista de chamada: ${sessao?.titulo ?? ""}`}>
+        <div className="space-y-3 border-b border-linea p-4">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-tinta-suave" aria-hidden="true" />
+            <label htmlFor="busca" className="sr-only">Buscar pessoa</label>
+            <input
+              id="busca"
+              type="search"
+              className="jr-input pl-10"
+              placeholder="Buscar por nome, matrícula ou CPF"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
           </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          <Indicador Icone={Clock} rotulo="Regra" valor={data?.regra} texto />
-          <Indicador Icone={Users} rotulo="Inscritos" valor={participantes.length} />
-          <Indicador Icone={UserCheck} rotulo="Presentes nesta sessão" valor={totalPresentes} />
-          <Indicador Icone={Award} rotulo="Elegíveis ao certificado" valor={data?.total_elegiveis ?? 0} />
-        </div>
-      </CartaoFaixa>
-
-      <div className="jr-card overflow-hidden">
-        <div role="group" aria-label="Filtrar por tipo de inscrição" className="flex flex-wrap items-center gap-2 border-b border-linea bg-fundo/40 px-4 py-3">
-          <span className="mr-1 text-[0.8rem] font-bold uppercase tracking-[0.08em] text-tinta-suave">Tipo:</span>
-          {FILTROS_TIPO.map((f) => {
-            const ativo = tipo === f.id;
-            return (
-              <button
-                key={f.id || "todos"}
-                type="button"
-                aria-pressed={ativo}
-                onClick={() => {
-                  setTipo(f.id);
-                  setSelecionados(new Set());
-                }}
-                className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[0.88rem] font-semibold transition ${
-                  ativo ? "border-navy bg-navy text-white" : "border-linea bg-white text-navy hover:bg-fundo"
-                }`}
-              >
-                {f.id === "submissao" && <Send className="h-3.5 w-3.5" aria-hidden="true" />}
-                {f.id === "participante" && <Ticket className="h-3.5 w-3.5" aria-hidden="true" />}
-                {f.texto}
-                <span className={`rounded-full px-1.5 text-[0.75rem] ${ativo ? "bg-white/20" : "bg-fundo text-tinta-suave"}`}>
-                  {contagemTipo[f.id]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-linea p-4">
-          <p className="mb-0 text-[0.95rem] font-semibold text-navy">
-            {pendentesSelecionados.length
-              ? `${pendentesSelecionados.length} selecionado(s)`
-              : "Ninguém selecionado"}
-          </p>
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
-            <button
-              type="button"
-              onClick={marcarTodos}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-royal px-4 font-semibold text-royal transition hover:bg-royal hover:text-white"
-            >
-              Marcar todos
-            </button>
-            <button
-              type="button"
-              onClick={salvar}
-              disabled={salvando || !pendentesSelecionados.length}
-              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-royal px-4 font-semibold text-white transition hover:bg-navy disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b]"
-            >
-              {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
-              {salvando ? "Registrando…" : "Registrar presença"}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div role="group" aria-label="Filtrar por tipo de inscrição" className="flex flex-wrap gap-2">
+              {FILTROS_TIPO.map((f) => {
+                const ativo = tipo === f.id;
+                return (
+                  <button
+                    key={f.id || "todos"}
+                    type="button"
+                    aria-pressed={ativo}
+                    onClick={() => {
+                      setTipo(f.id);
+                      setSelecionados(new Set());
+                    }}
+                    className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[0.88rem] font-semibold transition ${
+                      ativo ? "border-navy bg-navy text-white" : "border-linea bg-white text-navy hover:bg-fundo"
+                    }`}
+                  >
+                    {f.id === "submissao" && <Send className="h-3.5 w-3.5" aria-hidden="true" />}
+                    {f.id === "participante" && <Ticket className="h-3.5 w-3.5" aria-hidden="true" />}
+                    {f.texto}
+                    <span className={`rounded-full px-1.5 text-[0.75rem] ${ativo ? "bg-white/20" : "bg-fundo text-tinta-suave"}`}>
+                      {contagemTipo[f.id]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <label className={`inline-flex items-center gap-2 text-[0.9rem] font-semibold text-navy ${pendentesVisiveis.length ? "cursor-pointer" : "opacity-50"}`}>
+              <input
+                type="checkbox"
+                className="h-5 w-5 accent-[#0040ce]"
+                checked={todosMarcados}
+                disabled={!pendentesVisiveis.length}
+                onChange={marcarTodos}
+              />
+              Marcar todos os pendentes ({pendentesVisiveis.length})
+            </label>
           </div>
         </div>
 
         {visiveis.length ? (
-          <>
-          {/* Celular: lista em cartões, fácil de marcar com o dedo */}
-          <ul className="divide-y divide-linea md:hidden" aria-label={`Participantes da sessão ${sessao?.titulo ?? ""}`}>
+          <ul className="divide-y divide-linea">
+            <li className="hidden grid-cols-[2.5rem_minmax(0,1fr)_13rem_8rem] gap-3 bg-navy px-4 py-2.5 text-[0.75rem] font-bold uppercase tracking-wide text-white md:grid" aria-hidden="true">
+              <span />
+              <span>Pessoa</span>
+              <span>Inscrição</span>
+              <span className="text-right">Presença</span>
+            </li>
             {visiveis.map((p) => {
               const presente = presentes.has(p.id);
+              const marcado = presente || selecionados.has(p.id);
+              const detalhes = [p.matricula && `Matrícula ${p.matricula}`, p.curso].filter(Boolean).join(" · ");
               return (
                 <li key={p.id}>
-                  <label className={`flex items-center gap-3 px-4 py-3 ${presente ? "" : "cursor-pointer active:bg-fundo"}`}>
+                  <label
+                    className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition md:grid-cols-[2.5rem_minmax(0,1fr)_13rem_8rem] ${
+                      presente ? "bg-[#f6fbf8]" : selecionados.has(p.id) ? "cursor-pointer bg-[#eef3ff]" : "cursor-pointer hover:bg-fundo/50"
+                    }`}
+                  >
                     <input
                       type="checkbox"
-                      className="h-6 w-6 flex-none accent-[#0040ce]"
-                      checked={presente || selecionados.has(p.id)}
+                      className="h-6 w-6 accent-[#0040ce] md:h-5 md:w-5"
+                      aria-label={`Selecionar ${p.nome}`}
+                      checked={marcado}
                       disabled={presente}
                       onChange={() => alternar(p.id)}
                     />
-                    <span className="min-w-0 flex-1">
-                      <span className="block break-words font-medium text-navy">{p.nome}</span>
-                      <span className="block text-[0.85rem] text-tinta-suave">
-                        {[p.matricula, p.curso, p.tipo !== "participante" && formatoTexto(p.formato)].filter(Boolean).join(" · ") || "—"}
-                      </span>
-                      <span className="mt-1 block">
-                        <SeloTipo p={p} />
-                      </span>
+                    <span className="min-w-0">
+                      <span className="block break-words font-semibold text-navy">{p.nome}</span>
+                      <span className="block text-[0.82rem] text-tinta-suave">{detalhes || "—"}</span>
                     </span>
-                    <span
-                      className={`inline-flex flex-none rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${
-                        presente ? "bg-[#e8f6ee] text-[#166b3b]" : "bg-[#eef1f8] text-tinta-suave"
-                      }`}
-                    >
-                      {presente ? "Presente" : "Pendente"}
+                    <span className="col-start-2 row-start-2 md:col-start-auto md:row-start-auto">
+                      <SeloTipo p={p} />
+                      {p.tipo !== "participante" && p.formato && (
+                        <span className="ml-2 text-[0.78rem] text-tinta-suave md:ml-0 md:mt-1 md:block">{formatoTexto(p.formato)}</span>
+                      )}
+                    </span>
+                    <span className="col-start-3 row-span-2 row-start-1 text-right md:col-start-auto md:row-span-1 md:row-start-auto">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${
+                          presente ? "bg-[#e8f6ee] text-[#166b3b]" : "bg-[#eef1f8] text-tinta-suave"
+                        }`}
+                      >
+                        {presente && <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+                        {presente ? "Presente" : "Pendente"}
+                      </span>
                     </span>
                   </label>
                 </li>
               );
             })}
           </ul>
-          <div className="hidden overflow-x-auto rounded-lg md:block">
-            <table className="w-full min-w-[46rem] border-collapse text-left">
-              <caption className="sr-only">
-                Participantes da sessão {sessao?.titulo}
-              </caption>
-              <thead className="border-b-[3px] border-amarelo bg-navy text-[0.8rem] font-bold uppercase tracking-wide text-white">
-                <tr>
-                  <th scope="col" className="px-4 py-2.5">
-                    <span className="sr-only">Selecionar</span>
-                  </th>
-                  <th scope="col" className="px-4 py-2.5">Nome</th>
-                  <th scope="col" className="px-4 py-2.5">Inscrição</th>
-                  <th scope="col" className="px-4 py-2.5">Matrícula</th>
-                  <th scope="col" className="px-4 py-2.5">Curso</th>
-                  <th scope="col" className="px-4 py-2.5">Presença</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visiveis.map((p) => {
-                  const presente = presentes.has(p.id);
-                  return (
-                    <tr key={p.id} className="border-t border-linea">
-                      <td className="px-4 py-3">
-                        <input
-                          type="checkbox"
-                          className="h-5 w-5 accent-[#0040ce]"
-                          aria-label={`Selecionar ${p.nome}`}
-                          checked={presente || selecionados.has(p.id)}
-                          disabled={presente}
-                          onChange={() => alternar(p.id)}
-                        />
-                      </td>
-                      <td className="px-4 py-3 font-medium text-navy">{p.nome}</td>
-                      <td className="px-4 py-3">
-                        <SeloTipo p={p} />
-                        {p.tipo !== "participante" && p.formato && (
-                          <span className="mt-1 block text-[0.78rem] text-tinta-suave">{formatoTexto(p.formato)}</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-tinta">{p.matricula || "—"}</td>
-                      <td className="px-4 py-3 text-tinta">{p.curso || "—"}</td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${
-                            presente
-                              ? "bg-[#e8f6ee] text-[#166b3b]"
-                              : "bg-[#eef1f8] text-tinta-suave"
-                          }`}
-                        >
-                          {presente ? "Presente" : "Pendente"}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          </>
         ) : (
-          <p className="p-6 text-tinta-suave">Nenhum participante encontrado para esta busca.</p>
+          <p className="p-6 text-tinta-suave">Ninguém encontrado com esta busca ou filtro.</p>
         )}
-      </div>
+      </section>
+
+      {/* 3. Barra de ação: aparece quando há gente selecionada */}
+      {pendentesSelecionados.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-amarelo bg-navy px-4 py-3 shadow-[0_-8px_24px_rgba(1,28,99,0.3)]">
+          <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3">
+            <p className="m-0 font-semibold text-white">
+              <span className="mr-2 inline-grid h-8 min-w-8 place-items-center rounded-full bg-amarelo px-2 font-heading font-extrabold text-navy">
+                {pendentesSelecionados.length}
+              </span>
+              selecionado(s) para <strong>{sessao?.titulo}</strong>
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setSelecionados(new Set())}
+                className="inline-flex min-h-11 items-center rounded-lg border-2 border-white/60 px-4 font-semibold text-white hover:bg-white/10"
+              >
+                Limpar
+              </button>
+              <button
+                type="button"
+                onClick={salvar}
+                disabled={salvando}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-amarelo px-5 font-bold text-navy hover:bg-[#e8b800] disabled:opacity-70"
+              >
+                {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
+                {salvando ? "Registrando…" : "Registrar presença"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
