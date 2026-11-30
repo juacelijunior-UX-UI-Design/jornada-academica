@@ -93,6 +93,9 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
       apresentou: apresentouTrabalho(aluno),
       titulo: apresentouTrabalho(aluno) ? String(aluno.titulo || "").trim() : "",
       formato: apresentouTrabalho(aluno) ? (aluno.formato === "banner" ? "Banner" : "Comunicação oral") : "",
+      coautores: apresentouTrabalho(aluno) && Array.isArray(aluno.coautores)
+        ? aluno.coautores.map((n) => String(n || "").trim().replace(/\s+/g, " ")).filter(Boolean)
+        : [],
       reitora_nome: config.reitora_nome,
       coordenador_nome: config.coordenador_nome,
       evento: EVENTO.nome,
