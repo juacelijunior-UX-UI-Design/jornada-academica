@@ -269,8 +269,8 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-none flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${SELO[s.status]}`}>
+                <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:flex-none sm:justify-start [&>button]:min-h-9 [&>button]:flex-none [&>button]:gap-1 [&>button]:px-3 [&>button]:text-[0.8rem] sm:[&>button]:text-[0.9rem] [&_svg]:h-3.5 [&_svg]:w-3.5 sm:[&_svg]:h-4 sm:[&_svg]:w-4">
+                  <span className={`min-w-0 rounded-full px-2.5 py-1 text-[0.75rem] font-semibold sm:text-[0.8rem] ${SELO[s.status]}`}>
                     {ROTULO[s.status]}
                     {s.decidido_em ? ` · ${dataBr(s.decidido_em)}` : ""}
                   </span>
