@@ -7,22 +7,22 @@ import { PERFIS, PERFIS_EQUIPE } from "@/lib/perfis";
 
 // Cor e ícone de cada perfil: o seletor vira uma etiqueta colorida (continua clicável para trocar).
 const ESTILO_PERFIL = {
-  administrador: { Icone: ShieldCheck, classe: "border-navy bg-navy text-white hover:bg-royal" },
-  suporte: { Icone: Headset, classe: "border-[#b7c8f0] bg-[#e9effc] text-[#0040ce] hover:bg-[#dbe5fb]" },
-  professor: { Icone: GraduationCap, classe: "border-[#a8dcbc] bg-[#e8f6ee] text-[#166b3b] hover:bg-[#d6efe0]" },
-  monitor: { Icone: ScanLine, classe: "border-[#f3d27a] bg-[#fff6d9] text-[#7a5800] hover:bg-[#ffefc2]" },
+  administrador: { Icone: ShieldCheck, cor: "text-white", classe: "border-navy bg-navy hover:bg-royal" },
+  suporte: { Icone: Headset, cor: "text-[#0040ce]", classe: "border-[#b7c8f0] bg-[#e9effc] hover:bg-[#dbe5fb]" },
+  professor: { Icone: GraduationCap, cor: "text-[#166b3b]", classe: "border-[#a8dcbc] bg-[#e8f6ee] hover:bg-[#d6efe0]" },
+  monitor: { Icone: ScanLine, cor: "text-[#7a5800]", classe: "border-[#f3d27a] bg-[#fff6d9] hover:bg-[#ffefc2]" },
 };
 
 function SeletorPerfil({ membro: m, salvando, onMudar }) {
   const estilo = ESTILO_PERFIL[m.perfil] || ESTILO_PERFIL.monitor;
   const { Icone } = estilo;
   return (
-    <div className="relative inline-flex w-full max-w-[15.5rem] items-center">
-      <span className="pointer-events-none absolute left-3 flex" aria-hidden="true">
+    <div className={`relative inline-flex w-full max-w-[15.5rem] items-center ${estilo.cor}`}>
+      <span className="pointer-events-none absolute left-3 z-10 flex" aria-hidden="true">
         {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icone className="h-4 w-4" />}
       </span>
       <select
-        className={`min-h-10 w-full cursor-pointer appearance-none rounded-full border-[1.5px] py-1.5 pl-9 pr-9 text-[0.92rem] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-amarelo/50 disabled:cursor-wait disabled:opacity-70 ${estilo.classe}`}
+        className={`min-h-10 w-full cursor-pointer appearance-none text-current rounded-full border-[1.5px] py-1.5 pl-9 pr-9 text-[0.92rem] font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-amarelo/50 disabled:cursor-wait disabled:opacity-70 ${estilo.classe}`}
         value={m.perfil}
         disabled={salvando}
         aria-label={`Perfil de ${m.nome || m.email}`}
@@ -34,7 +34,7 @@ function SeletorPerfil({ membro: m, salvando, onMudar }) {
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4" aria-hidden="true" />
+      <ChevronDown className="pointer-events-none absolute right-3 z-10 h-4 w-4" aria-hidden="true" />
     </div>
   );
 }
