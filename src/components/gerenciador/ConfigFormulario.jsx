@@ -4,7 +4,7 @@ import { CalendarDays, CheckSquare, Loader2, PenLine, Save, SlidersHorizontal } 
 import { toast } from "sonner";
 import Campo from "@/components/inscricao/Campo";
 import { salvarConfiguracoes } from "@/lib/fn-admin";
-import { DATA_LIBERACAO_CERTIFICADOS } from "@/lib/evento";
+import { ASSINATURA_CERTIFICADO, DATA_LIBERACAO_CERTIFICADOS } from "@/lib/evento";
 
 const num = (n) => Number(n || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 const DATAS = ["inscricoes_de", "inscricoes_ate", "certificados_a_partir_de"];
@@ -76,7 +76,6 @@ export default function ConfigFormulario({ config, cargaTotal, onSalvo }) {
     });
     if (!novos.inscricoes_de && !novos.inscricoes_ate && form.inscricoes_ate < form.inscricoes_de)
       novos.inscricoes_ate = "O fim não pode ser anterior ao início.";
-    if (!form.reitora_nome.trim()) novos.reitora_nome = "Informe o nome da reitora.";
     if (Object.keys(novos).length) return setErros(novos);
 
     setSalvando(true);
@@ -226,33 +225,20 @@ export default function ConfigFormulario({ config, cargaTotal, onSalvo }) {
             </label>
           </Bloco>
 
-          <Bloco Icone={PenLine} titulo="Assinaturas do certificado" descricao="Nomes impressos no rodapé do certificado.">
-            <div className="grid gap-x-4 md:grid-cols-2">
-              <Campo id="reitora_nome" label="Nome da reitora" erro={erros.reitora_nome}>
-                <input
-                  id="reitora_nome"
-                  className="jr-input"
-                  type="text"
-                  maxLength={150}
-                  value={form.reitora_nome}
-                  onChange={(e) => setCampo("reitora_nome", e.target.value)}
-                />
-              </Campo>
-              <Campo
-                id="coordenador_nome"
-                label="Nome do coordenador (opcional)"
-                ajuda="Sem o nome, só a assinatura da reitora aparece."
-                erro={erros.coordenador_nome}
-              >
-                <input
-                  id="coordenador_nome"
-                  className="jr-input"
-                  type="text"
-                  maxLength={150}
-                  value={form.coordenador_nome}
-                  onChange={(e) => setCampo("coordenador_nome", e.target.value)}
-                />
-              </Campo>
+          <Bloco Icone={PenLine} titulo="Assinatura do certificado" descricao="Assinatura única, centralizada, em todos os certificados.">
+            <div className="flex flex-wrap items-center gap-5 rounded-xl border border-linea bg-white p-4">
+              <img
+                src={ASSINATURA_CERTIFICADO.imagem}
+                alt={`Assinatura de ${ASSINATURA_CERTIFICADO.nome}`}
+                className="h-24 w-auto flex-none"
+              />
+              <div className="min-w-0">
+                <p className="m-0 font-heading font-bold text-navy">{ASSINATURA_CERTIFICADO.nome}</p>
+                <p className="m-0 text-[0.9rem] text-tinta-suave">{ASSINATURA_CERTIFICADO.cargo}</p>
+                <p className="jr-legenda mt-2">
+                  Vale para participantes, apresentadores de trabalho e demais certificados emitidos pelo sistema.
+                </p>
+              </div>
             </div>
           </Bloco>
         </div>
