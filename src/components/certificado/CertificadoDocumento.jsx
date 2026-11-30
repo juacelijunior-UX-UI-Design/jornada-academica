@@ -6,6 +6,7 @@ import { ASSINATURA_CERTIFICADO, FAIXAS, LOGO_JORNADA, LOGO_UNINASSAU } from "@/
 // Assinatura única, centralizada: imagem da assinatura com carimbo do Coordenador Acadêmico.
 const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados }, ref) {
   const assinatura = ASSINATURA_CERTIFICADO;
+  const evento = "6ª Jornada Acadêmica da UNINASSAU Teresina";
 
   return (
     <div ref={ref} style={{ width: 1123, background: "#ffffff", padding: 0 }}>
@@ -76,7 +77,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
           <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
             <Image src={LOGO_UNINASSAU} alt="UNINASSAU Teresina" fittingType="fit" style={{ height: 70, width: "auto" }} />
             <span style={{ width: 1.5, height: 72, background: "#d5dbea" }} />
-            <Image src={LOGO_JORNADA} alt="VI Jornada Acadêmica" fittingType="fit" style={{ height: 90, width: "auto" }} />
+            <Image src={LOGO_JORNADA} alt="6ª Jornada Acadêmica" fittingType="fit" style={{ height: 90, width: "auto" }} />
           </div>
 
           <p
@@ -115,11 +116,19 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             <p style={{ margin: "8px 0 0", fontSize: 15, color: "#5b6480" }}>CPF {dados.cpf}</p>
           )}
 
-          <p style={{ margin: "24px 0 0", maxWidth: 780, fontSize: 17, lineHeight: 1.66 }}>
-            participou da <strong>{dados.evento}</strong>, realizada nos dias{" "}
-            <strong>{dados.datas}</strong>, em {dados.local}, com carga horária total de{" "}
-            <strong>{dados.horas} horas</strong>.
-          </p>
+          {dados.apresentou && dados.titulo ? (
+            <p style={{ margin: "20px 0 0", maxWidth: 860, fontSize: 17, lineHeight: 1.6 }}>
+              apresentou o trabalho <strong>“{dados.titulo}”</strong>, na modalidade{" "}
+              <strong>{dados.formato}</strong>, na <strong>{evento}</strong>, realizada nos dias{" "}
+              <strong>{dados.datas}</strong>, em {dados.local}, com carga horária total de{" "}
+              <strong>{dados.horas} horas</strong>.
+            </p>
+          ) : (
+            <p style={{ margin: "24px 0 0", maxWidth: 780, fontSize: 17, lineHeight: 1.66 }}>
+              participou da <strong>{evento}</strong>, realizada nos dias <strong>{dados.datas}</strong>, em{" "}
+              {dados.local}, com carga horária total de <strong>{dados.horas} horas</strong>.
+            </p>
+          )}
 
           <div style={{ marginTop: "auto", width: "100%" }}>
             <p style={{ margin: "0 0 10px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
