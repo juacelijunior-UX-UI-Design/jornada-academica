@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Loader2, ScanLine, X } from "lucide-react";
+import { Check, Loader2, Pencil, Save, ScanLine, X } from "lucide-react";
 import { toast } from "sonner";
-import { decidirSolicitacaoCheckin, listarSolicitacoesCheckin } from "@/lib/fn-checkin";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { decidirSolicitacaoCheckin, editarSolicitacaoCheckin, listarSolicitacoesCheckin } from "@/lib/fn-checkin";
+import { CURSOS, cursoPadrao } from "@/lib/evento";
+import { mascaraMatricula, mascaraTelefone } from "@/lib/validacao";
 
 const dataBr = (d) =>
   d
@@ -28,6 +31,131 @@ const SELO = {
 };
 const ROTULO = { pendente: "Aguardando", aprovada: "Aprovado", recusada: "Recusado" };
 
+// Janela para corrigir os dados de uma inscrição de monitor.
+function EditarMonitor({ inscricao: s, onFechar, onSalvo }) {
+  const salvar = useServerFn(editarSolicitacaoCheckin);
+  const cursoAtual = s.curso ? cursoPadrao(s.curso) : "";
+  const [form, setForm] = useState({
+    nome: s.nome || "",
+    email: s.email || "",
+    telefone: s.telefone ? mascaraTelefone(s.telefone) : "",
+    matricula: s.matricula || "",
+    curso: cursoAtual,
+  });
+  const [erros, setErros] = useState({});
+  const [enviando, setEnviando] = useState(false);
+  const set = (campo, valor) => {
+    setForm((f) => ({ ...f, [campo]: valor }));
+    setErros((e) => ({ ...e, [campo]: undefined }));
+  };
+  const opcoesCurso = cursoAtual && !CURSOS.includes(cursoAtual) ? [cursoAtual, ...CURSOS] : CURSOS;
+
+  async function enviar(e) {
+    e.preventDefault();
+    if (enviando) return;
+    setEnviando(true);
+    try {
+      const res = await salvar({ data: { id: s.id, ...form } });
+      if (!res?.ok) {
+        if (res?.erros) setErros(res.erros);
+        else toast.error(res?.erro || "Não foi possível salvar.");
+        return;
+      }
+      toast.success(`Dados de ${form.nome.trim()} atualizados.`);
+      onSalvo?.();
+      onFechar();
+    } catch {
+      toast.error("Não foi possível salvar. Tente novamente.");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  const campo = (id, rotulo, extra = {}) => (
+    <div>
+      <label htmlFor={`em-${id}`} className="jr-label">
+        {rotulo}
+      </label>
+      <input
+        id={`em-${id}`}
+        className="jr-input"
+        value={form[id]}
+        aria-invalid={Boolean(erros[id])}
+        onChange={(e) => set(id, extra.mascara ? extra.mascara(e.target.value) : e.target.value)}
+        {...extra.attrs}
+      />
+      {erros[id] && <p className="jr-erro">{erros[id]}</p>}
+    </div>
+  );
+
+  return (
+    <Dialog open onOpenChange={(v) => !v && !enviando && onFechar()}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader className="text-left">
+          <DialogTitle className="font-heading text-[1.15rem] text-navy">Editar inscrição de monitor</DialogTitle>
+          <DialogDescription className="text-tinta-suave">
+            Corrija os dados abaixo.{s.status === "aprovada" ? " O cadastro na equipe também será atualizado." : ""}
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={enviar} className="grid gap-3" noValidate>
+          {campo("nome", "Nome completo:", { attrs: { maxLength: 150, autoComplete: "off" } })}
+          {campo("email", "E-mail:", { attrs: { type: "email", maxLength: 150, autoComplete: "off" } })}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {campo("telefone", "Telefone (WhatsApp):", { mascara: mascaraTelefone, attrs: { inputMode: "tel", placeholder: "(86) 99999-9999" } })}
+            {campo("matricula", "Matrícula:", { mascara: mascaraMatricula, attrs: { inputMode: "numeric" } })}
+          </div>
+          <div>
+            <label htmlFor="em-curso" className="jr-label">
+              Curso:
+            </label>
+            <select id="em-curso" className="jr-input" value={form.curso} onChange={(e) => set("curso", e.target.value)}>
+              <option value="">Selecione o curso</option>
+              {opcoesCurso.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            {erros.curso && <p className="jr-erro">{erros.curso}</p>}
+          </div>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={onFechar}
+              disabled={enviando}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-linea bg-white px-4 font-semibold text-navy hover:bg-fundo disabled:opacity-60"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={enviando}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-4 font-semibold text-white hover:bg-royal disabled:opacity-60"
+            >
+              {enviando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
+              Salvar alterações
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BotaoEditar({ onClick, nome }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Editar inscrição de ${nome}`}
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-linea px-4 font-semibold text-royal transition hover:bg-fundo"
+    >
+      <Pencil className="h-4 w-4" aria-hidden="true" />
+      Editar
+    </button>
+  );
+}
+
 // Pedidos de acesso à equipe de check-in (só o administrador vê e decide).
 export default function SolicitacoesCheckin({ onAtualizar }) {
   const carregar = useServerFn(listarSolicitacoesCheckin);
@@ -35,6 +163,7 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
   const { data, isLoading, refetch } = useQuery({ queryKey: ["solicitacoes-checkin"], queryFn: () => carregar() });
   const [ocupado, setOcupado] = useState(null);
   const [verTodos, setVerTodos] = useState(false);
+  const [editando, setEditando] = useState(null);
 
   async function responder(s, aprovar) {
     if (ocupado) return;
@@ -118,7 +247,8 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                 </span>
               </div>
               {s.status === "pendente" ? (
-                <div className="flex flex-none gap-2">
+                <div className="flex flex-none flex-wrap gap-2">
+                  <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />
                   <button
                     type="button"
                     onClick={() => responder(s, true)}
@@ -139,14 +269,27 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                   </button>
                 </div>
               ) : (
-                <span className={`flex-none rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${SELO[s.status]}`}>
-                  {ROTULO[s.status]}
-                  {s.decidido_em ? ` · ${dataBr(s.decidido_em)}` : ""}
-                </span>
+                <div className="flex flex-none flex-wrap items-center gap-2">
+                  <span className={`rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${SELO[s.status]}`}>
+                    {ROTULO[s.status]}
+                    {s.decidido_em ? ` · ${dataBr(s.decidido_em)}` : ""}
+                  </span>
+                  <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />
+                </div>
               )}
             </li>
           ))}
         </ul>
+      )}
+      {editando && (
+        <EditarMonitor
+          inscricao={editando}
+          onFechar={() => setEditando(null)}
+          onSalvo={async () => {
+            await refetch();
+            onAtualizar?.();
+          }}
+        />
       )}
     </section>
   );
