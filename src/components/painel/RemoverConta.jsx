@@ -25,9 +25,15 @@ export default function RemoverConta({ conta, propria }) {
   return (
     <AlertDialog open={aberto} onOpenChange={(valor) => { if (!mutation.isPending) { mutation.reset(); setAberto(valor); } }}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="outline" className="min-h-11 border-destructive/40 text-destructive hover:text-destructive" disabled={propria} title={propria ? "Você não pode remover sua própria conta neste painel." : `Remover a conta de ${conta.nome || conta.email}`}>
-          <Trash2 aria-hidden="true" /> Remover conta
-        </Button>
+        <button
+          type="button"
+          disabled={propria}
+          aria-label={`Remover a conta de ${conta.nome || conta.email}`}
+          title={propria ? "Você não pode remover sua própria conta neste painel." : `Remover a conta de ${conta.nome || conta.email}`}
+          className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#f3b7bd] bg-white px-3 text-[0.88rem] font-semibold text-[#c81d28] transition hover:bg-[#fdecee] disabled:opacity-50"
+        >
+          <Trash2 className="h-4 w-4" aria-hidden="true" /> Remover
+        </button>
       </AlertDialogTrigger>
       <AlertDialogContent className="w-11/12 max-w-lg rounded-lg">
         <AlertDialogHeader>
