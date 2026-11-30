@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, FileText, Loader2, Lock, Send, TriangleAlert } from "lucide-react";
+import { Award, CheckCircle2, FileText, Loader2, Lock, Send, TriangleAlert } from "lucide-react";
 import { emitirCertificados } from "@/lib/fn-admin";
 
 // Emissão em lote dos certificados de quem está apto (só a partir da data de liberação).
@@ -46,18 +46,26 @@ export default function EmissaoCard({ admin, onAtualizar }) {
   }
 
   return (
-    <section className="jr-card p-5 sm:p-6" aria-labelledby="titulo-emissao">
-      <h2 id="titulo-emissao" className="font-heading text-[1.2rem] font-extrabold text-navy">
-        Emissão de certificados
-      </h2>
-
+    <section className="jr-card overflow-hidden" aria-labelledby="titulo-emissao">
+      <div className="flex items-start gap-3 border-b border-linea px-5 py-4 sm:px-6">
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-navy text-amarelo">
+          <Award className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="titulo-emissao" className="font-heading text-[1.15rem] font-extrabold leading-tight text-navy">
+            Emissão de certificados
+          </h2>
+          <p className="jr-legenda mt-0.5">Gera os certificados de quem está apto, de uma vez.</p>
+        </div>
+      </div>
+      <div className="p-5 sm:p-6">
       {liberado ? (
-        <p className="jr-alerta jr-alerta-sucesso mt-3">
+        <p className="jr-alerta jr-alerta-sucesso">
           <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
           <span>Os certificados já podem ser emitidos.</span>
         </p>
       ) : (
-        <p className="jr-alerta jr-alerta-info mt-3">
+        <p className="jr-alerta jr-alerta-info">
           <Lock className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
           <span>
             Bloqueado até <strong>{admin?.liberacao}</strong>. Antes disso, ninguém consegue emitir nem baixar
@@ -66,11 +74,12 @@ export default function EmissaoCard({ admin, onAtualizar }) {
         </p>
       )}
 
-      <p className="mt-4 text-[0.95rem] text-tinta">
-        {elegiveis
-          ? `${elegiveis} pessoa(s) apta(s) pela regra atual. Quem já recebeu é pulado.`
-          : "Ninguém está apto pela regra atual ainda."}
-      </p>
+      <div className="mt-4 flex items-center gap-3 rounded-xl bg-fundo p-3.5">
+        <span className="font-heading text-[1.8rem] font-extrabold leading-none text-navy">{elegiveis}</span>
+        <span className="text-[0.9rem] leading-snug text-tinta">
+          {elegiveis ? "pessoa(s) apta(s) pela regra atual. Quem já recebeu é pulado." : "ninguém está apto pela regra atual ainda."}
+        </span>
+      </div>
       <p className="jr-legenda mt-1">
         "Simular" mostra quantos receberiam, sem emitir nada. Os inscritos também podem baixar o próprio
         certificado na página Certificado, com CPF e e-mail.
@@ -110,6 +119,7 @@ export default function EmissaoCard({ admin, onAtualizar }) {
           <span>{resultado.texto}</span>
         </div>
       )}
+      </div>
     </section>
   );
 }
