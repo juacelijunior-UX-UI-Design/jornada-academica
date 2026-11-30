@@ -217,5 +217,12 @@ export const MODELOS = [
 export const LOGO_UNINASSAU = "/assets/logo-uninassau-horizontal.png";
 export const LOGO_JORNADA = "/assets/logo-6-jornada-recorte.png";
 export const FAIXAS = "/assets/faixas-vetoriais.png";
+
+// Assinatura única de todos os certificados da 6ª Jornada (imagem com assinatura e carimbo).
+export const ASSINATURA_CERTIFICADO = {
+  imagem: "/assets/assinatura-coordenador.png",
+  nome: "Edson B. de S. Júnior",
+  cargo: "Coordenador Acadêmico",
+};
 export const HERO_FOTO = "/assets/hero-estudantes-1536.webp";
 export const HERO_FOTO_MENOR = "/assets/hero-estudantes-768.webp";
