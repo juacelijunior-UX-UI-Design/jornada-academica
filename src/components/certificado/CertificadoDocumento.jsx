@@ -16,7 +16,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
     (listaCoautores ? listaCoautores.length + 20 : 0) +
     (String(dados.nome || "").length > 34 ? 60 : 0);
   const fonteTexto =
-    extensao > 420 ? 12 : extensao > 340 ? 13 : extensao > 260 ? 13.8 : extensao > 190 ? 14.5 : extensao > 140 ? 15.5 : extensao > 100 ? 16.5 : 17;
+    extensao > 420 ? 13 : extensao > 340 ? 13.8 : extensao > 260 ? 14.2 : extensao > 190 ? 14.5 : extensao > 140 ? 15.5 : extensao > 100 ? 16.5 : 17;
   const compacto = extensao > 150; // nome longo + título longo: nome e assinatura um pouco menores
 
   return (
@@ -137,8 +137,6 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             >
               {dados.nome}
             </h2>
-
-            <div style={{ width: 90, height: 3, borderRadius: 2, background: "#ffcb0c", margin: "14px auto 0", flex: "none" }} />
 
             {dados.cpf && (
               <p style={{ margin: "8px 0 0", fontSize: 13.5, color: "#5b6480", letterSpacing: "0.02em" }}>CPF {dados.cpf}</p>
