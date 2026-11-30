@@ -81,54 +81,71 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            padding: "38px 90px 58px",
+            padding: "40px 96px 58px",
             textAlign: "center",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-            <Image src={LOGO_UNINASSAU} alt="UNINASSAU Teresina" fittingType="fit" style={{ height: 70, width: "auto" }} />
-            <span style={{ width: 1.5, height: 72, background: "#d5dbea" }} />
-            <Image src={LOGO_JORNADA} alt="6ª Jornada Acadêmica" fittingType="fit" style={{ height: 90, width: "auto" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+            <Image src={LOGO_UNINASSAU} alt="UNINASSAU Teresina" fittingType="fit" style={{ height: 52, width: "auto" }} />
+            <span style={{ width: 1.5, height: 54, background: "#d5dbea" }} />
+            <Image src={LOGO_JORNADA} alt="6ª Jornada Acadêmica" fittingType="fit" style={{ height: 68, width: "auto" }} />
           </div>
 
-          <p
+          {/* Miolo centralizado verticalmente entre as logos e a assinatura */}
+          <div
             style={{
-              margin: "16px 0 0",
-              fontFamily: '"Montserrat", Arial, sans-serif',
-              fontSize: 13,
-              letterSpacing: "0.32em",
-              textTransform: "uppercase",
-              color: "#0040ce",
-              fontWeight: 700,
+              flex: 1,
+              width: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "6px 0 10px",
             }}
           >
-            Certificado
-          </p>
+            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <span style={{ width: 56, height: 2, background: "#ffcb0c" }} />
+              <p
+                style={{
+                  margin: 0,
+                  fontFamily: '"Montserrat", Arial, sans-serif',
+                  fontSize: 22,
+                  letterSpacing: "0.34em",
+                  textTransform: "uppercase",
+                  color: "#011c63",
+                  fontWeight: 800,
+                  paddingLeft: "0.34em",
+                }}
+              >
+                Certificado
+              </p>
+              <span style={{ width: 56, height: 2, background: "#ffcb0c" }} />
+            </div>
 
-          <p style={{ margin: "12px 0 0", fontSize: 16, color: "#5b6480" }}>
-            Certificamos que
-          </p>
+            <p style={{ margin: "14px 0 0", fontSize: 15, color: "#5b6480" }}>Certificamos que</p>
 
-          <h2
-            style={{
-              margin: "10px 0 0",
-              fontFamily: '"Montserrat", Arial, sans-serif',
-              fontSize: compacto ? 36 : 44,
-              lineHeight: 1.12,
-              fontWeight: 800,
-              color: "#011c63",
-              maxWidth: 860,
-            }}
-          >
-            {dados.nome}
-          </h2>
+            <h2
+              style={{
+                margin: "6px 0 0",
+                fontFamily: '"Montserrat", Arial, sans-serif',
+                fontSize: compacto ? 28 : 33,
+                lineHeight: 1.15,
+                fontWeight: 800,
+                color: "#0040ce",
+                maxWidth: 860,
+              }}
+            >
+              {dados.nome}
+            </h2>
 
-          {dados.cpf && (
-            <p style={{ margin: "8px 0 0", fontSize: 15, color: "#5b6480" }}>CPF {dados.cpf}</p>
-          )}
+            <span style={{ display: "block", width: 90, height: 3, borderRadius: 2, background: "#ffcb0c", marginTop: 10 }} />
+
+            {dados.cpf && (
+              <p style={{ margin: "8px 0 0", fontSize: 13.5, color: "#5b6480", letterSpacing: "0.02em" }}>CPF {dados.cpf}</p>
+            )}
 
           {dados.apresentou && dados.titulo ? (
-            <p style={{ margin: "18px 0 0", maxWidth: 880, fontSize: fonteTexto, lineHeight: 1.55 }}>
+            <p style={{ margin: "16px 0 0", maxWidth: 880, fontSize: fonteTexto, lineHeight: 1.6 }}>
               apresentou o trabalho <strong>“{dados.titulo}”</strong>,{" "}
               {listaCoautores ? (
                 <>
@@ -141,20 +158,22 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
               <strong>{dados.horas} horas</strong>.
             </p>
           ) : (
-            <p style={{ margin: "24px 0 0", maxWidth: 780, fontSize: 17, lineHeight: 1.66 }}>
+            <p style={{ margin: "18px 0 0", maxWidth: 780, fontSize: 17, lineHeight: 1.66 }}>
               participou da <strong>{evento}</strong>, realizada nos dias <strong>{dados.datas}</strong>, em{" "}
               {dados.local}, com carga horária total de <strong>{dados.horas} horas</strong>.
             </p>
           )}
 
-          <div style={{ marginTop: "auto", width: "100%" }}>
-            <p style={{ margin: compacto ? "0 0 4px" : "0 0 10px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
+            <p style={{ margin: "14px 0 0", fontSize: 14, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
+          </div>
+
+          <div style={{ width: "100%" }}>
 
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <img
                 src={assinatura.imagem}
                 alt={`Assinatura de ${assinatura.nome}`}
-                style={{ display: "block", height: compacto ? 96 : 118, width: "auto", marginBottom: 2 }}
+                style={{ display: "block", height: compacto ? 92 : 104, width: "auto", marginBottom: 2 }}
               />
               <div style={{ width: 320, borderTop: "1.5px solid #011c63", paddingTop: 8 }}>
                 <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: "#011c63" }}>{assinatura.nome}</p>
