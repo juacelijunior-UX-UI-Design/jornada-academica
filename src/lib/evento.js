@@ -221,7 +221,7 @@ export const FAIXAS = "/assets/faixas-vetoriais.png";
 // Assinatura única de todos os certificados da 6ª Jornada (imagem com assinatura e carimbo).
 export const ASSINATURA_CERTIFICADO = {
   imagem: "/assets/assinatura-coordenador.png",
-  nome: "Edson B. de S. Júnior",
+  nome: "Edson Barbosa de Sousa Júnior",
   cargo: "Coordenador Acadêmico",
 };
 export const HERO_FOTO = "/assets/hero-estudantes-1536.webp";
