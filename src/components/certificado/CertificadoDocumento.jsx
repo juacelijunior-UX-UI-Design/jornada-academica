@@ -139,7 +139,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             </h2>
 
             {dados.cpf && (
-              <p style={{ margin: "8px 0 0", fontSize: 13.5, color: "#5b6480", letterSpacing: "0.02em" }}>CPF {dados.cpf}</p>
+              <p style={{ margin: "12px 0 0", fontSize: 13.5, color: "#5b6480", letterSpacing: "0.02em" }}>CPF {dados.cpf}</p>
             )}
 
           {dados.apresentou && dados.titulo ? (
