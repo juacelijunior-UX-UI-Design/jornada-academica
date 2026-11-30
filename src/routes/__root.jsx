@@ -11,6 +11,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // O iPhone sublinha sozinho telefones, e-mails e nomes que parecem endereços; aqui isso só atrapalha.
+      { name: "format-detection", content: "telephone=no, email=no, address=no, date=no" },
       { title: "VI Jornada Acadêmica da Uninassau Teresina" },
       {
         name: "description",
