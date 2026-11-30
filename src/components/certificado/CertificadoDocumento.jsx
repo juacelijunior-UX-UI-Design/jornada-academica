@@ -10,6 +10,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
   // Títulos longos (até 200 caracteres) e nomes em duas linhas: a letra diminui para tudo caber na página.
   const extensao = String(dados.titulo || "").length + (String(dados.nome || "").length > 34 ? 60 : 0);
   const fonteTexto = extensao > 190 ? 14.5 : extensao > 140 ? 15.5 : extensao > 100 ? 16.5 : 17;
+  const compacto = extensao > 150; // nome longo + título longo: nome e assinatura um pouco menores
 
   return (
     <div ref={ref} style={{ width: 1123, background: "#ffffff", padding: 0 }}>
@@ -105,7 +106,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             style={{
               margin: "10px 0 0",
               fontFamily: '"Montserrat", Arial, sans-serif',
-              fontSize: 44,
+              fontSize: compacto ? 36 : 44,
               lineHeight: 1.12,
               fontWeight: 800,
               color: "#011c63",
@@ -134,13 +135,13 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
           )}
 
           <div style={{ marginTop: "auto", width: "100%" }}>
-            <p style={{ margin: "0 0 10px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
+            <p style={{ margin: compacto ? "0 0 4px" : "0 0 10px", fontSize: 15, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
 
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <img
                 src={assinatura.imagem}
                 alt={`Assinatura de ${assinatura.nome}`}
-                style={{ display: "block", height: 118, width: "auto", marginBottom: 2 }}
+                style={{ display: "block", height: compacto ? 96 : 118, width: "auto", marginBottom: 2 }}
               />
               <div style={{ width: 320, borderTop: "1.5px solid #011c63", paddingTop: 8 }}>
                 <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: "#011c63" }}>{assinatura.nome}</p>
