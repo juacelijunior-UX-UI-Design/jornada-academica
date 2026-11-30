@@ -247,7 +247,7 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                 </span>
               </div>
               {s.status === "pendente" ? (
-                <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-none [&>button]:justify-center [&>button]:px-2 sm:[&>button]:px-4">
+                <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-none [&>button]:justify-center [&>button]:px-2 sm:[&>button]:px-4 [&_svg]:flex-none">
                   <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />
                   <button
                     type="button"
