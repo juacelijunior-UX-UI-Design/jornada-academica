@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, ScanLine, Search, ShieldCheck, UserRound } from "lucide-react";
+import { Crown, Loader2, ScanLine, Search, ShieldCheck, UserRound } from "lucide-react";
 import { listarUsuarios } from "@/lib/fn-equipe";
 import { listarSolicitacoesCheckin } from "@/lib/fn-checkin";
 import { PERFIS } from "@/lib/perfis";
 import EquipeForm from "@/components/painel/EquipeForm";
-import EquipeLista from "@/components/painel/EquipeLista";
+import EquipeLista, { ESTILO_PERFIL } from "@/components/painel/EquipeLista";
 import SolicitacoesCheckin from "@/components/painel/SolicitacoesCheckin";
 import RemoverConta from "@/components/painel/RemoverConta";
 
@@ -14,6 +14,45 @@ const ABAS = [
   { id: "pedidos", titulo: "Monitores", Icone: ScanLine },
   { id: "equipe", titulo: "Equipe", Icone: ShieldCheck },
   { id: "contas", titulo: "Contas do site", Icone: UserRound },
+];
+
+const iniciais = (nome, email) =>
+  String(nome || email || "?")
+    .split(/[\s@._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("") || "?";
+
+// Cor do avatar: a do perfil de equipe (ou neutra, para quem não tem perfil).
+const AVATAR = {
+  administrador: "bg-navy text-amarelo",
+  suporte: "bg-[#e9effc] text-[#0040ce]",
+  professor: "bg-[#e8f6ee] text-[#166b3b]",
+  monitor: "bg-[#fff6d9] text-[#7a5800]",
+};
+
+function SeloPerfil({ perfil }) {
+  const e = ESTILO_PERFIL[perfil];
+  if (!e) {
+    return (
+      <span className="inline-flex items-center whitespace-nowrap rounded-full border border-dashed border-[#c5cde0] px-2.5 py-1 text-[0.8rem] font-semibold text-tinta-suave">
+        Sem perfil de equipe
+      </span>
+    );
+  }
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8rem] font-semibold ${e.classe} ${e.cor}`}>
+      <e.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+      {PERFIS[perfil]}
+    </span>
+  );
+}
+
+const FILTROS = [
+  { id: "todas", titulo: "Todas" },
+  { id: "com", titulo: "Com perfil" },
+  { id: "sem", titulo: "Sem perfil" },
 ];
 
 const semAcento = (t) =>
@@ -36,12 +75,23 @@ export default function UsuariosPainel() {
   const [aba, setAba] = useState(null);
   const abaAtual = aba ?? (pendentes > 0 ? "pedidos" : "equipe");
   const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState("todas");
+
+  const perfis = useMemo(() => new Map((data?.membros || []).map((m) => [String(m.email).toLowerCase(), m.perfil])), [data]);
+  const perfilDe = (email) => perfis.get(String(email || "").toLowerCase());
+
+  const contagemFiltro = useMemo(() => {
+    const todas = data?.contas || [];
+    const com = todas.filter((c) => perfis.has(String(c.email || "").toLowerCase())).length;
+    return { todas: todas.length, com, sem: todas.length - com };
+  }, [data, perfis]);
 
   const contas = useMemo(() => {
     const termo = semAcento(busca.trim());
-    const todas = data?.contas || [];
-    return termo ? todas.filter((c) => semAcento(`${c.nome} ${c.email}`).includes(termo)) : todas;
-  }, [data, busca]);
+    let lista = data?.contas || [];
+    if (filtro !== "todas") lista = lista.filter((c) => perfis.has(String(c.email || "").toLowerCase()) === (filtro === "com"));
+    return termo ? lista.filter((c) => semAcento(`${c.nome} ${c.email}`).includes(termo)) : lista;
+  }, [data, busca, filtro, perfis]);
 
   if (isLoading) {
     return (
@@ -55,7 +105,6 @@ export default function UsuariosPainel() {
     return <div className="jr-alerta jr-alerta-erro" role="alert">{data?.erro || "Não foi possível carregar os usuários."}</div>;
   }
 
-  const perfilDe = (email) => data.membros.find((m) => m.email === email)?.perfil;
   const contagem = { pedidos: pendentes, equipe: data.membros.length, contas: data.contas.length };
 
   return (
@@ -131,31 +180,77 @@ export default function UsuariosPainel() {
             </label>
           </div>
 
+          <div role="group" aria-label="Filtrar contas" className="mt-4 flex flex-wrap gap-2">
+            {FILTROS.map((f) => {
+              const ativo = filtro === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={ativo}
+                  onClick={() => setFiltro(f.id)}
+                  className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[0.88rem] font-semibold transition ${
+                    ativo ? "border-navy bg-navy text-white" : "border-linea bg-white text-navy hover:bg-fundo"
+                  }`}
+                >
+                  {f.titulo}
+                  <span className={`rounded-full px-1.5 text-[0.75rem] ${ativo ? "bg-white/20" : "bg-fundo text-tinta-suave"}`}>
+                    {contagemFiltro[f.id]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {contas.length === 0 ? (
             <p className="mt-4 text-tinta-suave">Nenhuma conta encontrada.</p>
           ) : (
-            <ul className="mt-4 divide-y divide-linea rounded-lg border border-linea text-[0.95rem]">
+            <ul className="mt-3 divide-y divide-linea overflow-hidden rounded-xl border border-linea text-[0.95rem]">
               {contas.map((c) => {
                 const perfil = perfilDe(c.email);
+                const propria = c.id === data.usuario_atual_id;
                 return (
-                  <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                  <li
+                    key={c.id}
+                    className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 p-3 transition hover:bg-fundo/40 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] ${
+                      propria ? "bg-[#fffbea]" : ""
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`grid h-10 w-10 place-items-center rounded-full font-heading text-[0.85rem] font-extrabold ${
+                        AVATAR[perfil] || "bg-[#eef1f8] text-tinta-suave"
+                      }`}
+                    >
+                      {iniciais(c.nome, c.email)}
+                    </span>
                     <span className="min-w-0">
-                      <strong className="block break-words text-navy">{c.nome || "Sem nome"}</strong>
+                      <strong className="flex flex-wrap items-center gap-2 break-words text-navy">
+                        {c.nome || "Sem nome"}
+                        {propria && (
+                          <span className="rounded-full bg-amarelo px-2 py-0.5 text-[0.72rem] font-bold text-navy">Você</span>
+                        )}
+                      </strong>
                       <span className="block break-all text-[0.85rem] text-tinta-suave">{c.email}</span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-2 text-[0.8rem]">
+                    <span className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:justify-end">
                       {c.role === "admin" && (
-                        <span className="rounded-full bg-[#efe8ff] px-2.5 py-0.5 font-semibold text-[#5b2fbf]">Administrador do app</span>
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d9c8ff] bg-[#f3edff] px-2.5 py-1 text-[0.8rem] font-semibold text-[#5b2fbf]">
+                          <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                          Administrador do app
+                        </span>
                       )}
-                      {perfil ? (
-                        <span className="rounded-full bg-[#e9effc] px-2.5 py-0.5 font-semibold text-navy">{PERFIS[perfil]}</span>
-                      ) : (
-                        <span className="rounded-full bg-[#eef1f8] px-2.5 py-0.5 font-semibold text-tinta-suave">Sem perfil de equipe</span>
-                      )}
-                      {data.pode_remover_contas && (
-                        <RemoverConta conta={c} propria={c.id === data.usuario_atual_id} />
-                      )}
+                      <SeloPerfil perfil={perfil} />
                     </span>
+                    {data.pode_remover_contas && (
+                      <span className="col-span-2 flex justify-end sm:col-span-1">
+                        {propria ? (
+                          <span className="inline-flex min-h-9 items-center px-3 text-[0.85rem] font-semibold text-tinta-suave">Sua conta</span>
+                        ) : (
+                          <RemoverConta conta={c} propria={false} />
+                        )}
+                      </span>
+                    )}
                   </li>
                 );
               })}
