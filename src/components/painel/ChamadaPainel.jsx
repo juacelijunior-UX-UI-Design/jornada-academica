@@ -27,6 +27,20 @@ function SeloFormato({ formato }) {
   );
 }
 
+// Selo de presença na sessão.
+function SeloPresenca({ presente }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${
+        presente ? "bg-[#e8f6ee] text-[#166b3b]" : "bg-[#eef1f8] text-tinta-suave"
+      }`}
+    >
+      {presente && <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+      {presente ? "Presente" : "Pendente"}
+    </span>
+  );
+}
+
 function SeloTipo({ p }) {
   const t = TIPOS[p.tipo] || TIPOS.aluno;
   return (
@@ -335,23 +349,16 @@ export default function ChamadaPainel() {
                       <span className="block break-words font-semibold text-navy">{p.nome}</span>
                       {detalhes && <span className="block text-[0.82rem] text-tinta-suave">{detalhes}</span>}
                     </span>
-                    <span className="col-start-2 md:col-start-auto">
+                    {/* Selos sempre alinhados: no celular formam um bloco único que quebra em linhas iguais. */}
+                    <span className="col-start-2 flex flex-wrap items-center gap-2 md:col-start-auto md:flex-col md:items-start">
                       <SeloTipo p={p} />
-                      {p.tipo !== "participante" && p.formato && (
-                        <span className="ml-2 inline-flex align-middle md:ml-0 md:mt-1 md:flex">
-                          <SeloFormato formato={p.formato} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="col-start-2 md:col-start-auto md:text-right">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${
-                          presente ? "bg-[#e8f6ee] text-[#166b3b]" : "bg-[#eef1f8] text-tinta-suave"
-                        }`}
-                      >
-                        {presente && <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
-                        {presente ? "Presente" : "Pendente"}
+                      {p.tipo !== "participante" && p.formato && <SeloFormato formato={p.formato} />}
+                      <span className="md:hidden">
+                        <SeloPresenca presente={presente} />
                       </span>
+                    </span>
+                    <span className="hidden md:block md:text-right">
+                      <SeloPresenca presente={presente} />
                     </span>
                   </label>
                 </li>
