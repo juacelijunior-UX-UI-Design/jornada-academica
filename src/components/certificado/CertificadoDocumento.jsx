@@ -138,11 +138,19 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
               {dados.nome}
             </h2>
 
-            {dados.cpf && (
-              <p style={{ margin: "12px 0 0", fontSize: 13.5, color: "#5b6480", letterSpacing: "0.02em" }}>CPF {dados.cpf}</p>
+            {(dados.cpf || dados.matricula) && (
+              <p style={{ margin: "12px 0 0", fontSize: 13.5, color: "#5b6480", letterSpacing: "0.02em" }}>
+                {dados.cpf ? `CPF ${dados.cpf}` : `Matrícula ${dados.matricula}`}
+              </p>
             )}
 
-          {dados.apresentou && dados.titulo ? (
+          {dados.tipo === "organizacao" ? (
+            <p style={{ margin: "18px 0 0", maxWidth: 820, fontSize: 18.5, lineHeight: 1.62 }}>
+              participou da <strong>Organização do Evento</strong> da <strong>{evento}</strong>, atuando como{" "}
+              <strong>Monitor(a) de Frequência</strong>, realizada nos dias <strong>{dados.datas}</strong>, em{" "}
+              {dados.local}, com carga horária total de <strong>{dados.horas} horas</strong>.
+            </p>
+          ) : dados.apresentou && dados.titulo ? (
             <p style={{ margin: "16px 0 0", maxWidth: 930, fontSize: fonteTexto, lineHeight: 1.55 }}>
               apresentou o trabalho <strong>“{dados.titulo}”</strong>,{" "}
               {listaCoautores ? (
