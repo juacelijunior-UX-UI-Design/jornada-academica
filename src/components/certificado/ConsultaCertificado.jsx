@@ -182,7 +182,7 @@ export default function ConsultaCertificado() {
               value={documento}
               aria-invalid={erros.documento ? "true" : undefined}
               onChange={(e) => {
-                setDocumento(e.target.value.replace(/[^\d.\-]/g, "").slice(0, 20));
+                setDocumento(e.target.value.replace(/[^\d.-]/g, "").slice(0, 20));
                 setErros((a) => ({ ...a, documento: undefined }));
               }}
             />
