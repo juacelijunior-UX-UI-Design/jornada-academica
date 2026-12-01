@@ -86,6 +86,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
         email: m.email,
         perfil: m.perfil,
         ativo: m.ativo !== false,
+        valida_monitores: Boolean(m.valida_monitores),
       })),
       contas: lista(contas).map((u) => ({
         id: u.id,
@@ -153,6 +154,18 @@ export const convidarUsuario = createServerFn({ method: "POST" })
     else await base44.entities.Equipe.create(dados);
 
     return { ok: true, convite };
+  });
+
+// Liga ou desliga a permissão extra de validar o serviço dos monitores.
+export const alterarValidaMonitores = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const { perfil } = await acessoDe(base44, context.user);
+    if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores alteram permissões." };
+    if (!data?.id) return { ok: false, erro: "Registro inválido." };
+    await base44.entities.Equipe.update(data.id, { valida_monitores: Boolean(data.valor) });
+    return { ok: true };
   });
 
 export const removerMembro = createServerFn({ method: "POST" })
