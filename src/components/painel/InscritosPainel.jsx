@@ -470,16 +470,22 @@ export default function InscritosPainel() {
                   <span className="block text-[0.9rem]">
                     {telefoneBr(i.telefone)} · CPF {i.cpf}
                   </span>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-[0.9rem] text-tinta-suave">{textoPresenca(i)}</span>
+                  <p className="m-0 flex items-center gap-1.5 text-[0.9rem] text-tinta-suave">
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                    {textoPresenca(i)}
+                  </p>
+                  {/* Situação do certificado em linha própria, como nos cartões de submissão. */}
+                  <div>
                     <SeloSituacao i={i} />
-                    {podeEditar && (
+                  </div>
+                  {podeEditar && (
+                    <div className="grid grid-cols-2 gap-2 border-t border-linea pt-3 [&>button]:w-full [&>button]:justify-center">
                       <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
                         Editar
                       </BotaoAcao>
-                    )}
-                    {podeEditar && <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />}
-                  </div>
+                      <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
