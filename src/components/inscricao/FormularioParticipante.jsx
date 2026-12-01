@@ -136,11 +136,7 @@ export default function FormularioParticipante({ aberta = true, motivo = "" }) {
         <strong>{CARGA_HORARIA_PARTICIPANTE} horas</strong>.
       </p>
 
-      {aberta ? (
-        <p className="m-0 mt-3 text-[0.88rem] text-tinta-suave">
-          Inscrições abertas até <strong className="text-navy">09/12/2026, às 08:00</strong>.
-        </p>
-      ) : (
+      {!aberta && (
         <div className="jr-alerta jr-alerta-erro mt-5" role="alert">
           {motivo || "As inscrições de participante estão encerradas."}
         </div>
