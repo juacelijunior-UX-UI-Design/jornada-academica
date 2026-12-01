@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarCheck, ClipboardList, LayoutDashboard, ScanLine, Settings, Users } from "lucide-react";
+import { BadgeCheck, CalendarCheck, ClipboardList, LayoutDashboard, ScanLine, Settings, Users } from "lucide-react";
 import { GRUPOS_PAINEL, SECOES_PAINEL, podeAcessar } from "@/lib/perfis";
 
 export const ICONES_SECAO = {
@@ -9,11 +9,12 @@ export const ICONES_SECAO = {
   chamada: CalendarCheck,
   checkin: ScanLine,
   configuracoes: Settings,
+  monitores: BadgeCheck,
 };
 
 // Menu do painel. No computador fica na lateral, em grupos; no celular vira uma faixa de abas.
-export default function PainelNav({ perfil }) {
-  const itens = SECOES_PAINEL.filter((s) => podeAcessar(perfil, s.id));
+export default function PainelNav({ perfil, permissoes = [] }) {
+  const itens = SECOES_PAINEL.filter((s) => podeAcessar(perfil, s.id, permissoes));
   const grupos = Object.keys(GRUPOS_PAINEL)
     .map((g) => ({ id: g, titulo: GRUPOS_PAINEL[g], itens: itens.filter((s) => s.grupo === g) }))
     .filter((g) => g.itens.length > 0);
