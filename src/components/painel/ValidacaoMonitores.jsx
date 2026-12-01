@@ -223,35 +223,37 @@ export default function ValidacaoMonitores() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linea pt-3">
-                  <span className="text-[0.8rem] text-tinta-suave">
+                {/* Ações em blocos alinhados, como nos cartões de inscrições:
+                    a situação em cima e os botões ocupando a linha inteira. */}
+                <div className="border-t border-linea pt-3">
+                  <p className="m-0 mb-2 text-[0.8rem] text-tinta-suave">
                     {m.servico === "pendente"
                       ? `${m.presencas_registradas} presença(s) registrada(s)`
                       : `${m.servico === "aprovado" ? "Confirmado" : "Marcado"} por ${m.servico_por || "—"}${m.servico_em ? ` em ${dataHora(m.servico_em)}` : ""}`}
-                  </span>
-                  <div className="flex gap-2">
-                    {m.servico === "pendente" ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={ocupado}
-                          onClick={() => aplicar([m.id], "aprovado")}
-                          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#1f9d55] px-3.5 text-[0.88rem] font-semibold text-white hover:bg-[#178246] disabled:opacity-50"
-                        >
-                          {salvando === m.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                          Prestou serviço
-                        </button>
-                        <button
-                          type="button"
-                          disabled={ocupado}
-                          onClick={() => aplicar([m.id], "recusado")}
-                          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border-2 border-[#e40822] px-3 text-[0.88rem] font-semibold text-[#c10a20] hover:bg-[#fde3e6] disabled:opacity-50"
-                        >
-                          <X className="h-4 w-4" />
-                          Não prestou
-                        </button>
-                      </>
-                    ) : (
+                  </p>
+                  {m.servico === "pendente" ? (
+                    <div className="grid grid-cols-2 gap-2 [&>button]:w-full [&>button]:justify-center [&>button]:whitespace-nowrap [&>button]:px-2 [&>button]:text-[0.86rem]">
+                      <button
+                        type="button"
+                        disabled={ocupado}
+                        onClick={() => aplicar([m.id], "aprovado")}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#1f9d55] font-semibold text-white hover:bg-[#178246] disabled:opacity-50"
+                      >
+                        {salvando === m.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                        Prestou serviço
+                      </button>
+                      <button
+                        type="button"
+                        disabled={ocupado}
+                        onClick={() => aplicar([m.id], "recusado")}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border-2 border-[#e40822] font-semibold text-[#c10a20] hover:bg-[#fde3e6] disabled:opacity-50"
+                      >
+                        <X className="h-4 w-4" />
+                        Não prestou
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid [&>button]:w-full [&>button]:justify-center">
                       <button
                         type="button"
                         disabled={ocupado}
@@ -261,8 +263,8 @@ export default function ValidacaoMonitores() {
                         {salvando === m.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
                         Desfazer
                       </button>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </li>
             );
