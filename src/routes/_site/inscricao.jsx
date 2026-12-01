@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_site/inscricao")({
 });
 
 function InscricaoPage() {
-  const { aberta, motivo } = Route.useLoaderData();
+  const { aberta, motivo, participacao_aberta, participacao_motivo } = Route.useLoaderData();
   const { aba } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const atual = aba === "participante" ? "participante" : "submissao";
@@ -54,7 +54,7 @@ function InscricaoPage() {
         {/* Formulário à esquerda; edital (ou "como funciona") à direita. No celular, o painel vem antes. */}
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="min-w-0">
-            {atual === "submissao" ? <FormularioInscricao aberta={aberta} motivo={motivo} /> : <FormularioParticipante />}
+            {atual === "submissao" ? <FormularioInscricao aberta={aberta} motivo={motivo} /> : <FormularioParticipante aberta={participacao_aberta !== false} motivo={participacao_motivo} />}
           </div>
           <aside className="order-first min-w-0 lg:order-none">
             {atual === "submissao" ? <EditalInscricao /> : <ComoParticiparLateral />}
