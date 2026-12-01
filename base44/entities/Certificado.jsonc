@@ -1,32 +1,45 @@
 {
   "name": "Certificado",
-  "type": "object",
   "properties": {
-    "participante_id": {
+    "codigo": {
+      "description": "C\u00f3digo de autenticidade no formato XXXX-XXXX-XXXX.",
       "type": "string"
     },
-    "nome": {
+    "emitido_em": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "equipe_id": {
+      "description": "Registro da Equipe (certificado de organiza\u00e7\u00e3o).",
       "type": "string"
     },
     "horas_presentes": {
       "type": "number"
     },
+    "nome": {
+      "type": "string"
+    },
+    "participante_id": {
+      "description": "Inscri\u00e7\u00e3o (Participante). No certificado de organiza\u00e7\u00e3o, guarda o id do registro da Equipe.",
+      "type": "string"
+    },
     "percentual": {
       "type": "number"
     },
-    "emitido_em": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "codigo": {
-      "type": "string",
-      "description": "C\u00f3digo de autenticidade no formato XXXX-XXXX-XXXX."
+    "tipo": {
+      "description": "evento: participante/apresentador. organizacao: monitor que prestou servi\u00e7o (25 h).",
+      "enum": [
+        "evento",
+        "organizacao"
+      ],
+      "type": "string"
     }
   },
   "required": [
     "participante_id",
     "nome"
   ],
+  "type": "object",
   "rls": {
     "read": {
       "user_condition": {
