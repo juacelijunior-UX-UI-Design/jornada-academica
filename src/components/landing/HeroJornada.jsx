@@ -1,6 +1,7 @@
 import { CalendarDays, Download, FilePlus2, MapPin, PencilLine } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import Botao from "@/components/site/Botao";
+import AvisoProrrogacao from "@/components/site/AvisoProrrogacao";
 import {
   EDITAL,
   EVENTO,
@@ -56,6 +57,7 @@ export default function HeroJornada() {
           </div>
 
           <div>
+            <AvisoProrrogacao escuro className="mb-6 max-w-[36rem]" />
             <ul className="space-y-3">
               {INFO.map(({ Icone, texto }) => (
                 <li key={texto} className="flex items-center gap-3 text-[1.0625rem] font-semibold">
