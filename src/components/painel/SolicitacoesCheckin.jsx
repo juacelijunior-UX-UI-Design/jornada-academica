@@ -235,11 +235,12 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <div className="min-w-0">
                 <strong className="block break-words text-navy">{s.nome}</strong>
-                <span className="block break-all text-[0.85rem] text-tinta-suave">{s.email}</span>
+                {/* E-mail inteiro numa linha só, sem quebrar no meio do endereço. */}
+                <span className="block whitespace-nowrap text-[0.8rem] text-tinta-suave">{s.email}</span>
+                {s.matricula && <span className="block text-[0.8rem] text-tinta-suave">Matrícula {s.matricula}</span>}
                 <span className="block text-[0.8rem] text-tinta-suave">
                   {[
                     s.telefone && telefoneBr(s.telefone),
-                    s.matricula && `Matrícula ${s.matricula}`,
                     s.curso,
                     s.cpf && `CPF ${s.cpf}`,
                     `inscrito em ${dataBr(s.criado_em)}`,

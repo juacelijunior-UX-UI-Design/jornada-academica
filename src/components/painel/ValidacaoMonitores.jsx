@@ -207,10 +207,10 @@ export default function ValidacaoMonitores() {
                       <strong className="font-heading text-[1rem] leading-snug text-navy">{m.nome}</strong>
                       <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.74rem] font-bold ${selo.classe}`}>{selo.texto}</span>
                     </div>
-                    <p className="m-0 mt-0.5 text-[0.86rem] text-tinta-suave">
-                      {[m.curso, m.matricula && `Matrícula ${m.matricula}`].filter(Boolean).join(" · ") || "Sem curso informado"}
-                    </p>
-                    <p className="m-0 break-all text-[0.82rem] text-tinta-suave">{m.email}</p>
+                    <p className="m-0 mt-0.5 text-[0.86rem] text-tinta-suave">{m.curso || "Sem curso informado"}</p>
+                    {m.matricula && <p className="m-0 text-[0.86rem] text-tinta-suave">Matrícula {m.matricula}</p>}
+                    {/* E-mail inteiro numa linha só, sem quebrar no meio do endereço. */}
+                    <p className="m-0 whitespace-nowrap text-[0.8rem] text-tinta-suave">{m.email}</p>
                   </div>
                   <span
                     className={`inline-flex flex-none items-center gap-1 rounded-lg px-2 py-1 text-[0.8rem] font-bold ${
