@@ -16,7 +16,7 @@ import {
   mascararCpf,
 } from "@/lib/validacao";
 import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
-import { motivoInscricoesFechadas, obterConfiguracao, todos } from "@/lib/jornada.server";
+import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, todos } from "@/lib/jornada.server";
 import { ipDoPedido, permitir } from "@/lib/limite.server";
 
 const soDigitosOuVazio = (v) => (typeof v === "string" ? v : "");
@@ -147,6 +147,9 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
 
   const base44 = context.getBase44().asServiceRole;
 
+  const fechadaParticipacao = motivoParticipacaoFechada(await obterConfiguracao(base44));
+  if (fechadaParticipacao) return { ok: false, erro: fechadaParticipacao, erros: {} };
+
   const erros = validarParticipante(data || {});
   if (Object.keys(erros).length) return { ok: false, erros };
 
@@ -191,5 +194,7 @@ export const situacaoInscricoes = createServerFn({ method: "GET" }).handler(asyn
     motivo: motivoInscricoesFechadas(config),
     de: config.inscricoes_de,
     ate: config.inscricoes_ate,
+    participacao_aberta: !motivoParticipacaoFechada(config),
+    participacao_motivo: motivoParticipacaoFechada(config),
   };
 });
