@@ -58,6 +58,16 @@ export const SECOES_PAINEL = [
     resumo: "Marque a presença por atividade, pela lista de nomes.",
   },
   {
+    id: "monitores",
+    titulo: "Validação de monitores",
+    to: "/painel/monitores",
+    grupo: "evento",
+    perfis: ["administrador"],
+    // Além do administrador, quem tem a permissão extra "valida_monitores" na Equipe.
+    permissao: "valida_monitores",
+    resumo: "Confirme quais monitores prestaram serviço (certificado de organização, 25 h).",
+  },
+  {
     id: "configuracoes",
     titulo: "Configurações e certificados",
     to: "/painel/configuracoes",
@@ -75,9 +85,10 @@ export const SECOES_PAINEL = [
   },
 ];
 
-export const podeAcessar = (perfil, secao) => {
+export const podeAcessar = (perfil, secao, permissoes = []) => {
   const s = SECOES_PAINEL.find((x) => x.id === secao);
-  return Boolean(s && perfil && s.perfis.includes(perfil));
+  if (!s || !perfil) return false;
+  return s.perfis.includes(perfil) || Boolean(s.permissao && (permissoes || []).includes(s.permissao));
 };
 
 export const ehEquipe = (perfil) => PERFIS_EQUIPE.includes(perfil);
@@ -92,4 +103,8 @@ export function secaoDaRota(caminho) {
 }
 
 // Primeira seção liberada para o perfil (para onde ele vai ao abrir o painel).
-export const primeiraSecao = (perfil) => SECOES_PAINEL.find((s) => podeAcessar(perfil, s.id)) ?? null;
+export const primeiraSecao = (perfil, permissoes = []) =>
+  SECOES_PAINEL.find((s) => podeAcessar(perfil, s.id, permissoes)) ?? null;
+
+// Certificado de organização do evento (monitores que prestaram serviço).
+export const CARGA_HORARIA_ORGANIZACAO = 25;
