@@ -24,8 +24,8 @@ export default function PainelNav({ perfil, permissoes = [] }) {
 
   return (
     <nav aria-label="Seções do painel" className="min-w-0">
-      {/* Celular e tablet: abas roláveis */}
-      <ul className="flex gap-1.5 overflow-x-auto rounded-xl bg-navy p-1.5 lg:hidden">
+      {/* Celular e tablet: abas em até duas linhas, sem cortar a última */}
+      <ul className="flex flex-wrap gap-1.5 rounded-xl bg-navy p-1.5 lg:hidden">
         {itens.map((s) => {
           const Icone = ICONES_SECAO[s.id];
           return (

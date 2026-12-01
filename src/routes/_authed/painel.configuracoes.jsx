@@ -72,33 +72,38 @@ function Situacao({ data }) {
   const dias = diasAte(data.liberacao);
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border p-4 sm:p-5 ${
+      className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5 ${
         data.liberado ? "border-[#a8dcbc] bg-[#f0faf4]" : "border-[#c9d6f5] bg-white"
       }`}
     >
-      <span
-        className={`grid h-12 w-12 flex-none place-items-center rounded-xl ${
-          data.liberado ? "bg-[#1e8e4e] text-white" : "bg-navy text-amarelo"
-        }`}
-      >
-        {data.liberado ? <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> : <Lock className="h-6 w-6" aria-hidden="true" />}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Certificados</p>
-        <p className="m-0 font-heading text-[1.15rem] font-extrabold leading-snug text-navy">
-          {data.liberado ? "Liberados para emissão e download" : `Bloqueados até ${data.liberacao}`}
-        </p>
-      </div>
-      {!data.liberado && dias != null && dias > 0 && (
-        <span className="inline-flex items-center gap-2 rounded-full bg-amarelo px-4 py-2 font-heading text-[0.95rem] font-extrabold text-navy">
-          <Hourglass className="h-4 w-4" aria-hidden="true" />
-          {dias === 1 ? "Falta 1 dia" : `Faltam ${dias} dias`}
+      {/* Situação em cima e selos embaixo: no celular nada se sobrepõe. */}
+      <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+        <span
+          className={`grid h-12 w-12 flex-none place-items-center rounded-xl ${
+            data.liberado ? "bg-[#1e8e4e] text-white" : "bg-navy text-amarelo"
+          }`}
+        >
+          {data.liberado ? <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> : <Lock className="h-6 w-6" aria-hidden="true" />}
         </span>
-      )}
-      <span className="inline-flex items-center gap-2 rounded-full border border-linea bg-fundo px-4 py-2 text-[0.9rem] font-semibold text-navy">
-        <Clock className="h-4 w-4 text-royal" aria-hidden="true" />
-        Regra: {data.regra}
-      </span>
+        <div className="min-w-0">
+          <p className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Certificados</p>
+          <p className="m-0 break-words font-heading text-[1.15rem] font-extrabold leading-snug text-navy">
+            {data.liberado ? "Liberados para emissão e download" : `Bloqueados até ${data.liberacao}`}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 sm:flex-none sm:justify-end">
+        {!data.liberado && dias != null && dias > 0 && (
+          <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-amarelo px-4 py-2 font-heading text-[0.95rem] font-extrabold text-navy">
+            <Hourglass className="h-4 w-4 flex-none" aria-hidden="true" />
+            {dias === 1 ? "Falta 1 dia" : `Faltam ${dias} dias`}
+          </span>
+        )}
+        <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-linea bg-fundo px-4 py-2 text-[0.9rem] font-semibold text-navy">
+          <Clock className="h-4 w-4 flex-none text-royal" aria-hidden="true" />
+          Regra: {data.regra}
+        </span>
+      </div>
     </div>
   );
 }
