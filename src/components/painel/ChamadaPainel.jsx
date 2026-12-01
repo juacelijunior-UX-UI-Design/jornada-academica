@@ -20,7 +20,7 @@ function SeloFormato({ formato }) {
   const f = FORMATOS[formato];
   if (!f) return null;
   return (
-    <span className={`jr-selo md:w-full ${f.classe}`}>
+    <span className={`jr-selo w-full ${f.classe}`}>
       <f.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {formatoTexto(formato)}
     </span>
@@ -31,7 +31,7 @@ function SeloFormato({ formato }) {
 function SeloPresenca({ presente }) {
   return (
     <span
-      className={`jr-selo md:w-full ${
+      className={`jr-selo w-full ${
         presente ? "border-[#b7e2c9] bg-[#e8f6ee] text-[#166b3b]" : "border-linea bg-[#eef1f8] text-tinta-suave"
       }`}
     >
@@ -44,7 +44,7 @@ function SeloPresenca({ presente }) {
 function SeloTipo({ p }) {
   const t = TIPOS[p.tipo] || TIPOS.aluno;
   return (
-    <span className={`jr-selo md:w-full ${t.classe}`}>
+    <span className={`jr-selo w-full ${t.classe}`}>
       <t.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {t.texto}
     </span>
@@ -364,10 +364,11 @@ export default function ChamadaPainel() {
                       )}
                     </span>
                     {/* Selos do mesmo tamanho, texto centralizado e espaçamento igual entre eles. */}
-                    <span className="col-start-2 flex flex-wrap items-center gap-1.5 md:col-start-auto md:flex-col md:gap-2">
+                    {/* Todos os selos com a mesma largura e altura, empilhados e com espaçamento curto. */}
+                    <span className="col-start-2 flex flex-col gap-1.5 md:col-start-auto md:gap-2">
                       <SeloTipo p={p} />
                       {p.tipo !== "participante" && p.formato && <SeloFormato formato={p.formato} />}
-                      <span className="md:hidden">
+                      <span className="w-full md:hidden">
                         <SeloPresenca presente={presente} />
                       </span>
                     </span>
