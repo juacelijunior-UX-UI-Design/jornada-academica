@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { apenasDigitos, mascaraCpf } from "@/lib/validacao";
 import { EVENTO, apresentouTrabalho, cargaHorariaCertificado } from "@/lib/evento";
-import { CODIGO_VALIDO, garantirCertificado } from "@/lib/certificado.server";
+import { CODIGO_VALIDO, garantirCertificado, garantirCertificadoOrganizacao } from "@/lib/certificado.server";
+import { CARGA_HORARIA_ORGANIZACAO } from "@/lib/perfis";
 import {
   calcularResumo,
   certificadosLiberados,
@@ -19,6 +20,29 @@ export const validarCertificado = createServerFn({ method: "POST" }).handler(asy
   if (!certificadosLiberados(await obterConfiguracao(base44))) return { encontrado: false };
   const cert = (await todos(base44.entities.Certificado.filter({ codigo })))[0];
   if (!cert) return { encontrado: false };
+  if (cert.tipo === "organizacao") {
+    let membro = null;
+    try {
+      membro = await base44.entities.Equipe.get(cert.equipe_id || cert.participante_id);
+    } catch {
+      membro = null;
+    }
+    // Se a validação do serviço foi desfeita, o código deixa de valer.
+    if (!membro || membro.servico !== "aprovado") return { encontrado: false };
+    const pedido = (await todos(base44.entities.SolicitacaoCheckin.filter({ email: String(membro.email).toLowerCase() })))[0];
+    return {
+      encontrado: true,
+      certificado: {
+        codigo,
+        nome: cert.nome,
+        curso: pedido?.curso || "",
+        horas: CARGA_HORARIA_ORGANIZACAO,
+        evento: `${EVENTO.nome} — Organização do evento`,
+        datas: EVENTO.datas,
+        emitido_em: cert.emitido_em || cert.created_date,
+      },
+    };
+  }
   let participante = null;
   try {
     participante = await base44.entities.Participante.get(cert.participante_id);
@@ -36,6 +60,55 @@ export const validarCertificado = createServerFn({ method: "POST" }).handler(asy
       evento: EVENTO.nome,
       datas: EVENTO.datas,
       emitido_em: cert.emitido_em || cert.created_date,
+    },
+  };
+});
+
+// Certificado de organização do evento (monitores validados): e-mail + matrícula (ou CPF) do pedido de monitor.
+export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  const base44 = context.getBase44().asServiceRole;
+  const config = await obterConfiguracao(base44);
+  if (!certificadosLiberados(config)) {
+    return {
+      status: "ainda_nao_liberado",
+      certificados_a_partir_de: dataLiberacaoCertificados(config),
+      liberado_em: formatarDataBr(dataLiberacaoCertificados(config)),
+    };
+  }
+
+  const email = String(data?.email || "").trim().toLowerCase();
+  const documento = apenasDigitos(data?.documento);
+  if (!email || documento.length < 5) return { status: "nao_encontrado" };
+
+  const membros = await todos(base44.entities.Equipe.filter({ email, perfil: "monitor" }));
+  const membro = membros[0];
+  if (!membro) return { status: "nao_encontrado" };
+  const pedidos = await todos(base44.entities.SolicitacaoCheckin.filter({ email }));
+  const pedido = pedidos.find(
+    (p) => (p.matricula && apenasDigitos(p.matricula) === documento) || (p.cpf && apenasDigitos(p.cpf) === documento),
+  );
+  if (!pedido) return { status: "nao_encontrado" };
+
+  const primeiroNome = String(membro.nome).trim().split(/\s+/)[0];
+  if (membro.servico !== "aprovado") return { status: "organizacao_pendente", primeiro_nome: primeiroNome };
+
+  const codigo = await garantirCertificadoOrganizacao(base44, membro, CARGA_HORARIA_ORGANIZACAO);
+  const porMatricula = pedido.matricula && apenasDigitos(pedido.matricula) === documento;
+  return {
+    status: "aprovado",
+    tipo: "organizacao",
+    primeiro_nome: primeiroNome,
+    certificado: {
+      tipo: "organizacao",
+      codigo,
+      nome: membro.nome,
+      cpf: porMatricula ? "" : mascaraCpf(apenasDigitos(pedido.cpf)),
+      matricula: porMatricula ? apenasDigitos(pedido.matricula) : "",
+      curso: pedido.curso || "",
+      horas: CARGA_HORARIA_ORGANIZACAO,
+      evento: EVENTO.nome,
+      datas: EVENTO.datas,
+      local: EVENTO.local,
     },
   };
 });
