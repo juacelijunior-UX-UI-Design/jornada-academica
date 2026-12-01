@@ -306,16 +306,18 @@ export default function UsuariosPainel() {
                         </span>
                       )}
                       <SeloPerfil perfil={perfil} inscricoes={c.inscricoes} />
-                    </span>
-                    {data.pode_remover_contas && (
-                      <span className="flex w-full sm:w-auto sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
-                        {propria ? (
-                          <span className="inline-flex min-h-9 items-center px-3 text-[0.85rem] font-semibold text-tinta-suave">Sua conta</span>
+                      {/* Remover fica ao lado dos selos, no mesmo formato deles (mesma altura, texto centralizado). */}
+                      {data.pode_remover_contas &&
+                        (propria ? (
+                          <span className="inline-flex min-h-7 items-center justify-center rounded-full border border-dashed border-[#c5cde0] px-2.5 py-1 text-[0.8rem] font-semibold text-tinta-suave">
+                            Sua conta
+                          </span>
                         ) : (
-                          <RemoverConta conta={c} propria={false} />
-                        )}
-                      </span>
-                    )}
+                          <span className="flex [&>button]:min-h-7 [&>button]:justify-center [&>button]:gap-1.5 [&>button]:rounded-full [&>button]:px-2.5 [&>button]:py-1 [&>button]:text-[0.8rem] [&_svg]:h-3.5 [&_svg]:w-3.5">
+                            <RemoverConta conta={c} propria={false} />
+                          </span>
+                        ))}
+                    </span>
                   </li>
                 );
               })}
