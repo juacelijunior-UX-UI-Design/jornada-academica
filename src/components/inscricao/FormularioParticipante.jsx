@@ -16,7 +16,7 @@ const ORDEM = ["nome", "cpf", "telefone", "email"];
 
 // Aba "Participante": inscrição de quem vai assistir às apresentações (sem trabalho).
 // Com a conta Google, nome e e-mail já vêm preenchidos.
-export default function FormularioParticipante() {
+export default function FormularioParticipante({ aberta = true, motivo = "" }) {
   const criar = useServerFn(criarParticipacao);
   const { user, isLoadingAuth } = useAuth();
   const [form, setForm] = useState({ nome: "", cpf: "", telefone: "", email: "", aceite: false });
@@ -136,6 +136,16 @@ export default function FormularioParticipante() {
         <strong>{CARGA_HORARIA_PARTICIPANTE} horas</strong>.
       </p>
 
+      {aberta ? (
+        <p className="m-0 mt-3 text-[0.88rem] text-tinta-suave">
+          Inscrições abertas até <strong className="text-navy">09/12/2026, às 08:00</strong>.
+        </p>
+      ) : (
+        <div className="jr-alerta jr-alerta-erro mt-5" role="alert">
+          {motivo || "As inscrições de participante estão encerradas."}
+        </div>
+      )}
+
       {erroGeral && (
         <div className="jr-alerta jr-alerta-erro mt-5" role="alert">
           {erroGeral}
@@ -250,7 +260,7 @@ export default function FormularioParticipante() {
 
         <button
           type="submit"
-          disabled={enviando}
+          disabled={enviando || !aberta}
           className="mt-6 inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-6 py-3 text-[1.05rem] font-bold text-navy transition hover:-translate-y-0.5 hover:bg-[#e8b800] disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b] disabled:hover:translate-y-0"
         >
           {enviando ? (
