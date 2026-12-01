@@ -4,7 +4,7 @@ export const EVENTO = {
   nomeCurto: "VI Jornada Acadêmica",
   instituicao: "UNINASSAU Teresina · Piauí",
   datas: "09 e 10/12/2026",
-  inscricoes: "Inscrições de 16 a 30/11/2026",
+  inscricoes: "Inscrições de 16/11 a 02/12/2026",
   local: "UNINASSAU Teresina - PI",
   lema: "Conhecimento que conecta pessoas e transforma realidades.",
 };
