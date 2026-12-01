@@ -350,24 +350,31 @@ export default function InscritosPainel() {
                     <FileText className="h-4 w-4" aria-hidden="true" />
                     {i.tem_arquivo ? "Arquivo enviado" : "Sem arquivo"} · {textoPresenca(i)}
                   </p>
+                  {/* Situação do certificado em linha própria: não se mistura com os botões de ação. */}
+                  <div>
+                    <SeloSituacao i={i} />
+                  </div>
                   {podeAvaliar && (
-                    <div className="max-w-sm pt-1">
+                    <div className="border-t border-linea pt-3">
                       <AvaliacaoSubmissao inscrito={i} ocupado={avaliando === i.id} onAvaliar={avaliarTrabalho} />
                     </div>
                   )}
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {/* Ações em blocos alinhados: principal e marcação ocupam a linha inteira,
+                      editar e excluir ficam lado a lado no fim. */}
+                  <div className="grid gap-2 border-t border-linea pt-3 [&>button]:w-full [&>button]:justify-center">
                     <BotaoAcao destaque onClick={() => setVendo(i)} Icone={Eye} rotulo={`Ver trabalho de ${i.nome}`}>
                       Ver trabalho
                     </BotaoAcao>
                     {podeMarcar && <BotaoApresentou i={i} ocupado={marcando === i.id} onAlternar={alternarApresentacao} />}
-                    <SeloSituacao i={i} />
-                    {podeEditar && (
+                  </div>
+                  {podeEditar && (
+                    <div className="grid grid-cols-2 gap-2 [&>button]:w-full [&>button]:justify-center">
                       <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
                         Editar
                       </BotaoAcao>
-                    )}
-                    {podeEditar && <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />}
-                  </div>
+                      <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
