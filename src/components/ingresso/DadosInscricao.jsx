@@ -55,7 +55,7 @@ function Grupo({ titulo, children }) {
   return (
     <div>
       <h3 className="mb-2.5 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-navy">{titulo}</h3>
-      <dl className="m-0 grid gap-2.5 sm:grid-cols-2">{children}</dl>
+      <dl className="m-0 grid gap-2.5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">{children}</dl>
     </div>
   );
 }

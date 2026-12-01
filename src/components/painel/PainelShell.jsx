@@ -10,10 +10,10 @@ export default function PainelShell({ children }) {
   return (
     <div className="min-h-dvh bg-fundo">
       <header className="sticky top-0 z-30 border-b-4 border-amarelo bg-navy">
-        <div className="jr-container flex flex-wrap items-center justify-between gap-3 py-2.5">
+        <div className="jr-container flex flex-wrap items-center justify-between gap-2 py-2.5 sm:gap-3">
           <Link
             to="/"
-            className="flex items-center gap-2 rounded-lg bg-white px-2.5 py-1.5 sm:gap-3 sm:px-3"
+            className="flex items-center gap-2 rounded-lg bg-white px-2 py-1.5 sm:gap-3 sm:px-3"
             aria-label="Voltar ao site da VI Jornada Acadêmica"
           >
             <Image
@@ -40,7 +40,7 @@ export default function PainelShell({ children }) {
               Ver o site
             </Link>
             <div className="min-w-0 text-right text-[0.85rem] leading-tight">
-              <span className="block max-w-[9rem] truncate font-semibold sm:max-w-xs">{user?.full_name || user?.email}</span>
+              <span className="block max-w-[7rem] truncate font-semibold sm:max-w-xs">{user?.full_name || user?.email}</span>
               <Link to="/" className="text-[0.8rem] text-white/70 no-underline hover:text-amarelo sm:hidden">
                 Voltar ao site
               </Link>
@@ -48,7 +48,7 @@ export default function PainelShell({ children }) {
             <button
               type="button"
               onClick={() => logout()}
-              className="inline-flex min-h-10 flex-none items-center gap-2 rounded-lg border-2 border-white/60 px-3 font-semibold text-white transition hover:bg-white hover:text-navy"
+              className="inline-flex min-h-10 flex-none items-center gap-2 rounded-lg border-2 border-white/60 px-2.5 font-semibold text-white transition hover:bg-white hover:text-navy sm:px-3"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sair
@@ -57,7 +57,7 @@ export default function PainelShell({ children }) {
         </div>
       </header>
 
-      <main className="jr-container py-6 lg:py-8">{children}</main>
+      <main className="jr-container py-5 sm:py-6 lg:py-8">{children}</main>
     </div>
   );
 }

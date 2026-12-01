@@ -45,7 +45,7 @@ function MinhaInscricaoPage() {
       />
 
       {dados.encontrado ? (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]">
           <div className="min-w-0 space-y-5">
             <DadosInscricao inscricao={dados.inscricao} />
             <CartaoFaixa Icone={Info} titulo="Informações importantes">
@@ -88,7 +88,7 @@ function MinhaInscricaoPage() {
           </div>
 
           {/* No celular o ingresso vem primeiro; no computador fica fixo na coluna da direita. */}
-          <div className="order-first lg:sticky lg:top-24 lg:order-none">
+          <div className="order-first md:sticky md:top-24 md:order-none">
             <IngressoCard ingresso={dados.inscricao} />
           </div>
         </div>
