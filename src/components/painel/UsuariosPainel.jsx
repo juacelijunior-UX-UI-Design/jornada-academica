@@ -83,7 +83,8 @@ const CATEGORIAS = [
   { id: "aluno", titulo: "Submissão · Aluno", Icone: Send, cor: "bg-[#eef0ff] text-[#3b2fb0]" },
   { id: "externo", titulo: "Submissão · Externo", Icone: Globe, cor: "bg-[#e7f7f7] text-[#0f6464]" },
   { id: "participante", titulo: "Participante", Icone: Ticket, cor: "bg-[#fdf0f7] text-[#9d174d]" },
-  { id: "monitor", titulo: "Pedido de monitor", Icone: ScanLine, cor: "bg-[#fff6d9] text-[#7a5800]" },
+  { id: "monitor_equipe", titulo: "Monitores", Icone: ScanLine, cor: "bg-[#fff6d9] text-[#7a5800]" },
+  { id: "monitor", titulo: "Pedido de monitor", Icone: ScanLine, cor: "bg-[#fffaf0] text-[#7a5800]" },
   { id: "nenhuma", titulo: "Sem inscrição", Icone: UserX, cor: "bg-[#eef1f8] text-tinta-suave" },
 ];
 
@@ -115,7 +116,9 @@ export default function UsuariosPainel() {
   // Categoria(s) de cada conta.
   const categoriasDe = useMemo(() => {
     return (c) => {
-      if (perfis.has(String(c.email || "").toLowerCase())) return ["equipe"];
+      const perfil = perfis.get(String(c.email || "").toLowerCase());
+      // Monitor da equipe conta também como monitor (além de contar na equipe).
+      if (perfil) return perfil === "monitor" ? ["equipe", "monitor_equipe"] : ["equipe"];
       const tipos = (c.inscricoes || []).map((i) => i.tipo);
       return tipos.length ? tipos : ["nenhuma"];
     };
@@ -214,7 +217,7 @@ export default function UsuariosPainel() {
             </div>
           </div>
 
-          <div role="group" aria-label="Resumo e filtro das contas" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
+          <div role="group" aria-label="Resumo e filtro das contas" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {CATEGORIAS.map(({ id, titulo, Icone, cor }) => {
               const ativo = filtro === id;
               return (
