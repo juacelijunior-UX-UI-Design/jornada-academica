@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Award, CalendarCheck, Clock, Globe, Loader2, Search, Send, Ticket, UserCheck, Users } from "lucide-react";
+import { Award, CalendarCheck, Clock, Globe, Image as ImageIcon, Loader2, Mic, Search, Send, Ticket, UserCheck, Users } from "lucide-react";
 
 // Tipo de inscrição de cada pessoa: submeteu trabalho (aluno ou público externo) ou é participante.
 const TIPOS = {
@@ -10,6 +10,22 @@ const TIPOS = {
   participante: { Icone: Ticket, texto: "Participante", curto: "Participante", classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]" },
 };
 const formatoTexto = (f) => (f === "banner" ? "Banner" : f ? "Comunicação oral" : "");
+// Formato da apresentação no mesmo estilo de selo do tipo de inscrição.
+const FORMATOS = {
+  banner: { Icone: ImageIcon, classe: "border-[#c7d2f0] bg-[#eef1f8] text-navy" },
+  comunicacao_oral: { Icone: Mic, classe: "border-[#d9c7f5] bg-[#f3ecff] text-[#5b21b6]" },
+};
+
+function SeloFormato({ formato }) {
+  const f = FORMATOS[formato];
+  if (!f) return null;
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.78rem] font-semibold ${f.classe}`}>
+      <f.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+      {formatoTexto(formato)}
+    </span>
+  );
+}
 
 function SeloTipo({ p }) {
   const t = TIPOS[p.tipo] || TIPOS.aluno;
@@ -322,7 +338,9 @@ export default function ChamadaPainel() {
                     <span className="col-start-2 md:col-start-auto">
                       <SeloTipo p={p} />
                       {p.tipo !== "participante" && p.formato && (
-                        <span className="ml-2 text-[0.78rem] text-tinta-suave md:ml-0 md:mt-1 md:block">{formatoTexto(p.formato)}</span>
+                        <span className="ml-2 inline-flex align-middle md:ml-0 md:mt-1 md:flex">
+                          <SeloFormato formato={p.formato} />
+                        </span>
                       )}
                     </span>
                     <span className="col-start-2 md:col-start-auto md:text-right">
