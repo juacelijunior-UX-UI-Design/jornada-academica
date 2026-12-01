@@ -6,7 +6,7 @@ import ValidacaoMonitores from "@/components/painel/ValidacaoMonitores";
 import SolicitacoesCheckin from "@/components/painel/SolicitacoesCheckin";
 
 export const Route = createFileRoute("/_authed/painel/monitores")({
-  head: () => ({ meta: [{ title: "Validação de monitores | Painel da Jornada" }] }),
+  head: () => ({ meta: [{ title: "Monitores | Painel da Jornada" }] }),
   component: MonitoresPage,
 });
 
