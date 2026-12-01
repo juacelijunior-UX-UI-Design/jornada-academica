@@ -7,6 +7,7 @@ import ComoParticiparLateral from "@/components/inscricao/ComoParticiparLateral"
 import TipoSeletor from "@/components/inscricao/TipoSeletor";
 import { situacaoInscricoes } from "@/lib/fn-inscricao";
 import BannerPagina from "@/components/site/BannerPagina";
+import AvisoProrrogacao from "@/components/site/AvisoProrrogacao";
 
 const ABAS = [
   { valor: "submissao", texto: "Submissão", Icone: Send },
@@ -48,6 +49,7 @@ function InscricaoPage() {
 
       <div className="jr-container -mt-8 max-w-[1240px] pb-20">
         <div className="lg:max-w-[calc(100%-23.5rem)]">
+          <AvisoProrrogacao className="relative z-10 mb-4 shadow-[0_8px_24px_rgba(1,28,99,0.12)]" />
           <TipoSeletor destaque rotulo="Tipo de inscrição" opcoes={ABAS} valor={atual} onMudar={mudarAba} />
         </div>
 
