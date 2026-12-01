@@ -62,13 +62,13 @@ export const SECOES_PAINEL = [
   },
   {
     id: "monitores",
-    titulo: "Validação de monitores",
+    titulo: "Monitores",
     to: "/painel/monitores",
     grupo: "evento",
     perfis: ["administrador"],
     // Além do administrador, quem tem a permissão extra "valida_monitores" na Equipe.
     permissao: "valida_monitores",
-    resumo: "Confirme quais monitores prestaram serviço (certificado de organização, 25 h).",
+    resumo: "Aprove os pedidos de monitor e confirme quem prestou serviço (certificado de organização, 25 h).",
   },
   {
     id: "configuracoes",
