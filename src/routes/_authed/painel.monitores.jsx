@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BadgeCheck } from "lucide-react";
 import PainelCabecalho from "@/components/painel/PainelCabecalho";
+import { useQueryClient } from "@tanstack/react-query";
 import ValidacaoMonitores from "@/components/painel/ValidacaoMonitores";
+import SolicitacoesCheckin from "@/components/painel/SolicitacoesCheckin";
 
 export const Route = createFileRoute("/_authed/painel/monitores")({
   head: () => ({ meta: [{ title: "Validação de monitores | Painel da Jornada" }] }),
@@ -9,14 +11,20 @@ export const Route = createFileRoute("/_authed/painel/monitores")({
 });
 
 function MonitoresPage() {
+  const queryClient = useQueryClient();
   return (
     <>
       <PainelCabecalho
         Icone={BadgeCheck}
-        titulo="Validação de monitores"
-        descricao="Confirme quais monitores prestaram serviço. Os confirmados recebem o certificado de Organização do evento (25 horas)."
+        titulo="Monitores"
+        descricao="Aprove os pedidos para ser monitor e confirme quem prestou serviço no evento. Os confirmados recebem o certificado de Organização do evento (25 horas)."
       />
-      <ValidacaoMonitores />
+      <div className="space-y-6">
+        {/* 1. Pedidos para ser monitor (aprovado vira Monitor de Frequência) */}
+        <SolicitacoesCheckin onAtualizar={() => queryClient.invalidateQueries({ queryKey: ["servico-monitores"] })} />
+        {/* 2. Depois do evento: quem prestou serviço recebe o certificado de organização */}
+        <ValidacaoMonitores />
+      </div>
     </>
   );
 }
