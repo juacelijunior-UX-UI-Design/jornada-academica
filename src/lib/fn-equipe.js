@@ -4,7 +4,14 @@ import { apenasDigitos, mascararCpf, normalizarTelefone } from "@/lib/validacao"
 import { calcularResumo, descreverRegra, todos } from "@/lib/jornada.server";
 import { EMAIL, acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { INSTITUICAO_ALUNO, cursoPadrao } from "@/lib/evento";
-import { PERFIS_AVALIACAO, PERFIS_EQUIPE, PERFIS_GESTAO, PERFIS_INSCRICAO, PERFIS_PARTICIPANTES } from "@/lib/perfis";
+import {
+  PERFIS_APRESENTACAO,
+  PERFIS_AVALIACAO,
+  PERFIS_EQUIPE,
+  PERFIS_GESTAO,
+  PERFIS_INSCRICAO,
+  PERFIS_PARTICIPANTES,
+} from "@/lib/perfis";
 
 const lista = (res) => (Array.isArray(res) ? res : (res?.items ?? []));
 
@@ -197,6 +204,7 @@ export const listarInscritos = createServerFn({ method: "GET" })
       pode_ver_participantes: veParticipantes,
       pode_editar: veParticipantes,
       pode_avaliar: permitido(perfil, PERFIS_AVALIACAO),
+      pode_marcar_apresentacao: permitido(perfil, PERFIS_APRESENTACAO),
       regra: descreverRegra(configuracao),
       carga_horaria_total,
       total: alunos.length,
@@ -291,7 +299,7 @@ export const marcarApresentacao = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
     const { perfil } = await acessoDe(base44, context.user);
-    if (!permitido(perfil, PERFIS_INSCRICAO)) return { ok: false, erro: "Seu perfil não marca apresentações." };
+    if (!permitido(perfil, PERFIS_APRESENTACAO)) return { ok: false, erro: "Seu perfil não marca apresentações." };
     if (!data?.id) return { ok: false, erro: "Registro inválido." };
 
     let p = null;
