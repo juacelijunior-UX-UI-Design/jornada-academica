@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronDown, GraduationCap, Headset, Loader2, ScanLine, ShieldCheck, Trash2 } from "lucide-react";
+import { BadgeCheck, ChevronDown, GraduationCap, Headset, Loader2, ScanLine, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { removerMembro, salvarMembro } from "@/lib/fn-equipe";
+import { alterarValidaMonitores, removerMembro, salvarMembro } from "@/lib/fn-equipe";
 import { PERFIS, PERFIS_EQUIPE } from "@/lib/perfis";
 
 // Cor e ícone de cada perfil: o seletor vira uma etiqueta colorida (continua clicável para trocar).
@@ -36,6 +36,48 @@ function SeletorPerfil({ membro: m, salvando, onMudar }) {
       </select>
       <ChevronDown className="pointer-events-none absolute right-3 z-10 h-4 w-4" aria-hidden="true" />
     </div>
+  );
+}
+
+// Permissão extra: validar quais monitores prestaram serviço (não se aplica a monitor nem a administrador).
+function ChipValidaMonitores({ membro: m, onAtualizar }) {
+  const alterar = useServerFn(alterarValidaMonitores);
+  const [salvando, setSalvando] = useState(false);
+  if (m.perfil === "monitor" || m.perfil === "administrador") return null;
+  const ligado = Boolean(m.valida_monitores);
+  async function trocar() {
+    setSalvando(true);
+    try {
+      const res = await alterar({ data: { id: m.id, valor: !ligado } });
+      if (!res?.ok) return toast.error(res?.erro || "Não foi possível salvar.");
+      toast.success(
+        ligado
+          ? `${m.nome || m.email} não valida mais os monitores.`
+          : `${m.nome || m.email} agora valida os monitores (aba Validação de monitores).`,
+      );
+      onAtualizar?.();
+    } catch {
+      toast.error("Não foi possível salvar.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={trocar}
+      disabled={salvando}
+      aria-pressed={ligado}
+      title="Permissão para confirmar quais monitores prestaram serviço (certificado de organização)"
+      className={`mt-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-[0.76rem] font-semibold transition disabled:opacity-60 ${
+        ligado
+          ? "border-[#1f9d55] bg-[#dff5e7] text-[#146c3a] hover:bg-[#c9eed6]"
+          : "border-dashed border-linea text-tinta-suave hover:border-royal hover:text-royal"
+      }`}
+    >
+      {salvando ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+      {ligado ? "Valida monitores" : "Permitir validar monitores"}
+    </button>
   );
 }
 
@@ -90,6 +132,7 @@ export default function EquipeLista({ membros, onAtualizar }) {
           <div className="min-w-0">
             <strong className="block break-words font-semibold leading-snug text-navy">{m.nome || "—"}</strong>
             <span className="block break-all text-[0.85rem] text-tinta-suave">{m.email}</span>
+            <ChipValidaMonitores membro={m} onAtualizar={onAtualizar} />
           </div>
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">
@@ -121,7 +164,12 @@ export default function EquipeLista({ membros, onAtualizar }) {
         <tbody>
           {membros.map((m) => (
             <tr key={m.id} className="border-t border-linea">
-              <td className="px-3 py-2.5 font-semibold text-navy">{m.nome || "—"}</td>
+              <td className="px-3 py-2.5 font-semibold text-navy">
+                {m.nome || "—"}
+                <div>
+                  <ChipValidaMonitores membro={m} onAtualizar={onAtualizar} />
+                </div>
+              </td>
               <td className="px-3 py-2.5">{m.email}</td>
               <td className="px-3 py-2.5">
                 <SeletorPerfil membro={m} salvando={salvando === m.id} onMudar={mudarPerfil} />
