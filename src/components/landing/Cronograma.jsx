@@ -5,7 +5,7 @@ const GRUPOS = [
     titulo: "Antes do evento",
     etapas: [
       ["13/11/2026", "Lançamento do edital"],
-      ["16 a 30/11/2026", "Período de inscrições"],
+      ["16/11 a 02/12/2026", "Período de inscrições"],
       ["05/12/2026", "Divulgação dos trabalhos selecionados"],
       ["05/12/2026", "Definição de dia e horário da apresentação"],
     ],
