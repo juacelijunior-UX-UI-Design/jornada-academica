@@ -88,7 +88,7 @@ const CATEGORIAS = [
   { id: "todas", titulo: "Todas as pessoas", Icone: Users, cor: "bg-navy text-amarelo" },
   { id: "equipe", titulo: "Equipe do evento", Icone: ShieldCheck, cor: "bg-[#e9effc] text-[#0040ce]" },
   { id: "aluno", titulo: "Submissão · Aluno", Icone: Send, cor: "bg-[#eef0ff] text-[#3b2fb0]" },
-  { id: "externo", titulo: "Submissão · Externo", Icone: Globe, cor: "bg-[#e7f7f7] text-[#0f6464]" },
+  { id: "externo", titulo: "Público externo", Icone: Globe, cor: "bg-[#0f6464] text-white" },
   { id: "participante", titulo: "Participante", Icone: Ticket, cor: "bg-[#fdf0f7] text-[#9d174d]" },
   { id: "professor_equipe", titulo: "Professores", Icone: GraduationCap, cor: "bg-[#e8f6ee] text-[#166b3b]" },
   { id: "monitor_equipe", titulo: "Monitores", Icone: ScanLine, cor: "bg-[#fff6d9] text-[#7a5800]" },
