@@ -104,6 +104,10 @@ export default function ValidacaoMonitores() {
 
   return (
     <div className="space-y-5">
+      <h2 className="flex items-center gap-2 font-heading text-[1.15rem] font-extrabold text-navy">
+        <Award className="h-5 w-5 text-royal" aria-hidden="true" />
+        Serviço prestado no evento
+      </h2>
       <div className="flex items-start gap-3 rounded-xl border border-[#b7c8f0] bg-[#e9effc] px-4 py-3.5 text-[0.93rem] text-tinta">
         <Award className="mt-0.5 h-5 w-5 flex-none text-royal" aria-hidden="true" />
         <p className="m-0">
