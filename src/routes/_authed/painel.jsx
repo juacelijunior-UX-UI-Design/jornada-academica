@@ -20,8 +20,9 @@ function PainelLayout() {
   const { pathname } = useLocation();
   // Cada perfil só abre as seções dele (o monitor, por exemplo, só Chamada e Check-in).
   const secao = secaoDaRota(pathname);
-  const bloqueada = liberado && secao && !podeAcessar(acesso.perfil, secao);
-  const inicio = primeiraSecao(acesso.perfil);
+  const permissoes = acesso.permissoes || [];
+  const bloqueada = liberado && secao && !podeAcessar(acesso.perfil, secao, permissoes);
+  const inicio = primeiraSecao(acesso.perfil, permissoes);
 
   // Ao abrir o painel numa seção que o perfil não tem (como a Visão geral, para o monitor),
   // vai direto para a primeira seção liberada.
@@ -94,7 +95,7 @@ function PainelLayout() {
                     <span className="text-[0.8rem] text-amarelo">{perfilNome}</span>
                   </div>
                 </div>
-                <PainelNav perfil={acesso.perfil} />
+                <PainelNav perfil={acesso.perfil} permissoes={permissoes} />
                 <Link
                   to="/"
                   className="mt-4 hidden items-center gap-2 border-t border-white/15 px-3 pt-3 text-[0.85rem] font-semibold text-white/70 no-underline hover:text-amarelo lg:flex"
