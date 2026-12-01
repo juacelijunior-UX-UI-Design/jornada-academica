@@ -7,7 +7,7 @@ const PASSOS = [
     titulo: "Inscreva o trabalho",
     texto: (
       <>
-        De <strong className="font-bold text-tinta">16/11 a 02/12</strong>, envie o resumo (até{" "}
+        De <strong className="font-bold text-tinta">16 a 30/11</strong>, envie o resumo (até{" "}
         {RESUMO_MAX.toLocaleString("pt-BR")} caracteres), o arquivo e os dados do apresentador e dos
         co-autores.
       </>
