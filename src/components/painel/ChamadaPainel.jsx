@@ -327,7 +327,7 @@ export default function ChamadaPainel() {
             {visiveis.map((p) => {
               const presente = presentes.has(p.id);
               const marcado = presente || selecionados.has(p.id);
-              const detalhes = [p.matricula && `Matrícula ${p.matricula}`, p.curso].filter(Boolean).join(" · ");
+
               return (
                 <li key={p.id} className="overflow-hidden rounded-lg border border-linea md:rounded-none md:border-0 md:border-b md:border-linea md:last:border-b-0">
                   {/* No celular as informações ficam empilhadas na mesma coluna (nome, inscrição, presença),
@@ -347,7 +347,16 @@ export default function ChamadaPainel() {
                     />
                     <span className="min-w-0">
                       <span className="block break-words font-semibold text-navy">{p.nome}</span>
-                      {detalhes && <span className="block text-[0.82rem] text-tinta-suave">{detalhes}</span>}
+                      {p.curso && (
+                        <span className="block text-[0.82rem] text-tinta-suave">
+                          <span className="font-semibold text-navy">Curso:</span> {p.curso}
+                        </span>
+                      )}
+                      {p.matricula && (
+                        <span className="block text-[0.82rem] text-tinta-suave">
+                          <span className="font-semibold text-navy">Matrícula:</span> {p.matricula}
+                        </span>
+                      )}
                     </span>
                     {/* Selos do mesmo tamanho, texto centralizado e espaçamento igual entre eles. */}
                     <span className="col-start-2 flex flex-col gap-2 md:col-start-auto">
