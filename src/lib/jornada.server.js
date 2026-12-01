@@ -8,7 +8,7 @@ export const CONFIGURACAO_PADRAO = {
   carga_horaria_certificado: 20,
   certificados_a_partir_de: "2026-12-14",
   inscricoes_de: "2026-11-16",
-  inscricoes_ate: "2026-11-30",
+  inscricoes_ate: "2026-12-02",
   ignorar_datas: false,
   coordenador_nome: "",
   reitora_nome: "Dra. Roselane Moita Pierot",
