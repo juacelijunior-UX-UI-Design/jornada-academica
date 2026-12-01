@@ -194,6 +194,8 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
   }
   if (!data?.ok) return null;
 
+  // Editar os dados do pedido: só o administrador (quem só aprova monitores, como a Profª Jessica, não edita).
+  const podeEditar = data.pode_editar !== false;
   const pendentes = data.solicitacoes.filter((s) => s.status === "pendente");
   const decididos = data.solicitacoes.filter((s) => s.status !== "pendente");
   const lista = verTodos ? [...pendentes, ...decididos] : pendentes;
@@ -247,8 +249,8 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                 </span>
               </div>
               {s.status === "pendente" ? (
-                <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-none [&>button]:justify-center [&>button]:gap-1 [&>button]:whitespace-nowrap [&>button]:px-1 [&>button]:text-center [&>button]:text-[0.8rem] [&>button]:leading-none sm:[&>button]:gap-1.5 sm:[&>button]:px-4 sm:[&>button]:text-[0.9rem] [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:flex-none sm:[&_svg]:h-4 sm:[&_svg]:w-4">
-                  <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />
+                <div className={`grid w-full ${podeEditar ? "grid-cols-3" : "grid-cols-2"} gap-2 sm:flex sm:w-auto sm:flex-none [&>button]:justify-center [&>button]:gap-1 [&>button]:whitespace-nowrap [&>button]:px-1 [&>button]:text-center [&>button]:text-[0.8rem] [&>button]:leading-none sm:[&>button]:gap-1.5 sm:[&>button]:px-4 sm:[&>button]:text-[0.9rem] [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:flex-none sm:[&_svg]:h-4 sm:[&_svg]:w-4`}>
+                  {podeEditar && <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />}
                   <button
                     type="button"
                     onClick={() => responder(s, true)}
@@ -274,14 +276,14 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                     {ROTULO[s.status]}
                     {s.decidido_em ? ` · ${dataBr(s.decidido_em)}` : ""}
                   </span>
-                  <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />
+                  {podeEditar && <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />}
                 </div>
               )}
             </li>
           ))}
         </ul>
       )}
-      {editando && (
+      {podeEditar && editando && (
         <EditarMonitor
           inscricao={editando}
           onFechar={() => setEditando(null)}
