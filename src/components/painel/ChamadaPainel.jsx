@@ -20,8 +20,8 @@ function SeloFormato({ formato }) {
   const f = FORMATOS[formato];
   if (!f) return null;
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.78rem] font-semibold ${f.classe}`}>
-      <f.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+    <span className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[0.8rem] font-semibold ${f.classe}`}>
+      <f.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {formatoTexto(formato)}
     </span>
   );
@@ -31,11 +31,11 @@ function SeloFormato({ formato }) {
 function SeloPresenca({ presente }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${
-        presente ? "bg-[#e8f6ee] text-[#166b3b]" : "bg-[#eef1f8] text-tinta-suave"
+      className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[0.8rem] font-semibold ${
+        presente ? "border-[#b7e2c9] bg-[#e8f6ee] text-[#166b3b]" : "border-linea bg-[#eef1f8] text-tinta-suave"
       }`}
     >
-      {presente && <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+      {presente && <UserCheck className="h-3.5 w-3.5 flex-none" aria-hidden="true" />}
       {presente ? "Presente" : "Pendente"}
     </span>
   );
@@ -44,8 +44,8 @@ function SeloPresenca({ presente }) {
 function SeloTipo({ p }) {
   const t = TIPOS[p.tipo] || TIPOS.aluno;
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.78rem] font-semibold ${t.classe}`}>
-      <t.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+    <span className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[0.8rem] font-semibold ${t.classe}`}>
+      <t.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {t.texto}
     </span>
   );
@@ -317,7 +317,7 @@ export default function ChamadaPainel() {
         </div>
 
         {visiveis.length ? (
-          <ul className="divide-y divide-linea">
+          <ul className="space-y-2 p-3 md:space-y-0 md:p-0">
             <li className="hidden grid-cols-[2.5rem_minmax(0,1fr)_13rem_8rem] gap-3 bg-navy px-4 py-2.5 text-[0.75rem] font-bold uppercase tracking-wide text-white md:grid" aria-hidden="true">
               <span />
               <span>Pessoa</span>
@@ -329,7 +329,7 @@ export default function ChamadaPainel() {
               const marcado = presente || selecionados.has(p.id);
               const detalhes = [p.matricula && `Matrícula ${p.matricula}`, p.curso].filter(Boolean).join(" · ");
               return (
-                <li key={p.id}>
+                <li key={p.id} className="overflow-hidden rounded-lg border border-linea md:rounded-none md:border-0 md:border-b md:border-linea md:last:border-b-0">
                   {/* No celular as informações ficam empilhadas na mesma coluna (nome, inscrição, presença),
                       com o nome usando a largura toda; no computador viram as 4 colunas da tabela. */}
                   <label
@@ -349,11 +349,11 @@ export default function ChamadaPainel() {
                       <span className="block break-words font-semibold text-navy">{p.nome}</span>
                       {detalhes && <span className="block text-[0.82rem] text-tinta-suave">{detalhes}</span>}
                     </span>
-                    {/* Selos sempre alinhados: no celular formam um bloco único que quebra em linhas iguais. */}
-                    <span className="col-start-2 flex flex-wrap items-center gap-2 md:col-start-auto md:flex-col md:items-start">
+                    {/* Selos do mesmo tamanho, texto centralizado e espaçamento igual entre eles. */}
+                    <span className="col-start-2 flex flex-col gap-2 md:col-start-auto">
                       <SeloTipo p={p} />
                       {p.tipo !== "participante" && p.formato && <SeloFormato formato={p.formato} />}
-                      <span className="md:hidden">
+                      <span className="w-full md:hidden">
                         <SeloPresenca presente={presente} />
                       </span>
                     </span>
