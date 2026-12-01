@@ -155,14 +155,17 @@ export default function UsuariosPainel() {
 
   // Cada cartão mostra o número real do evento e, abaixo, quantas dessas pessoas têm conta no site.
   const t = data?.totais;
+  // Equipe, professores e monitores somam todos os cadastrados na equipe, tenham conta no site ou não.
+  const membros = data?.membros || [];
+  const naEquipe = (perfil) => membros.filter((m) => m.perfil === perfil).length;
   const numeros = {
     todas: { valor: contagemFiltro.todas, nota: t ? `${t.inscricoes} inscrições no evento` : null },
-    equipe: { valor: t?.equipe, nota: `${contagemFiltro.equipe || 0} com conta` },
+    equipe: { valor: membros.length, nota: `${contagemFiltro.equipe || 0} com conta` },
     aluno: { valor: t?.aluno, nota: `${contagemFiltro.aluno || 0} com conta` },
     externo: { valor: t?.externo, nota: `${contagemFiltro.externo || 0} com conta` },
     participante: { valor: t?.participante, nota: `${contagemFiltro.participante || 0} com conta` },
-    professor_equipe: { valor: t?.professores, nota: `${contagemFiltro.professor_equipe || 0} com conta` },
-    monitor_equipe: { valor: t?.monitores, nota: `${contagemFiltro.monitor_equipe || 0} com conta` },
+    professor_equipe: { valor: naEquipe("professor"), nota: `${contagemFiltro.professor_equipe || 0} com conta` },
+    monitor_equipe: { valor: naEquipe("monitor"), nota: `${contagemFiltro.monitor_equipe || 0} com conta` },
     monitor: { valor: t?.pedidos_pendentes, nota: `${contagemFiltro.monitor || 0} com conta` },
     nenhuma: { valor: contagemFiltro.nenhuma, nota: null },
   };
