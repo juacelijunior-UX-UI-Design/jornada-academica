@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { base44 } from "@/api/base44Client";
 import { Crown, Globe, Info, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserRound, UserX, Users } from "lucide-react";
 import { listarUsuarios } from "@/lib/fn-equipe";
 import { listarSolicitacoesCheckin } from "@/lib/fn-checkin";
@@ -100,10 +101,27 @@ export default function UsuariosPainel() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["usuarios-painel"],
     queryFn: () => carregar(),
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   });
   // Mesma chave usada em SolicitacoesCheckin: a contagem da aba acompanha as aprovações.
   const { data: pedidos } = useQuery({ queryKey: ["solicitacoes-checkin"], queryFn: () => carregarPedidos() });
   const pendentes = (pedidos?.solicitacoes || []).filter((s) => s.status === "pendente").length;
+
+  // Números em tempo real: nova inscrição, mudança na equipe ou pedido de monitor recarregam a lista.
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const atualizar = () => queryClient.invalidateQueries({ queryKey: ["usuarios-painel"] });
+    const cancelar = [
+      base44.entities.Participante.subscribe(atualizar),
+      base44.entities.Equipe.subscribe(atualizar),
+      base44.entities.SolicitacaoCheckin.subscribe(() => {
+        queryClient.invalidateQueries({ queryKey: ["solicitacoes-checkin"] });
+        atualizar();
+      }),
+    ];
+    return () => cancelar.forEach((cancelarUm) => cancelarUm?.());
+  }, [queryClient]);
 
   const [aba, setAba] = useState(null);
   const abaAtual = aba ?? (pendentes > 0 ? "pedidos" : "equipe");
