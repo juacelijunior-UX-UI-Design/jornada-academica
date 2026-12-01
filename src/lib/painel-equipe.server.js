@@ -18,9 +18,21 @@ export async function resolverPerfil(base44, user) {
   return "visitante";
 }
 
+// Permissões extras, além do perfil (ex.: a professora que valida o serviço dos monitores).
+// O administrador tem todas.
+export async function permissoesDe(base44, user, perfil) {
+  if (perfil === "administrador") return ["valida_monitores"];
+  if (!user?.email) return [];
+  const email = String(user.email).toLowerCase();
+  const membros = await todos(base44.entities.Equipe.filter({ email }));
+  const ativo = membros.find((m) => m.ativo !== false);
+  return ativo?.valida_monitores ? ["valida_monitores"] : [];
+}
+
 export async function acessoDe(base44, user) {
   const perfil = await resolverPerfil(base44, user);
-  return { perfil, nome: user.full_name || "", email: user.email };
+  const permissoes = await permissoesDe(base44, user, perfil);
+  return { perfil, permissoes, nome: user.full_name || "", email: user.email };
 }
 
 export const permitido = (perfil, lista) => Boolean(perfil) && lista.includes(perfil);
