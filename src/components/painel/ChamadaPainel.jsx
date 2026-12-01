@@ -322,14 +322,16 @@ export default function ChamadaPainel() {
               const detalhes = [p.matricula && `Matrícula ${p.matricula}`, p.curso].filter(Boolean).join(" · ");
               return (
                 <li key={p.id}>
+                  {/* No celular as informações ficam empilhadas na mesma coluna (nome, inscrição, presença),
+                      com o nome usando a largura toda; no computador viram as 4 colunas da tabela. */}
                   <label
-                    className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 transition md:grid-cols-[2.5rem_minmax(0,1fr)_13rem_8rem] ${
+                    className={`grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 px-4 py-3 transition md:grid-cols-[2.5rem_minmax(0,1fr)_13rem_8rem] md:items-center ${
                       presente ? "bg-[#f6fbf8]" : selecionados.has(p.id) ? "cursor-pointer bg-[#eef3ff]" : "cursor-pointer hover:bg-fundo/50"
                     }`}
                   >
                     <input
                       type="checkbox"
-                      className="h-6 w-6 accent-[#0040ce] md:h-5 md:w-5"
+                      className="mt-0.5 h-6 w-6 accent-[#0040ce] md:mt-0 md:h-5 md:w-5"
                       aria-label={`Selecionar ${p.nome}`}
                       checked={marcado}
                       disabled={presente}
@@ -339,13 +341,13 @@ export default function ChamadaPainel() {
                       <span className="block break-words font-semibold text-navy">{p.nome}</span>
                       {detalhes && <span className="block text-[0.82rem] text-tinta-suave">{detalhes}</span>}
                     </span>
-                    <span className="col-start-2 row-start-2 md:col-start-auto md:row-start-auto">
+                    <span className="col-start-2 md:col-start-auto">
                       <SeloTipo p={p} />
                       {p.tipo !== "participante" && p.formato && (
                         <span className="ml-2 text-[0.78rem] text-tinta-suave md:ml-0 md:mt-1 md:block">{formatoTexto(p.formato)}</span>
                       )}
                     </span>
-                    <span className="col-start-3 row-span-2 row-start-1 text-right md:col-start-auto md:row-span-1 md:row-start-auto">
+                    <span className="col-start-2 md:col-start-auto md:text-right">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${
                           presente ? "bg-[#e8f6ee] text-[#166b3b]" : "bg-[#eef1f8] text-tinta-suave"
