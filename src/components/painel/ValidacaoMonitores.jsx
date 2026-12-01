@@ -205,7 +205,7 @@ export default function ValidacaoMonitores() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <strong className="font-heading text-[1rem] leading-snug text-navy">{m.nome}</strong>
-                      <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.74rem] font-bold ${selo.classe}`}>{selo.texto}</span>
+                      <span className={`jr-selo font-bold ${selo.classe}`}>{selo.texto}</span>
                     </div>
                   </div>
                   <span

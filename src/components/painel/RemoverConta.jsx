@@ -30,9 +30,9 @@ export default function RemoverConta({ conta, propria }) {
           disabled={propria}
           aria-label={`Remover a conta de ${conta.nome || conta.email}`}
           title={propria ? "Você não pode remover sua própria conta neste painel." : `Remover a conta de ${conta.nome || conta.email}`}
-          className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#f3b7bd] bg-white px-3 text-[0.88rem] font-semibold text-[#c81d28] transition hover:bg-[#fdecee] disabled:opacity-50"
+          className="jr-selo h-full w-full border-[#f3b7bd] bg-white text-[#c81d28] transition hover:bg-[#fdecee] disabled:opacity-50"
         >
-          <Trash2 className="h-4 w-4" aria-hidden="true" /> Remover
+          <Trash2 className="h-3.5 w-3.5 flex-none" aria-hidden="true" /> Remover
         </button>
       </AlertDialogTrigger>
       <AlertDialogContent className="w-11/12 max-w-lg rounded-lg">

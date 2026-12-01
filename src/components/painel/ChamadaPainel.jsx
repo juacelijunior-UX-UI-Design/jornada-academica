@@ -20,7 +20,7 @@ function SeloFormato({ formato }) {
   const f = FORMATOS[formato];
   if (!f) return null;
   return (
-    <span className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[0.8rem] font-semibold ${f.classe}`}>
+    <span className={`jr-selo w-full ${f.classe}`}>
       <f.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {formatoTexto(formato)}
     </span>
@@ -31,7 +31,7 @@ function SeloFormato({ formato }) {
 function SeloPresenca({ presente }) {
   return (
     <span
-      className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[0.8rem] font-semibold ${
+      className={`jr-selo w-full ${
         presente ? "border-[#b7e2c9] bg-[#e8f6ee] text-[#166b3b]" : "border-linea bg-[#eef1f8] text-tinta-suave"
       }`}
     >
@@ -44,7 +44,7 @@ function SeloPresenca({ presente }) {
 function SeloTipo({ p }) {
   const t = TIPOS[p.tipo] || TIPOS.aluno;
   return (
-    <span className={`flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[0.8rem] font-semibold ${t.classe}`}>
+    <span className={`jr-selo w-full ${t.classe}`}>
       <t.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {t.texto}
     </span>

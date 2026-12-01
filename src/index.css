@@ -130,6 +130,11 @@
     @apply rounded-lg border border-linea bg-white shadow-[0_2px_12px_rgba(1,28,99,0.08)];
   }
 
+  /* Selos e botões de situação das listas: mesma altura, mesmo texto centralizado em todo o sistema. */
+  .jr-selo {
+    @apply inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-3 text-center text-[0.8rem] font-semibold leading-none;
+  }
+
   .filete::after {
     content: "";
     display: block;

@@ -11,8 +11,8 @@ export const SITUACOES_AVALIACAO = {
 export function SeloAvaliacao({ avaliacao }) {
   const s = SITUACOES_AVALIACAO[avaliacao] || SITUACOES_AVALIACAO.pendente;
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.8rem] font-semibold ${s.classe}`}>
-      <s.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+    <span className={`jr-selo ${s.classe}`}>
+      <s.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {s.texto}
     </span>
   );

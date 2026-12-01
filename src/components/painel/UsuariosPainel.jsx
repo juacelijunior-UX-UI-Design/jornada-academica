@@ -45,7 +45,7 @@ function SelosInscricao({ inscricoes }) {
   const lista = [...(inscricoes || [])].sort((a, b) => ORDEM_INSCRICAO.indexOf(a.tipo) - ORDEM_INSCRICAO.indexOf(b.tipo));
   if (!lista.length) {
     return (
-      <span className="inline-flex items-center whitespace-nowrap rounded-full border border-dashed border-[#c5cde0] px-2.5 py-1 text-[0.8rem] font-semibold text-tinta-suave">
+      <span className="jr-selo whitespace-normal border-dashed border-[#c5cde0] text-tinta-suave">
         Sem inscrição no evento
       </span>
     );
@@ -55,8 +55,8 @@ function SelosInscricao({ inscricoes }) {
     if (!e) return null;
     const extra = i.tipo === "monitor" ? (i.status === "recusada" ? " · recusado" : " · aguardando") : "";
     return (
-      <span key={i.tipo} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8rem] font-semibold ${e.classe}`}>
-        <e.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+      <span key={i.tipo} className={`jr-selo whitespace-normal ${e.classe}`}>
+        <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
         {e.texto}
         {extra}
       </span>
@@ -68,8 +68,8 @@ function SeloPerfil({ perfil, inscricoes }) {
   const e = ESTILO_PERFIL[perfil];
   if (!e) return <SelosInscricao inscricoes={inscricoes} />;
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[0.8rem] font-semibold ${e.classe} ${e.cor}`}>
-      <e.Icone className="h-3.5 w-3.5" aria-hidden="true" />
+    <span className={`jr-selo whitespace-normal ${e.classe} ${e.cor}`}>
+      <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {PERFIS[perfil]}
     </span>
   );
@@ -298,22 +298,22 @@ export default function UsuariosPainel() {
                         </span>
                       </span>
                     </div>
-                    <span className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
+                    {/* Selos e Remover do mesmo tamanho: duas colunas iguais no celular, lado a lado no computador. */}
+                    <span className="grid grid-cols-2 gap-2 sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:justify-end">
                       {c.role === "admin" && (
-                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d9c8ff] bg-[#f3edff] px-2.5 py-1 text-[0.8rem] font-semibold text-[#5b2fbf]">
-                          <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="jr-selo whitespace-normal border-[#d9c8ff] bg-[#f3edff] text-[#5b2fbf]">
+                          <Crown className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
                           Administrador do app
                         </span>
                       )}
                       <SeloPerfil perfil={perfil} inscricoes={c.inscricoes} />
-                      {/* Remover fica ao lado dos selos, no mesmo formato deles (mesma altura, texto centralizado). */}
                       {data.pode_remover_contas &&
                         (propria ? (
-                          <span className="inline-flex min-h-7 items-center justify-center rounded-full border border-dashed border-[#c5cde0] px-2.5 py-1 text-[0.8rem] font-semibold text-tinta-suave">
+                          <span className="jr-selo whitespace-normal border-dashed border-[#c5cde0] text-tinta-suave">
                             Sua conta
                           </span>
                         ) : (
-                          <span className="flex [&>button]:min-h-7 [&>button]:justify-center [&>button]:gap-1.5 [&>button]:rounded-full [&>button]:px-2.5 [&>button]:py-1 [&>button]:text-[0.8rem] [&_svg]:h-3.5 [&_svg]:w-3.5">
+                          <span className="flex min-w-0">
                             <RemoverConta conta={c} propria={false} />
                           </span>
                         ))}
