@@ -188,7 +188,7 @@ export default function ValidacaoMonitores() {
             const selo = SELO[m.servico];
             const ocupado = salvando === m.id || salvando === "lote";
             return (
-              <li key={m.id} className="jr-card flex flex-col gap-3 p-4">
+              <li key={m.id} className="jr-card flex min-w-0 flex-col gap-3 p-4">
                 <div className="flex items-start gap-3">
                   {m.servico === "pendente" ? (
                     <input
@@ -207,10 +207,6 @@ export default function ValidacaoMonitores() {
                       <strong className="font-heading text-[1rem] leading-snug text-navy">{m.nome}</strong>
                       <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[0.74rem] font-bold ${selo.classe}`}>{selo.texto}</span>
                     </div>
-                    <p className="m-0 mt-0.5 text-[0.86rem] text-tinta-suave">{m.curso || "Sem curso informado"}</p>
-                    {m.matricula && <p className="m-0 text-[0.86rem] text-tinta-suave">Matrícula {m.matricula}</p>}
-                    {/* E-mail inteiro numa linha só, sem quebrar no meio do endereço. */}
-                    <p className="m-0 whitespace-nowrap text-[0.8rem] text-tinta-suave">{m.email}</p>
                   </div>
                   <span
                     className={`inline-flex flex-none items-center gap-1 rounded-lg px-2 py-1 text-[0.8rem] font-bold ${
@@ -221,6 +217,15 @@ export default function ValidacaoMonitores() {
                     <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
                     {m.presencas_registradas}
                   </span>
+                </div>
+
+                {/* Dados na largura toda do cartão: curso, matrícula e e-mail inteiro numa linha só. */}
+                <div className="space-y-0.5">
+                  <p className="m-0 text-[0.86rem] text-tinta-suave">{m.curso || "Sem curso informado"}</p>
+                  {m.matricula && <p className="m-0 text-[0.86rem] text-tinta-suave">Matrícula {m.matricula}</p>}
+                  <p className="m-0 truncate text-[0.78rem] text-tinta-suave" title={m.email}>
+                    {m.email}
+                  </p>
                 </div>
 
                 {/* Ações em blocos alinhados, como nos cartões de inscrições:
