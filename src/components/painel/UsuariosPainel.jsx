@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
-import { Crown, Globe, Info, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserRound, UserX, Users } from "lucide-react";
+import { Crown, Globe, GraduationCap, Info, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserRound, UserX, Users } from "lucide-react";
 import { listarUsuarios } from "@/lib/fn-equipe";
 import { listarSolicitacoesCheckin } from "@/lib/fn-checkin";
 import { PERFIS } from "@/lib/perfis";
@@ -84,6 +84,7 @@ const CATEGORIAS = [
   { id: "aluno", titulo: "Submissão · Aluno", Icone: Send, cor: "bg-[#eef0ff] text-[#3b2fb0]" },
   { id: "externo", titulo: "Submissão · Externo", Icone: Globe, cor: "bg-[#e7f7f7] text-[#0f6464]" },
   { id: "participante", titulo: "Participante", Icone: Ticket, cor: "bg-[#fdf0f7] text-[#9d174d]" },
+  { id: "professor_equipe", titulo: "Professores", Icone: GraduationCap, cor: "bg-[#e8f6ee] text-[#166b3b]" },
   { id: "monitor_equipe", titulo: "Monitores", Icone: ScanLine, cor: "bg-[#fff6d9] text-[#7a5800]" },
   { id: "monitor", titulo: "Pedido de monitor", Icone: ScanLine, cor: "bg-[#fffaf0] text-[#7a5800]" },
   { id: "nenhuma", titulo: "Sem inscrição", Icone: UserX, cor: "bg-[#eef1f8] text-tinta-suave" },
@@ -135,8 +136,10 @@ export default function UsuariosPainel() {
   const categoriasDe = useMemo(() => {
     return (c) => {
       const perfil = perfis.get(String(c.email || "").toLowerCase());
-      // Monitor da equipe conta também como monitor (além de contar na equipe).
-      if (perfil) return perfil === "monitor" ? ["equipe", "monitor_equipe"] : ["equipe"];
+      // Monitores e professores contam também na própria categoria, além da equipe.
+      if (perfil === "monitor") return ["equipe", "monitor_equipe"];
+      if (perfil === "professor") return ["equipe", "professor_equipe"];
+      if (perfil) return ["equipe"];
       const tipos = (c.inscricoes || []).map((i) => i.tipo);
       return tipos.length ? tipos : ["nenhuma"];
     };
@@ -149,6 +152,20 @@ export default function UsuariosPainel() {
     for (const c of todas) for (const k of categoriasDe(c)) n[k] = (n[k] || 0) + 1;
     return n;
   }, [data, categoriasDe]);
+
+  // Cada cartão mostra o número real do evento e, abaixo, quantas dessas pessoas têm conta no site.
+  const t = data?.totais;
+  const numeros = {
+    todas: { valor: contagemFiltro.todas, nota: t ? `${t.inscricoes} inscrições no evento` : null },
+    equipe: { valor: t?.equipe, nota: `${contagemFiltro.equipe || 0} com conta` },
+    aluno: { valor: t?.aluno, nota: `${contagemFiltro.aluno || 0} com conta` },
+    externo: { valor: t?.externo, nota: `${contagemFiltro.externo || 0} com conta` },
+    participante: { valor: t?.participante, nota: `${contagemFiltro.participante || 0} com conta` },
+    professor_equipe: { valor: t?.professores, nota: `${contagemFiltro.professor_equipe || 0} com conta` },
+    monitor_equipe: { valor: t?.monitores, nota: `${contagemFiltro.monitor_equipe || 0} com conta` },
+    monitor: { valor: t?.pedidos_pendentes, nota: `${contagemFiltro.monitor || 0} com conta` },
+    nenhuma: { valor: contagemFiltro.nenhuma, nota: null },
+  };
 
   const contas = useMemo(() => {
     const termo = semAcento(busca.trim());
@@ -235,6 +252,14 @@ export default function UsuariosPainel() {
             </div>
           </div>
 
+          {data.totais && (
+            <p className="mt-3 rounded-lg bg-fundo px-3.5 py-2.5 text-[0.85rem] leading-snug text-tinta-suave">
+              <strong className="text-navy">{data.contas.length} contas</strong> para{" "}
+              <strong className="text-navy">{data.totais.inscricoes} inscrições</strong> no evento ·{" "}
+              <strong className="text-navy">{data.totais.sem_conta}</strong> se inscreveram sem criar conta.
+            </p>
+          )}
+
           <div role="group" aria-label="Resumo e filtro das contas" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {CATEGORIAS.map(({ id, titulo, Icone, cor }) => {
               const ativo = filtro === id;
@@ -251,8 +276,13 @@ export default function UsuariosPainel() {
                   <span className={`grid h-8 w-8 place-items-center rounded-lg ${cor}`}>
                     <Icone className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy">{contagemFiltro[id] || 0}</span>
+                  <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy">
+                    {numeros[id]?.valor ?? contagemFiltro[id] ?? 0}
+                  </span>
                   <span className="text-[0.8rem] font-semibold leading-tight text-tinta-suave">{titulo}</span>
+                  {numeros[id]?.nota && (
+                    <span className="text-[0.72rem] leading-tight text-tinta-suave">{numeros[id].nota}</span>
+                  )}
                 </button>
               );
             })}

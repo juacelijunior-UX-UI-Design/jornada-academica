@@ -83,8 +83,27 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     for (const s of pedidos) {
       if (s.status !== "aprovada") anotar(s.email, { tipo: "monitor", status: s.status });
     }
+    // Números reais do evento (inscrições e equipe), independentes de a pessoa ter criado conta no site.
+    const emailsComConta = new Set(lista(contas).map((u) => String(u.email || "").trim().toLowerCase()));
+    const semConta = new Set(
+      [...inscritos, ...pedidos.filter((s) => s.status !== "aprovada")]
+        .map((r) => String(r.email || "").trim().toLowerCase())
+        .filter((e) => e && !emailsComConta.has(e))
+    );
+    const totais = {
+      inscricoes: inscritos.length,
+      aluno: inscritos.filter((p) => p.tipo === "aluno").length,
+      externo: inscritos.filter((p) => p.tipo === "externo").length,
+      participante: inscritos.filter((p) => p.tipo === "participante").length,
+      equipe: membros.length,
+      monitores: membros.filter((m) => m.perfil === "monitor").length,
+      professores: membros.filter((m) => m.perfil === "professor").length,
+      pedidos_pendentes: pedidos.filter((s) => s.status === "pendente").length,
+      sem_conta: semConta.size,
+    };
     return {
       ok: true,
+      totais,
       pode_remover_contas: context.user.role === "admin",
       usuario_atual_id: context.user.id,
       membros: membros.map((m) => ({
