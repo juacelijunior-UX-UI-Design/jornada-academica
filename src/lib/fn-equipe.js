@@ -67,39 +67,45 @@ export const listarUsuarios = createServerFn({ method: "GET" })
       todos(base44.entities.Participante.list("-created_date")),
       todos(base44.entities.SolicitacaoCheckin.list("-created_date")),
     ]);
-    // Inscrições de cada e-mail (submissão de aluno, de público externo, participante e pedido de monitor),
-    // para mostrar na aba Contas o que cada pessoa sem perfil de equipe fez no site.
-    const inscricoesPorEmail = new Map();
-    const anotar = (email, item) => {
+    // Uma linha por pessoa: conta do site, inscrição no evento e perfil de equipe são juntados pelo e-mail.
+    const pessoas = new Map();
+    const pessoa = (email, nome) => {
       const chave = String(email || "").trim().toLowerCase();
-      if (!chave) return;
-      const l = inscricoesPorEmail.get(chave) || [];
-      if (!l.some((x) => x.tipo === item.tipo)) l.push(item);
-      inscricoesPorEmail.set(chave, l);
+      if (!chave) return null;
+      let p = pessoas.get(chave);
+      if (!p) {
+        p = { email: chave, nome: "", conta_id: null, role: null, perfil: null, inscricoes: [] };
+        pessoas.set(chave, p);
+      }
+      if (!p.nome && nome) p.nome = String(nome).trim();
+      return p;
     };
-    for (const p of inscritos) {
-      anotar(p.email, { tipo: p.tipo === "participante" ? "participante" : p.tipo === "externo" ? "externo" : "aluno" });
+    const anotar = (p, item) => {
+      if (p && !p.inscricoes.some((x) => x.tipo === item.tipo)) p.inscricoes.push(item);
+    };
+    for (const u of lista(contas)) {
+      const p = pessoa(u.email, u.full_name);
+      if (!p) continue;
+      p.conta_id = u.id;
+      p.role = u.role;
+    }
+    for (const m of membros) {
+      const p = pessoa(m.email, m.nome);
+      if (p) p.perfil = m.perfil;
+    }
+    for (const i of inscritos) {
+      anotar(pessoa(i.email, i.nome), {
+        tipo: i.tipo === "participante" ? "participante" : i.tipo === "externo" ? "externo" : "aluno",
+      });
     }
     for (const s of pedidos) {
-      if (s.status !== "aprovada") anotar(s.email, { tipo: "monitor", status: s.status });
+      if (s.status !== "aprovada") anotar(pessoa(s.email, s.nome), { tipo: "monitor", status: s.status });
     }
-    // Números reais do evento (inscrições e equipe), independentes de a pessoa ter criado conta no site.
-    const emailsComConta = new Set(lista(contas).map((u) => String(u.email || "").trim().toLowerCase()));
-    const semConta = new Set(
-      [...inscritos, ...pedidos.filter((s) => s.status !== "aprovada")]
-        .map((r) => String(r.email || "").trim().toLowerCase())
-        .filter((e) => e && !emailsComConta.has(e))
-    );
     const totais = {
+      contas: lista(contas).length,
       inscricoes: inscritos.length,
-      aluno: inscritos.filter((p) => p.tipo === "aluno").length,
-      externo: inscritos.filter((p) => p.tipo === "externo").length,
-      participante: inscritos.filter((p) => p.tipo === "participante").length,
       equipe: membros.length,
-      monitores: membros.filter((m) => m.perfil === "monitor").length,
-      professores: membros.filter((m) => m.perfil === "professor").length,
       pedidos_pendentes: pedidos.filter((s) => s.status === "pendente").length,
-      sem_conta: semConta.size,
     };
     return {
       ok: true,
@@ -114,13 +120,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
         ativo: m.ativo !== false,
         valida_monitores: Boolean(m.valida_monitores),
       })),
-      contas: lista(contas).map((u) => ({
-        id: u.id,
-        nome: u.full_name || "",
-        email: u.email,
-        role: u.role,
-        inscricoes: inscricoesPorEmail.get(String(u.email || "").trim().toLowerCase()) || [],
-      })),
+      pessoas: [...pessoas.values()],
     };
   });
 

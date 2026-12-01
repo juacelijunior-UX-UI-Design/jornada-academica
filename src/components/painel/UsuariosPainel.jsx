@@ -14,7 +14,7 @@ import RemoverConta from "@/components/painel/RemoverConta";
 const ABAS = [
   { id: "pedidos", titulo: "Monitores", Icone: ScanLine },
   { id: "equipe", titulo: "Equipe", Icone: ShieldCheck },
-  { id: "contas", titulo: "Contas do site", Icone: UserRound },
+  { id: "contas", titulo: "Pessoas", Icone: UserRound },
 ];
 
 const iniciais = (nome, email) =>
@@ -44,13 +44,7 @@ const ORDEM_INSCRICAO = ["aluno", "externo", "participante", "monitor"];
 
 function SelosInscricao({ inscricoes }) {
   const lista = [...(inscricoes || [])].sort((a, b) => ORDEM_INSCRICAO.indexOf(a.tipo) - ORDEM_INSCRICAO.indexOf(b.tipo));
-  if (!lista.length) {
-    return (
-      <span className="jr-selo whitespace-normal border-dashed border-[#c5cde0] text-tinta-suave">
-        Sem inscrição no evento
-      </span>
-    );
-  }
+  if (!lista.length) return null;
   return lista.map((i) => {
     const e = ESTILO_INSCRICAO[i.tipo];
     if (!e) return null;
@@ -65,21 +59,33 @@ function SelosInscricao({ inscricoes }) {
   });
 }
 
+// Mostra o perfil de equipe (se houver) e as inscrições da pessoa, juntos.
 function SeloPerfil({ perfil, inscricoes }) {
   const e = ESTILO_PERFIL[perfil];
-  if (!e) return <SelosInscricao inscricoes={inscricoes} />;
+  if (!e && !(inscricoes || []).length) {
+    return (
+      <span className="jr-selo whitespace-normal border-dashed border-[#c5cde0] text-tinta-suave">
+        Sem inscrição no evento
+      </span>
+    );
+  }
   return (
-    <span className={`jr-selo whitespace-normal ${e.classe} ${e.cor}`}>
-      <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
-      {PERFIS[perfil]}
-    </span>
+    <>
+      {e && (
+        <span className={`jr-selo whitespace-normal ${e.classe} ${e.cor}`}>
+          <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+          {PERFIS[perfil]}
+        </span>
+      )}
+      <SelosInscricao inscricoes={inscricoes} />
+    </>
   );
 }
 
 // Cartões de resumo (também funcionam como filtro). Quem tem perfil conta em "Equipe";
 // os demais, pelo tipo de inscrição feita no site (uma pessoa pode ter mais de um tipo).
 const CATEGORIAS = [
-  { id: "todas", titulo: "Todas as contas", Icone: Users, cor: "bg-navy text-amarelo" },
+  { id: "todas", titulo: "Todas as pessoas", Icone: Users, cor: "bg-navy text-amarelo" },
   { id: "equipe", titulo: "Equipe do evento", Icone: ShieldCheck, cor: "bg-[#e9effc] text-[#0040ce]" },
   { id: "aluno", titulo: "Submissão · Aluno", Icone: Send, cor: "bg-[#eef0ff] text-[#3b2fb0]" },
   { id: "externo", titulo: "Submissão · Externo", Icone: Globe, cor: "bg-[#e7f7f7] text-[#0f6464]" },
@@ -129,53 +135,32 @@ export default function UsuariosPainel() {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState("todas");
 
-  const perfis = useMemo(() => new Map((data?.membros || []).map((m) => [String(m.email).toLowerCase(), m.perfil])), [data]);
-  const perfilDe = (email) => perfis.get(String(email || "").toLowerCase());
-
-  // Categoria(s) de cada conta.
+  // Categoria(s) de cada pessoa: equipe e inscrições contam juntas (ninguém fica de fora).
   const categoriasDe = useMemo(() => {
     return (c) => {
-      const perfil = perfis.get(String(c.email || "").toLowerCase());
-      // Monitores e professores contam também na própria categoria, além da equipe.
-      if (perfil === "monitor") return ["equipe", "monitor_equipe"];
-      if (perfil === "professor") return ["equipe", "professor_equipe"];
-      if (perfil) return ["equipe"];
-      const tipos = (c.inscricoes || []).map((i) => i.tipo);
-      return tipos.length ? tipos : ["nenhuma"];
+      const cats = [];
+      if (c.perfil) cats.push("equipe");
+      if (c.perfil === "professor") cats.push("professor_equipe");
+      if (c.perfil === "monitor") cats.push("monitor_equipe");
+      for (const i of c.inscricoes || []) if (!cats.includes(i.tipo)) cats.push(i.tipo);
+      return cats.length ? cats : ["nenhuma"];
     };
-  }, [perfis]);
+  }, []);
 
   const contagemFiltro = useMemo(() => {
-    const todas = data?.contas || [];
+    const todas = data?.pessoas || [];
     const n = Object.fromEntries(CATEGORIAS.map((k) => [k.id, 0]));
     n.todas = todas.length;
     for (const c of todas) for (const k of categoriasDe(c)) n[k] = (n[k] || 0) + 1;
     return n;
   }, [data, categoriasDe]);
 
-  // Cada cartão mostra o número real do evento e, abaixo, quantas dessas pessoas têm conta no site.
-  const t = data?.totais;
-  // Equipe, professores e monitores somam todos os cadastrados na equipe, tenham conta no site ou não.
-  const membros = data?.membros || [];
-  const naEquipe = (perfil) => membros.filter((m) => m.perfil === perfil).length;
-  const numeros = {
-    todas: contagemFiltro.todas,
-    equipe: membros.length,
-    aluno: t?.aluno,
-    externo: t?.externo,
-    participante: t?.participante,
-    professor_equipe: naEquipe("professor"),
-    monitor_equipe: naEquipe("monitor"),
-    monitor: t?.pedidos_pendentes,
-    nenhuma: contagemFiltro.nenhuma,
-  };
-
-  const contas = useMemo(() => {
+  const pessoas = useMemo(() => {
     const termo = semAcento(busca.trim());
-    let lista = data?.contas || [];
+    let lista = data?.pessoas || [];
     if (filtro !== "todas") lista = lista.filter((c) => categoriasDe(c).includes(filtro));
     if (termo) lista = lista.filter((c) => semAcento(`${c.nome} ${c.email}`).includes(termo));
-    // Ordem alfabética pelo nome (contas sem nome no fim, pelo e-mail).
+    // Ordem alfabética pelo nome (quem está sem nome no fim, pelo e-mail).
     return [...lista].sort((a, b) => {
       if (!a.nome !== !b.nome) return a.nome ? -1 : 1;
       return String(a.nome || a.email).localeCompare(String(b.nome || b.email), "pt-BR", { sensitivity: "base" });
@@ -194,7 +179,7 @@ export default function UsuariosPainel() {
     return <div className="jr-alerta jr-alerta-erro" role="alert">{data?.erro || "Não foi possível carregar os usuários."}</div>;
   }
 
-  const contagem = { pedidos: pendentes, equipe: data.membros.length, contas: data.contas.length };
+  const contagem = { pedidos: pendentes, equipe: data.membros.length, contas: data.pessoas.length };
 
   return (
     <div className="space-y-5">
@@ -250,19 +235,19 @@ export default function UsuariosPainel() {
               <UserRound className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="font-heading text-[1.15rem] font-extrabold text-navy">Contas cadastradas no site</h2>
-              <p className="jr-legenda">Veja quem criou conta e o que cada pessoa fez. Para dar acesso ao painel, use a aba Equipe.</p>
+              <h2 className="font-heading text-[1.15rem] font-extrabold text-navy">Pessoas do evento</h2>
+              <p className="jr-legenda">Quem se inscreveu, quem é da equipe e quem criou conta. Para dar acesso ao painel, use a aba Equipe.</p>
             </div>
           </div>
 
           {data.totais && (
             <p className="mt-3 rounded-lg bg-fundo px-3.5 py-2.5 text-[0.85rem] leading-snug text-tinta-suave">
-              <strong className="text-navy">{data.contas.length} contas</strong> para{" "}
+              <strong className="text-navy">{data.totais.contas} contas</strong> para{" "}
               <strong className="text-navy">{data.totais.inscricoes} inscrições</strong> no evento.
             </p>
           )}
 
-          <div role="group" aria-label="Resumo e filtro das contas" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div role="group" aria-label="Resumo e filtro das pessoas" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {CATEGORIAS.map(({ id, titulo, Icone, cor }) => {
               const ativo = filtro === id;
               return (
@@ -279,7 +264,7 @@ export default function UsuariosPainel() {
                     <Icone className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy">
-                    {numeros[id] ?? contagemFiltro[id] ?? 0}
+                    {contagemFiltro[id] || 0}
                   </span>
                   <span className="text-[0.8rem] font-semibold leading-tight text-tinta-suave">{titulo}</span>
                 </button>
@@ -289,7 +274,7 @@ export default function UsuariosPainel() {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 text-[0.9rem] text-tinta-suave">
-              Mostrando <strong className="text-navy">{contas.length}</strong> de {data.contas.length} contas
+              Mostrando <strong className="text-navy">{pessoas.length}</strong> de {data.pessoas.length} pessoas
               {filtro !== "todas" && (
                 <>
                   {" "}·{" "}
@@ -300,7 +285,7 @@ export default function UsuariosPainel() {
               )}
             </p>
             <label className="relative w-full sm:w-80">
-              <span className="sr-only">Buscar conta</span>
+              <span className="sr-only">Buscar pessoa</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-suave" aria-hidden="true" />
               <input
                 type="search"
@@ -312,16 +297,16 @@ export default function UsuariosPainel() {
             </label>
           </div>
 
-          {contas.length === 0 ? (
-            <p className="mt-4 text-tinta-suave">Nenhuma conta encontrada.</p>
+          {pessoas.length === 0 ? (
+            <p className="mt-4 text-tinta-suave">Ninguém encontrado.</p>
           ) : (
             <ul className="mt-3 divide-y divide-linea overflow-hidden rounded-xl border border-linea text-[0.95rem]">
-              {contas.map((c) => {
-                const perfil = perfilDe(c.email);
-                const propria = c.id === data.usuario_atual_id;
+              {pessoas.map((c) => {
+                const perfil = c.perfil;
+                const propria = Boolean(c.conta_id) && c.conta_id === data.usuario_atual_id;
                 return (
                   <li
-                    key={c.id}
+                    key={c.email}
                     className={`flex min-w-0 flex-col gap-2.5 p-3 transition hover:bg-fundo/40 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:items-center sm:gap-3 ${
                       propria ? "bg-[#fffbea]" : ""
                     }`}
@@ -358,13 +343,14 @@ export default function UsuariosPainel() {
                       )}
                       <SeloPerfil perfil={perfil} inscricoes={c.inscricoes} />
                       {data.pode_remover_contas &&
+                        c.conta_id &&
                         (propria ? (
                           <span className="jr-selo whitespace-normal border-dashed border-[#c5cde0] text-tinta-suave">
                             Sua conta
                           </span>
                         ) : (
                           <span className="flex min-w-0">
-                            <RemoverConta conta={c} propria={false} />
+                            <RemoverConta conta={{ id: c.conta_id, nome: c.nome, email: c.email }} propria={false} />
                           </span>
                         ))}
                     </span>
@@ -379,8 +365,6 @@ export default function UsuariosPainel() {
               <Info className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
               <span>
                 <strong className="text-navy">Remover</strong> apaga só o login: inscrições, presenças e certificados são mantidos.
-                Antes de remover uma conta “Sem inscrição”, busque o nome na aba Inscrições: a pessoa pode ter se inscrito
-                com outro e-mail.
               </span>
             </p>
           )}
