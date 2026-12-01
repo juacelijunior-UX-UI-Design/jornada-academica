@@ -47,6 +47,7 @@ export const SECOES_PAINEL = [
   {
     id: "checkin",
     titulo: "Check-in por QR",
+    curto: "Check-in",
     to: "/painel/checkin",
     grupo: "evento",
     perfis: PERFIS_CHAMADA,
@@ -73,6 +74,7 @@ export const SECOES_PAINEL = [
   {
     id: "configuracoes",
     titulo: "Configurações e certificados",
+    curto: "Configurações",
     to: "/painel/configuracoes",
     grupo: "admin",
     perfis: PERFIS_CONFIG,
@@ -81,6 +83,7 @@ export const SECOES_PAINEL = [
   {
     id: "usuarios",
     titulo: "Usuários e perfis",
+    curto: "Usuários",
     to: "/painel/usuarios",
     grupo: "admin",
     perfis: ["administrador"],

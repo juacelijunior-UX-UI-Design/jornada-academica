@@ -33,11 +33,11 @@ export default function PainelNav({ perfil, permissoes = [] }) {
               <Link
                 to={s.to}
                 activeOptions={{ exact: s.to === "/painel" }}
-                className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-[0.76rem] font-semibold leading-tight text-white/85 no-underline transition-colors hover:bg-white/10 hover:text-white"
+                className="flex h-full min-h-[3.5rem] w-full flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-[0.72rem] font-semibold leading-tight text-white/85 no-underline transition-colors hover:bg-white/10 hover:text-white"
                 activeProps={{ className: "bg-amarelo !text-navy hover:bg-amarelo" }}
               >
-                <Icone className="h-4 w-4 flex-none" aria-hidden="true" />
-                <span className="min-w-0">{s.titulo}</span>
+                <Icone className="h-[1.15rem] w-[1.15rem] flex-none" aria-hidden="true" />
+                <span className="w-full truncate">{s.curto || s.titulo}</span>
               </Link>
             </li>
           );
