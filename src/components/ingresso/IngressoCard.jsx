@@ -57,7 +57,7 @@ export default function IngressoCard({ ingresso }) {
         </h2>
         <p className="m-0 mt-1 text-[0.85rem] text-tinta-suave">CPF {ingresso.cpf}</p>
 
-        <div className="mx-auto mt-5 w-full max-w-[250px] rounded-xl border-2 border-dashed border-[#c9d3ec] p-3">
+        <div className="mx-auto mt-5 w-full max-w-[250px] rounded-xl border-2 border-dashed border-[#c9d3ec] p-3 md:max-w-[17rem] lg:mt-6 xl:max-w-[20rem]">
           <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-white">
             {imagem ? (
               <img src={imagem} alt="QR Code de identificação do participante" className="h-full w-full" />
