@@ -11,6 +11,10 @@ import { cursoPadrao } from "@/lib/evento";
 
 const emailDe = (user) => String(user?.email || "").trim().toLowerCase();
 
+// Aprovar pedidos de monitor: administrador ou quem tem a permissão "valida_monitores" (ex.: Profª Jessica).
+const aprovaMonitores = (acesso) =>
+  acesso.perfil === "administrador" || Boolean(acesso.permissoes?.includes("valida_monitores"));
+
 async function pedidoDe(base44, email) {
   const lista = await todos(base44.entities.SolicitacaoCheckin.filter({ email }));
   return lista.sort((a, b) => String(b.created_date).localeCompare(String(a.created_date)))[0] ?? null;
@@ -108,11 +112,12 @@ export const listarSolicitacoesCheckin = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44().asServiceRole;
-    const { perfil } = await acessoDe(base44, context.user);
-    if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores aprovam o acesso ao check-in." };
+    const acesso = await acessoDe(base44, context.user);
+    if (!aprovaMonitores(acesso)) return { ok: false, erro: "Você não tem permissão para aprovar monitores." };
     const lista = await todos(base44.entities.SolicitacaoCheckin.list("-created_date"));
     return {
       ok: true,
+      pode_editar: acesso.perfil === "administrador",
       solicitacoes: lista.map((s) => ({
         id: s.id,
         nome: s.nome,
@@ -184,8 +189,8 @@ export const decidirSolicitacaoCheckin = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
-    const { perfil } = await acessoDe(base44, context.user);
-    if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores aprovam o acesso ao check-in." };
+    const acesso = await acessoDe(base44, context.user);
+    if (!aprovaMonitores(acesso)) return { ok: false, erro: "Você não tem permissão para aprovar monitores." };
     if (!data?.id) return { ok: false, erro: "Pedido inválido." };
 
     let s = null;
