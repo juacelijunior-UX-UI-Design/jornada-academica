@@ -220,11 +220,15 @@ export default function ValidacaoMonitores() {
                 </div>
 
                 {/* Dados na largura toda do cartão: curso, matrícula e e-mail inteiro numa linha só. */}
-                <div className="space-y-0.5">
-                  <p className="m-0 text-[0.86rem] text-tinta-suave">{m.curso || "Sem curso informado"}</p>
-                  {m.matricula && <p className="m-0 text-[0.86rem] text-tinta-suave">Matrícula {m.matricula}</p>}
-                  <p className="m-0 truncate text-[0.78rem] text-tinta-suave" title={m.email}>
-                    {m.email}
+                <div className="space-y-0.5 text-[0.84rem] text-tinta-suave">
+                  <p className="m-0">
+                    <span className="font-semibold text-navy">Curso:</span> {m.curso || "não informado"}
+                  </p>
+                  <p className="m-0">
+                    <span className="font-semibold text-navy">Matrícula:</span> {m.matricula || "não informada"}
+                  </p>
+                  <p className="m-0 truncate" title={m.email}>
+                    <span className="font-semibold text-navy">E-mail:</span> {m.email}
                   </p>
                 </div>
 
