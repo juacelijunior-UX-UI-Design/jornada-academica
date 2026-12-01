@@ -20,7 +20,7 @@ function SeloFormato({ formato }) {
   const f = FORMATOS[formato];
   if (!f) return null;
   return (
-    <span className={`jr-selo w-full ${f.classe}`}>
+    <span className={`jr-selo md:w-full ${f.classe}`}>
       <f.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {formatoTexto(formato)}
     </span>
@@ -31,7 +31,7 @@ function SeloFormato({ formato }) {
 function SeloPresenca({ presente }) {
   return (
     <span
-      className={`jr-selo w-full ${
+      className={`jr-selo md:w-full ${
         presente ? "border-[#b7e2c9] bg-[#e8f6ee] text-[#166b3b]" : "border-linea bg-[#eef1f8] text-tinta-suave"
       }`}
     >
@@ -44,7 +44,7 @@ function SeloPresenca({ presente }) {
 function SeloTipo({ p }) {
   const t = TIPOS[p.tipo] || TIPOS.aluno;
   return (
-    <span className={`jr-selo w-full ${t.classe}`}>
+    <span className={`jr-selo md:w-full ${t.classe}`}>
       <t.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
       {t.texto}
     </span>
@@ -347,31 +347,27 @@ export default function ChamadaPainel() {
                     />
                     <span className="min-w-0">
                       <span className="block break-words font-semibold text-navy">{p.nome}</span>
-                      {/* Curso e matrícula na mesma linha; em telas estreitas a letra diminui em vez de quebrar. */}
+                      {/* Curso e matrícula na mesma linha: a matrícula nunca é cortada, o curso encurta se faltar espaço. */}
                       {(p.curso || p.matricula) && (
-                        <span
-                          className="mt-0.5 block truncate text-[0.72rem] leading-snug text-tinta-suave sm:text-[0.82rem]"
-                          title={[p.curso && `Curso: ${p.curso}`, p.matricula && `Matrícula: ${p.matricula}`].filter(Boolean).join(" · ")}
-                        >
+                        <span className="mt-0.5 flex min-w-0 items-baseline gap-2 text-[0.72rem] leading-snug text-tinta-suave sm:text-[0.82rem]">
                           {p.curso && (
-                            <>
+                            <span className="min-w-0 truncate">
                               <span className="font-semibold text-navy">Curso:</span> {p.curso}
-                            </>
+                            </span>
                           )}
-                          {p.curso && p.matricula && <span className="px-1.5 text-linea">·</span>}
                           {p.matricula && (
-                            <>
+                            <span className="flex-none whitespace-nowrap">
                               <span className="font-semibold text-navy">Matrícula:</span> {p.matricula}
-                            </>
+                            </span>
                           )}
                         </span>
                       )}
                     </span>
                     {/* Selos do mesmo tamanho, texto centralizado e espaçamento igual entre eles. */}
-                    <span className="col-start-2 flex flex-col gap-2 md:col-start-auto">
+                    <span className="col-start-2 flex flex-wrap items-center gap-1.5 md:col-start-auto md:flex-col md:gap-2">
                       <SeloTipo p={p} />
                       {p.tipo !== "participante" && p.formato && <SeloFormato formato={p.formato} />}
-                      <span className="w-full md:hidden">
+                      <span className="md:hidden">
                         <SeloPresenca presente={presente} />
                       </span>
                     </span>
