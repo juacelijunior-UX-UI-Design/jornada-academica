@@ -10,8 +10,10 @@ import {
   Mail,
   Search,
   TriangleAlert,
+  UserCheck,
+  Users,
 } from "lucide-react";
-import { consultarCertificado } from "@/lib/fn-certificado";
+import { consultarCertificado, consultarCertificadoOrganizacao } from "@/lib/fn-certificado";
 import { cpfValido, mascaraCpf } from "@/lib/validacao";
 import CertificadoDocumento from "@/components/certificado/CertificadoDocumento";
 
@@ -41,6 +43,10 @@ function Caixa({ tipo, titulo, texto }) {
 
 export default function ConsultaCertificado() {
   const consultar = useServerFn(consultarCertificado);
+  const consultarOrganizacao = useServerFn(consultarCertificadoOrganizacao);
+  // "evento": participante ou apresentador (CPF). "organizacao": monitor da equipe (matrícula ou CPF).
+  const [modo, setModo] = useState("evento");
+  const [documento, setDocumento] = useState("");
   const [cpf, setCpf] = useState("");
   const [email, setEmail] = useState("");
   const [erros, setErros] = useState({});
@@ -63,7 +69,10 @@ export default function ConsultaCertificado() {
     evento.preventDefault();
     if (enviando) return;
     const novos = {};
-    if (!cpfValido(cpf)) novos.cpf = "CPF inválido.";
+    const organizacao = modo === "organizacao";
+    if (organizacao) {
+      if (documento.replace(/\D/g, "").length < 5) novos.documento = "Informe a matrícula (ou o CPF) do pedido de monitor.";
+    } else if (!cpfValido(cpf)) novos.cpf = "CPF inválido.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
       novos.email = "E-mail inválido.";
     setErros(novos);
@@ -71,7 +80,11 @@ export default function ConsultaCertificado() {
     setMostrarDocumento(false);
     setEnviando(true);
     try {
-      setResultado(await consultar({ data: { cpf, email: email.trim() } }));
+      setResultado(
+        organizacao
+          ? await consultarOrganizacao({ data: { documento, email: email.trim() } })
+          : await consultar({ data: { cpf, email: email.trim() } }),
+      );
     } catch {
       setResultado({ status: "erro" });
     } finally {
@@ -105,7 +118,11 @@ export default function ConsultaCertificado() {
         1123,
         700,
       );
-      pdf.save("certificado-vi-jornada-academica.pdf");
+      pdf.save(
+        resultado?.tipo === "organizacao"
+          ? "certificado-organizacao-6-jornada-academica.pdf"
+          : "certificado-vi-jornada-academica.pdf",
+      );
     } finally {
       setGerando(false);
     }
@@ -113,7 +130,66 @@ export default function ConsultaCertificado() {
 
   return (
     <>
+      <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl bg-fundo p-1.5" role="tablist" aria-label="Tipo de certificado">
+        {[
+          { valor: "evento", texto: "Participante ou apresentador", curto: "Participante", Icone: UserCheck },
+          { valor: "organizacao", texto: "Monitor (organização)", curto: "Monitor", Icone: Users },
+        ].map(({ valor, texto, curto, Icone }) => (
+          <button
+            key={valor}
+            type="button"
+            role="tab"
+            aria-selected={modo === valor}
+            onClick={() => {
+              setModo(valor);
+              setResultado(null);
+              setErros({});
+              setMostrarDocumento(false);
+            }}
+            className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-[0.88rem] font-semibold transition sm:text-[0.92rem] ${
+              modo === valor ? "bg-navy text-white shadow-sm" : "text-tinta hover:bg-white"
+            }`}
+          >
+            <Icone className="h-4 w-4 flex-none" aria-hidden="true" />
+            <span className="sm:hidden">{curto}</span>
+            <span className="hidden sm:inline">{texto}</span>
+          </button>
+        ))}
+      </div>
+
       <form onSubmit={enviar} noValidate>
+        {modo === "organizacao" ? (
+        <div className="mb-4">
+          <p className="mb-3 rounded-lg bg-[#fff8db] px-3.5 py-2.5 text-[0.9rem] text-tinta">
+            Certificado de <strong>Organização do evento (25 horas)</strong>, para os monitores de frequência que
+            tiveram o serviço confirmado pela coordenação.
+          </p>
+          <label htmlFor="documento" className="jr-label">
+            Matrícula (ou CPF):
+          </label>
+          <div className="relative">
+            <IdCard
+              className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-tinta-suave"
+              aria-hidden="true"
+            />
+            <input
+              id="documento"
+              className="jr-input pl-11"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="a mesma informada no pedido de monitor"
+              value={documento}
+              aria-invalid={erros.documento ? "true" : undefined}
+              onChange={(e) => {
+                setDocumento(e.target.value.replace(/[^\d.\-]/g, "").slice(0, 20));
+                setErros((a) => ({ ...a, documento: undefined }));
+              }}
+            />
+          </div>
+          {erros.documento && <p className="jr-erro">{erros.documento}</p>}
+        </div>
+        ) : (
         <div className="mb-4">
           <label htmlFor="cpf" className="jr-label">
             CPF:
@@ -140,6 +216,7 @@ export default function ConsultaCertificado() {
           </div>
           {erros.cpf && <p className="jr-erro">{erros.cpf}</p>}
         </div>
+        )}
 
         <div className="mb-5">
           <label htmlFor="email" className="jr-label">
@@ -153,7 +230,7 @@ export default function ConsultaCertificado() {
             <input
               id="email"
               className="jr-input pl-11"
-              placeholder="o mesmo e-mail da inscrição"
+              placeholder={modo === "organizacao" ? "o mesmo e-mail do pedido de monitor" : "o mesmo e-mail da inscrição"}
               type="email"
               autoComplete="email"
               value={email}
@@ -188,7 +265,11 @@ export default function ConsultaCertificado() {
               <Caixa
                 tipo="sucesso"
                 titulo={`Parabéns, ${resultado.primeiro_nome}!`}
-                texto={`Você atingiu a presença mínima. ${linhaPresenca(resultado.presenca, resultado.minimo)}`}
+                texto={
+                  resultado.tipo === "organizacao"
+                    ? "Seu serviço como monitor(a) foi confirmado. O certificado de Organização do evento (25 horas) está pronto."
+                    : `Você atingiu a presença mínima. ${linhaPresenca(resultado.presenca, resultado.minimo)}`
+                }
               />
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 <button
@@ -232,6 +313,14 @@ export default function ConsultaCertificado() {
             />
           )}
 
+          {resultado.status === "organizacao_pendente" && (
+            <Caixa
+              tipo="info"
+              titulo={`Olá, ${resultado.primeiro_nome}. Seu serviço como monitor(a) ainda não foi confirmado.`}
+              texto="O certificado de organização é liberado depois que a coordenação confirma quem prestou serviço no evento. Se você atuou como monitor(a), procure a organização."
+            />
+          )}
+
           {resultado.status === "ainda_nao_liberado" && (
             <Caixa
               tipo="info"
@@ -243,8 +332,12 @@ export default function ConsultaCertificado() {
           {resultado.status === "nao_encontrado" && (
             <Caixa
               tipo="erro"
-              titulo="Não encontramos sua inscrição"
-              texto="Confira se o CPF e o e-mail são os mesmos usados na inscrição."
+              titulo={modo === "organizacao" ? "Não encontramos seu cadastro de monitor" : "Não encontramos sua inscrição"}
+              texto={
+                modo === "organizacao"
+                  ? "Confira se o e-mail e a matrícula (ou o CPF) são os mesmos do pedido para ser monitor."
+                  : "Confira se o CPF e o e-mail são os mesmos usados na inscrição."
+              }
             />
           )}
 
