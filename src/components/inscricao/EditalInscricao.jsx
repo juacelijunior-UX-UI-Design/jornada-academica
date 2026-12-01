@@ -8,7 +8,7 @@ const botaoModelo =
   "inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-navy bg-white px-3 text-[0.85rem] font-semibold text-navy no-underline transition hover:bg-navy hover:text-white";
 
 const DATAS = [
-  { quando: "16/11 a 02/12/2026", oque: "Inscrições" },
+  { quando: "16 a 30/11/2026", oque: "Inscrições" },
   { quando: "05/12/2026", oque: "Divulgação dos selecionados, com dia e horário" },
   { quando: "09 e 10/12/2026", oque: "Apresentações na Jornada" },
 ];
