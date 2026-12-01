@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_site/")({
       {
         name: "description",
         content:
-          "VI Jornada Acadêmica da Uninassau Teresina, em 09 e 10/12/2026. Inscrições de trabalhos de 16 a 30/11/2026.",
+          "VI Jornada Acadêmica da Uninassau Teresina, em 09 e 10/12/2026. Inscrições de trabalhos de 16/11 a 02/12/2026.",
       },
       { property: "og:title", content: "VI Jornada Acadêmica da Uninassau Teresina" },
       {
