@@ -272,28 +272,33 @@ export default function UsuariosPainel() {
                 return (
                   <li
                     key={c.id}
-                    className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 p-3 transition hover:bg-fundo/40 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] ${
+                    className={`flex min-w-0 flex-col gap-2.5 p-3 transition hover:bg-fundo/40 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:items-center sm:gap-3 ${
                       propria ? "bg-[#fffbea]" : ""
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`grid h-10 w-10 place-items-center rounded-full font-heading text-[0.85rem] font-extrabold ${
-                        AVATAR[perfil] || "bg-[#eef1f8] text-tinta-suave"
-                      }`}
-                    >
-                      {iniciais(c.nome, c.email)}
-                    </span>
-                    <span className="min-w-0">
-                      <strong className="flex flex-wrap items-center gap-2 break-words text-navy">
-                        {c.nome || "Sem nome"}
-                        {propria && (
-                          <span className="rounded-full bg-amarelo px-2 py-0.5 text-[0.72rem] font-bold text-navy">Você</span>
-                        )}
-                      </strong>
-                      <span className="block break-all text-[0.85rem] text-tinta-suave">{c.email}</span>
-                    </span>
-                    <span className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:justify-end">
+                    {/* No celular: identidade em cima, selos no meio e a ação na largura toda. */}
+                    <div className="flex min-w-0 items-center gap-3 sm:contents">
+                      <span
+                        aria-hidden="true"
+                        className={`grid h-10 w-10 flex-none place-items-center rounded-full font-heading text-[0.85rem] font-extrabold ${
+                          AVATAR[perfil] || "bg-[#eef1f8] text-tinta-suave"
+                        }`}
+                      >
+                        {iniciais(c.nome, c.email)}
+                      </span>
+                      <span className="min-w-0">
+                        <strong className="flex flex-wrap items-center gap-2 break-words text-navy">
+                          {c.nome || "Sem nome"}
+                          {propria && (
+                            <span className="rounded-full bg-amarelo px-2 py-0.5 text-[0.72rem] font-bold text-navy">Você</span>
+                          )}
+                        </strong>
+                        <span className="block truncate text-[0.85rem] text-tinta-suave" title={c.email}>
+                          {c.email}
+                        </span>
+                      </span>
+                    </div>
+                    <span className="flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">
                       {c.role === "admin" && (
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d9c8ff] bg-[#f3edff] px-2.5 py-1 text-[0.8rem] font-semibold text-[#5b2fbf]">
                           <Crown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -303,7 +308,7 @@ export default function UsuariosPainel() {
                       <SeloPerfil perfil={perfil} inscricoes={c.inscricoes} />
                     </span>
                     {data.pode_remover_contas && (
-                      <span className="col-span-2 flex justify-end sm:col-span-1">
+                      <span className="flex w-full sm:w-auto sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
                         {propria ? (
                           <span className="inline-flex min-h-9 items-center px-3 text-[0.85rem] font-semibold text-tinta-suave">Sua conta</span>
                         ) : (
