@@ -24,20 +24,20 @@ export default function PainelNav({ perfil, permissoes = [] }) {
 
   return (
     <nav aria-label="Seções do painel" className="min-w-0">
-      {/* Celular e tablet: abas em até duas linhas, sem cortar a última */}
-      <ul className="flex flex-wrap gap-1.5 rounded-xl bg-navy p-1.5 lg:hidden">
+      {/* Celular e tablet: abas em grade, todas do mesmo tamanho e texto centralizado */}
+      <ul className="grid grid-cols-3 gap-1.5 rounded-xl bg-navy p-1.5 lg:hidden">
         {itens.map((s) => {
           const Icone = ICONES_SECAO[s.id];
           return (
-            <li key={s.id} className="flex-none">
+            <li key={s.id} className="min-w-0">
               <Link
                 to={s.to}
                 activeOptions={{ exact: s.to === "/painel" }}
-                className={`${linkClasse} whitespace-nowrap text-white/85 hover:bg-white/10 hover:text-white`}
+                className="flex min-h-11 w-full items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-[0.76rem] font-semibold leading-tight text-white/85 no-underline transition-colors hover:bg-white/10 hover:text-white"
                 activeProps={{ className: "bg-amarelo !text-navy hover:bg-amarelo" }}
               >
                 <Icone className="h-4 w-4 flex-none" aria-hidden="true" />
-                {s.titulo}
+                <span className="min-w-0">{s.titulo}</span>
               </Link>
             </li>
           );
