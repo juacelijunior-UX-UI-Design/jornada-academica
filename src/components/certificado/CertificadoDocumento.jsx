@@ -146,9 +146,9 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
 
           {dados.tipo === "organizacao" ? (
             <p style={{ margin: "18px 0 0", maxWidth: 820, fontSize: 18.5, lineHeight: 1.62 }}>
-              participou da <strong>Organização do Evento</strong> da <strong>{evento}</strong>, atuando como{" "}
-              <strong>Monitor(a) de Frequência</strong>, realizada nos dias <strong>{dados.datas}</strong>, em{" "}
-              {dados.local}, com carga horária total de <strong>{dados.horas} horas</strong>.
+              participou da <strong>Organização do Evento</strong> da <strong>{evento}</strong>, realizada nos dias{" "}
+              <strong>{dados.datas}</strong>, em {dados.local}, atuando como <strong>Monitor(a) de Frequência</strong>,
+              com carga horária total de <strong>{dados.horas} horas</strong>.
             </p>
           ) : dados.apresentou && dados.titulo ? (
             <p style={{ margin: "16px 0 0", maxWidth: 930, fontSize: fonteTexto, lineHeight: 1.55 }}>
