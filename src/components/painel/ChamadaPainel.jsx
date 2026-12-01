@@ -347,14 +347,23 @@ export default function ChamadaPainel() {
                     />
                     <span className="min-w-0">
                       <span className="block break-words font-semibold text-navy">{p.nome}</span>
-                      {p.curso && (
-                        <span className="block text-[0.82rem] text-tinta-suave">
-                          <span className="font-semibold text-navy">Curso:</span> {p.curso}
-                        </span>
-                      )}
-                      {p.matricula && (
-                        <span className="block text-[0.82rem] text-tinta-suave">
-                          <span className="font-semibold text-navy">Matrícula:</span> {p.matricula}
+                      {/* Curso e matrícula na mesma linha; em telas estreitas a letra diminui em vez de quebrar. */}
+                      {(p.curso || p.matricula) && (
+                        <span
+                          className="mt-0.5 block truncate text-[0.72rem] leading-snug text-tinta-suave sm:text-[0.82rem]"
+                          title={[p.curso && `Curso: ${p.curso}`, p.matricula && `Matrícula: ${p.matricula}`].filter(Boolean).join(" · ")}
+                        >
+                          {p.curso && (
+                            <>
+                              <span className="font-semibold text-navy">Curso:</span> {p.curso}
+                            </>
+                          )}
+                          {p.curso && p.matricula && <span className="px-1.5 text-linea">·</span>}
+                          {p.matricula && (
+                            <>
+                              <span className="font-semibold text-navy">Matrícula:</span> {p.matricula}
+                            </>
+                          )}
                         </span>
                       )}
                     </span>
