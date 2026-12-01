@@ -16,8 +16,8 @@ function InscricoesPage() {
         titulo="Inscrições"
         descricao={
           <>
-            Em <strong>Submissões</strong>, abra cada trabalho (dados, resumo e arquivo) e aprove ou negue. Use o
-            filtro por área para ver só os trabalhos de um curso.
+            Em <strong>Submissões</strong>, abra cada trabalho (dados, resumo e arquivo), aprove ou negue e marque
+            quem apresentou. Use o filtro por área para ver só os trabalhos de um curso.
           </>
         }
       />
