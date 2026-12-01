@@ -247,6 +247,8 @@ export default function InscritosPainel() {
   const veParticipantes = data.pode_ver_participantes !== false;
   const podeEditar = data.pode_editar !== false;
   const podeAvaliar = data.pode_avaliar !== false;
+  // Professor: só ver o trabalho e aprovar ou negar (sem editar, excluir ou marcar apresentação).
+  const podeMarcar = data.pode_marcar_apresentacao === true;
   const ehSub = aba === "submissoes" || !veParticipantes;
   const filtrando = Boolean(area || situacao);
   const ABAS = [
@@ -357,7 +359,7 @@ export default function InscritosPainel() {
                     <BotaoAcao destaque onClick={() => setVendo(i)} Icone={Eye} rotulo={`Ver trabalho de ${i.nome}`}>
                       Ver trabalho
                     </BotaoAcao>
-                    <BotaoApresentou i={i} ocupado={marcando === i.id} onAlternar={alternarApresentacao} />
+                    {podeMarcar && <BotaoApresentou i={i} ocupado={marcando === i.id} onAlternar={alternarApresentacao} />}
                     <SeloSituacao i={i} />
                     {podeEditar && (
                       <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
@@ -433,7 +435,9 @@ export default function InscritosPainel() {
                           <BotaoAcao destaque onClick={() => setVendo(i)} Icone={Eye} rotulo={`Ver trabalho de ${i.nome}`}>
                             Ver trabalho
                           </BotaoAcao>
-                          <BotaoApresentou i={i} ocupado={marcando === i.id} onAlternar={alternarApresentacao} />
+                          {podeMarcar && (
+                            <BotaoApresentou i={i} ocupado={marcando === i.id} onAlternar={alternarApresentacao} />
+                          )}
                           {podeEditar && (
                             <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
                               Editar
@@ -462,10 +466,12 @@ export default function InscritosPainel() {
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <span className="text-[0.9rem] text-tinta-suave">{textoPresenca(i)}</span>
                     <SeloSituacao i={i} />
-                    <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
-                      Editar
-                    </BotaoAcao>
-                    <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />
+                    {podeEditar && (
+                      <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
+                        Editar
+                      </BotaoAcao>
+                    )}
+                    {podeEditar && <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />}
                   </div>
                 </li>
               ))}
@@ -509,10 +515,12 @@ export default function InscritosPainel() {
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex flex-col gap-2 [&>button]:w-full [&>button]:justify-center">
-                          <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
-                            Editar
-                          </BotaoAcao>
-                          <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />
+                          {podeEditar && (
+                            <BotaoAcao onClick={() => setEditando(i)} Icone={Pencil} rotulo={`Editar inscrição de ${i.nome}`}>
+                              Editar
+                            </BotaoAcao>
+                          )}
+                          {podeEditar && <BotaoExcluir onClick={() => setExcluindo(i)} nome={i.nome} />}
                         </div>
                       </td>
                     </tr>
@@ -541,7 +549,7 @@ export default function InscritosPainel() {
           }
         />
       )}
-      {excluindo && (
+      {podeEditar && excluindo && (
         <ExcluirInscrito
           inscrito={excluindo}
           onFechar={() => setExcluindo(null)}
@@ -551,7 +559,7 @@ export default function InscritosPainel() {
           }}
         />
       )}
-      {editando && <InscritoEditor inscrito={editando} onFechar={() => setEditando(null)} onSalvo={refetch} />}
+      {podeEditar && editando && <InscritoEditor inscrito={editando} onFechar={() => setEditando(null)} onSalvo={refetch} />}
     </div>
   );
 }
