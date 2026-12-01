@@ -159,15 +159,15 @@ export default function UsuariosPainel() {
   const membros = data?.membros || [];
   const naEquipe = (perfil) => membros.filter((m) => m.perfil === perfil).length;
   const numeros = {
-    todas: { valor: contagemFiltro.todas, nota: t ? `${t.inscricoes} inscrições no evento` : null },
-    equipe: { valor: membros.length, nota: `${contagemFiltro.equipe || 0} com conta` },
-    aluno: { valor: t?.aluno, nota: `${contagemFiltro.aluno || 0} com conta` },
-    externo: { valor: t?.externo, nota: `${contagemFiltro.externo || 0} com conta` },
-    participante: { valor: t?.participante, nota: `${contagemFiltro.participante || 0} com conta` },
-    professor_equipe: { valor: naEquipe("professor"), nota: `${contagemFiltro.professor_equipe || 0} com conta` },
-    monitor_equipe: { valor: naEquipe("monitor"), nota: `${contagemFiltro.monitor_equipe || 0} com conta` },
-    monitor: { valor: t?.pedidos_pendentes, nota: `${contagemFiltro.monitor || 0} com conta` },
-    nenhuma: { valor: contagemFiltro.nenhuma, nota: null },
+    todas: contagemFiltro.todas,
+    equipe: membros.length,
+    aluno: t?.aluno,
+    externo: t?.externo,
+    participante: t?.participante,
+    professor_equipe: naEquipe("professor"),
+    monitor_equipe: naEquipe("monitor"),
+    monitor: t?.pedidos_pendentes,
+    nenhuma: contagemFiltro.nenhuma,
   };
 
   const contas = useMemo(() => {
@@ -258,8 +258,7 @@ export default function UsuariosPainel() {
           {data.totais && (
             <p className="mt-3 rounded-lg bg-fundo px-3.5 py-2.5 text-[0.85rem] leading-snug text-tinta-suave">
               <strong className="text-navy">{data.contas.length} contas</strong> para{" "}
-              <strong className="text-navy">{data.totais.inscricoes} inscrições</strong> no evento ·{" "}
-              <strong className="text-navy">{data.totais.sem_conta}</strong> se inscreveram sem criar conta.
+              <strong className="text-navy">{data.totais.inscricoes} inscrições</strong> no evento.
             </p>
           )}
 
@@ -280,12 +279,9 @@ export default function UsuariosPainel() {
                     <Icone className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy">
-                    {numeros[id]?.valor ?? contagemFiltro[id] ?? 0}
+                    {numeros[id] ?? contagemFiltro[id] ?? 0}
                   </span>
                   <span className="text-[0.8rem] font-semibold leading-tight text-tinta-suave">{titulo}</span>
-                  {numeros[id]?.nota && (
-                    <span className="text-[0.72rem] leading-tight text-tinta-suave">{numeros[id].nota}</span>
-                  )}
                 </button>
               );
             })}
