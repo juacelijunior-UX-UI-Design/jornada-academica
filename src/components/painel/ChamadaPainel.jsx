@@ -9,11 +9,6 @@ const TIPOS = {
   externo: { Icone: Globe, texto: "Submissão · Externo", curto: "Submissão", classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]" },
   participante: { Icone: Ticket, texto: "Participante", curto: "Participante", classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]" },
 };
-const FILTROS_TIPO = [
-  { id: "", texto: "Todos" },
-  { id: "submissao", texto: "Submeteram trabalho" },
-  { id: "participante", texto: "Participantes" },
-];
 const formatoTexto = (f) => (f === "banner" ? "Banner" : f ? "Comunicação oral" : "");
 
 function SeloTipo({ p }) {
@@ -45,6 +40,7 @@ function Indicador({ Icone, rotulo, valor, cor, extra }) {
 }
 import { toast } from "sonner";
 import { buscarPorCpf, carregarChamada, registrarPresencas } from "@/lib/fn-painel";
+import ChamadaModalidades from "@/components/painel/ChamadaModalidades";
 
 const norm = (s) =>
   String(s ?? "")
@@ -253,7 +249,17 @@ export default function ChamadaPainel() {
         </div>
       </section>
 
-      {/* 2. Lista com barra de ferramentas */}
+      {/* 2. Modalidades de inscrição (filtro por tipo) */}
+      <ChamadaModalidades
+        tipo={tipo}
+        contagem={contagemTipo}
+        onMudar={(novo) => {
+          setTipo(novo);
+          setSelecionados(new Set());
+        }}
+      />
+
+      {/* 3. Lista com barra de ferramentas */}
       <section className="jr-card overflow-hidden" aria-label={`Lista de chamada: ${sessao?.titulo ?? ""}`}>
         <div className="space-y-3 border-b border-linea p-4">
           <div className="relative">
@@ -268,44 +274,16 @@ export default function ChamadaPainel() {
               onChange={(e) => setBusca(e.target.value)}
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div role="group" aria-label="Filtrar por tipo de inscrição" className="flex flex-wrap gap-2">
-              {FILTROS_TIPO.map((f) => {
-                const ativo = tipo === f.id;
-                return (
-                  <button
-                    key={f.id || "todos"}
-                    type="button"
-                    aria-pressed={ativo}
-                    onClick={() => {
-                      setTipo(f.id);
-                      setSelecionados(new Set());
-                    }}
-                    className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-[0.88rem] font-semibold transition ${
-                      ativo ? "border-navy bg-navy text-white" : "border-linea bg-white text-navy hover:bg-fundo"
-                    }`}
-                  >
-                    {f.id === "submissao" && <Send className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {f.id === "participante" && <Ticket className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {f.texto}
-                    <span className={`rounded-full px-1.5 text-[0.75rem] ${ativo ? "bg-white/20" : "bg-fundo text-tinta-suave"}`}>
-                      {contagemTipo[f.id]}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <label className={`inline-flex items-center gap-2 text-[0.9rem] font-semibold text-navy ${pendentesVisiveis.length ? "cursor-pointer" : "opacity-50"}`}>
-              <input
-                type="checkbox"
-                className="h-5 w-5 accent-[#0040ce]"
-                checked={todosMarcados}
-                disabled={!pendentesVisiveis.length}
-                onChange={marcarTodos}
-              />
-              Marcar todos os pendentes ({pendentesVisiveis.length})
-            </label>
-          </div>
+          <label className={`flex items-center gap-2 text-[0.9rem] font-semibold text-navy ${pendentesVisiveis.length ? "cursor-pointer" : "opacity-50"}`}>
+            <input
+              type="checkbox"
+              className="h-5 w-5 accent-[#0040ce]"
+              checked={todosMarcados}
+              disabled={!pendentesVisiveis.length}
+              onChange={marcarTodos}
+            />
+            Marcar todos os pendentes ({pendentesVisiveis.length})
+          </label>
         </div>
 
         {visiveis.length ? (
@@ -367,7 +345,7 @@ export default function ChamadaPainel() {
         )}
       </section>
 
-      {/* 3. Barra de ação: aparece quando há gente selecionada */}
+      {/* 4. Barra de ação: aparece quando há gente selecionada */}
       {pendentesSelecionados.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-amarelo bg-navy px-4 py-3 shadow-[0_-8px_24px_rgba(1,28,99,0.3)]">
           <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3">
