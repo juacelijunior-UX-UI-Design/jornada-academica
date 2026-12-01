@@ -12,15 +12,15 @@ export const PERFIS = {
 export const PERFIS_EQUIPE = ["administrador", "suporte", "professor", "monitor"];
 // Visão geral: só administração e suporte (o professor só avalia submissões; o monitor só faz presença).
 export const PERFIS_GESTAO = ["administrador", "suporte"];
-// Aba Inscrições: o professor entra, mas só na parte de Submissões (ver o trabalho e aprovar ou negar).
+// Aba Inscrições: o professor entra, mas só na parte de Submissões (ver o trabalho, aprovar ou negar e marcar apresentação).
 export const PERFIS_INSCRICAO = ["administrador", "suporte", "professor"];
 // Participantes (ouvintes) e edição dos dados pessoais dos inscritos: só administração e suporte.
 export const PERFIS_PARTICIPANTES = ["administrador", "suporte"];
 // Quem aprova ou nega as submissões.
 export const PERFIS_AVALIACAO = ["administrador", "suporte", "professor"];
-// Marcar que o trabalho foi apresentado (certificado de 20 h): só administração e suporte.
-// O professor só vê o trabalho e aprova ou nega.
-export const PERFIS_APRESENTACAO = ["administrador", "suporte"];
+// Marcar que o trabalho foi apresentado (certificado de 20 h): administração, suporte e professor.
+// O professor não edita nem exclui inscrições.
+export const PERFIS_APRESENTACAO = ["administrador", "suporte", "professor"];
 export const PERFIS_CHAMADA = ["administrador", "suporte", "monitor"];
 export const PERFIS_CONFIG = ["administrador", "suporte"];
 
