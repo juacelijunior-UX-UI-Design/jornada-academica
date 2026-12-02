@@ -226,11 +226,11 @@ export default function ConfigFormulario({ config, cargaTotal, onSalvo }) {
           </Bloco>
 
           <Bloco Icone={PenLine} titulo="Assinatura do certificado" descricao="Assinatura única, centralizada, em todos os certificados.">
-            <div className="flex flex-wrap items-center gap-5 rounded-xl border border-linea bg-white p-4">
+            <div className="flex flex-col items-center gap-4 rounded-xl border border-linea bg-white p-4 text-center sm:flex-row sm:items-center sm:gap-5 sm:text-left">
               <img
                 src={ASSINATURA_CERTIFICADO.imagem}
                 alt={`Assinatura de ${ASSINATURA_CERTIFICADO.nome}`}
-                className="h-24 w-auto flex-none"
+                className="h-20 w-auto max-w-full flex-none sm:h-24"
               />
               <div className="min-w-0">
                 <p className="m-0 font-heading font-bold text-navy">{ASSINATURA_CERTIFICADO.nome}</p>

@@ -36,7 +36,12 @@ const AVATAR = {
 // Tipo de inscrição de quem não tem perfil de equipe.
 const ESTILO_INSCRICAO = {
   aluno: { Icone: Send, texto: "Submissão · Aluno", classe: "border-[#c7cdfa] bg-[#eef0ff] text-[#3b2fb0]" },
-  externo: { Icone: Globe, texto: "Submissão · Público externo", classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]" },
+  externo: {
+    Icone: Globe,
+    texto: "Público externo",
+    classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]",
+    icone: "bg-[#0f6464] text-white",
+  },
   participante: { Icone: Ticket, texto: "Participante", classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]" },
   monitor: { Icone: ScanLine, texto: "Pedido de monitor", classe: "border-dashed border-[#f3d27a] bg-[#fffaf0] text-[#7a5800]" },
 };
@@ -51,7 +56,13 @@ function SelosInscricao({ inscricoes }) {
     const extra = i.tipo === "monitor" ? (i.status === "recusada" ? " · recusado" : " · aguardando") : "";
     return (
       <span key={i.tipo} className={`jr-selo whitespace-normal ${e.classe}`}>
-        <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+        {e.icone ? (
+          <span className={`grid h-5 w-5 flex-none place-items-center rounded-full ${e.icone}`} aria-hidden="true">
+            <e.Icone className="h-3 w-3" />
+          </span>
+        ) : (
+          <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+        )}
         {e.texto}
         {extra}
       </span>
