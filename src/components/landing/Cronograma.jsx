@@ -35,7 +35,7 @@ export default function Cronograma() {
                 {g.etapas.map(([data, texto, destaque]) => (
                   <li
                     key={`${data}-${texto}`}
-                    className={`relative grid min-h-[3.25rem] grid-cols-1 items-center gap-x-3 gap-y-0.5 sm:grid-cols-[12rem_1fr] rounded-xl px-4 py-3 ${
+                    className={`relative grid min-h-[3.25rem] grid-cols-1 items-center gap-x-4 gap-y-0.5 rounded-xl px-4 py-3 lg:grid-cols-[11rem_1fr] ${
                       destaque ? "bg-[#fdecee]" : "bg-[#f3f6fd]"
                     }`}
                   >
