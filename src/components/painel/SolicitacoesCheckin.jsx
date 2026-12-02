@@ -235,19 +235,41 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
               <div className="min-w-0">
                 <strong className="block break-words text-navy">{s.nome}</strong>
-                {/* E-mail inteiro numa linha só, sem quebrar no meio do endereço. */}
-                <span className="block whitespace-nowrap text-[0.8rem] text-tinta-suave">{s.email}</span>
-                {s.matricula && <span className="block text-[0.8rem] text-tinta-suave">Matrícula {s.matricula}</span>}
-                <span className="block text-[0.8rem] text-tinta-suave">
-                  {[
-                    s.telefone && telefoneBr(s.telefone),
-                    s.curso,
-                    s.cpf && `CPF ${s.cpf}`,
-                    `inscrito em ${dataBr(s.criado_em)}`,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
+                {/* Cada dado em linha própria, com o seu rótulo. */}
+                <dl className="mt-1 space-y-0.5 text-[0.82rem] leading-snug text-tinta-suave">
+                  <div className="flex gap-1.5">
+                    <dt className="flex-none font-semibold text-navy/70">E-mail:</dt>
+                    <dd className="m-0 min-w-0 break-all">{s.email}</dd>
+                  </div>
+                  {s.matricula && (
+                    <div className="flex gap-1.5">
+                      <dt className="flex-none font-semibold text-navy/70">Matrícula:</dt>
+                      <dd className="m-0">{s.matricula}</dd>
+                    </div>
+                  )}
+                  {s.telefone && (
+                    <div className="flex gap-1.5">
+                      <dt className="flex-none font-semibold text-navy/70">Telefone:</dt>
+                      <dd className="m-0">{telefoneBr(s.telefone)}</dd>
+                    </div>
+                  )}
+                  {s.curso && (
+                    <div className="flex gap-1.5">
+                      <dt className="flex-none font-semibold text-navy/70">Curso:</dt>
+                      <dd className="m-0">{s.curso}</dd>
+                    </div>
+                  )}
+                  {s.cpf && (
+                    <div className="flex gap-1.5">
+                      <dt className="flex-none font-semibold text-navy/70">CPF:</dt>
+                      <dd className="m-0">{s.cpf}</dd>
+                    </div>
+                  )}
+                  <div className="flex gap-1.5">
+                    <dt className="flex-none font-semibold text-navy/70">Inscrição:</dt>
+                    <dd className="m-0">{dataBr(s.criado_em)}</dd>
+                  </div>
+                </dl>
               </div>
               {s.status === "pendente" ? (
                 <div className={`grid w-full ${podeEditar ? "grid-cols-3" : "grid-cols-2"} gap-2 sm:flex sm:w-auto sm:flex-none [&>button]:justify-center [&>button]:gap-1 [&>button]:whitespace-nowrap [&>button]:px-1 [&>button]:text-center [&>button]:text-[0.8rem] [&>button]:leading-none sm:[&>button]:gap-1.5 sm:[&>button]:px-4 sm:[&>button]:text-[0.9rem] [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:flex-none sm:[&_svg]:h-4 sm:[&_svg]:w-4`}>
