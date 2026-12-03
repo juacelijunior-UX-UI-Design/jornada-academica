@@ -31,11 +31,6 @@ const MUITAS_TENTATIVAS =
 
 // Inscrição pública de trabalho. Valida tudo de novo no servidor antes de gravar.
 export const criarInscricao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
-  // A inscrição é pública, mas limitada por origem: evita criação em massa de registros e e-mails pelo Gmail do evento.
-  if (!permitir(`inscricao:${ipDoPedido()}`, 20, 60 * 60 * 1000)) {
-    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
-  }
-
   const base44 = context.getBase44().asServiceRole;
   const config = await obterConfiguracao(base44);
 
@@ -53,6 +48,13 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
   const formato = (!externo && FORMATO_AUTOMATICO[data.disciplina]) || normalizarFormato(data.formato);
   if (!erros.formato && !["banner", "comunicacao_oral"].includes(formato)) erros.formato = "Selecione o formato da apresentação.";
   if (Object.keys(erros).length) return { ok: false, erros };
+
+  // A inscrição é pública, mas limitada por origem: evita criação em massa de registros e e-mails.
+  // Só conta tentativa com o formulário válido, e o limite é alto porque muitos alunos usam o mesmo
+  // Wi-Fi da faculdade (mesmo endereço de internet).
+  if (!permitir(`inscricao:${ipDoPedido()}`, 300, 60 * 60 * 1000)) {
+    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
+  }
 
   const cpf = apenasDigitos(data.cpf);
   const email = String(data.email).trim().toLowerCase();
@@ -140,11 +142,6 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
 // Inscrição de participante (ouvinte, sem trabalho): nome, CPF, telefone e e-mail.
 // Vale também depois do período de submissão, para quem só vai assistir.
 export const criarParticipacao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
-  // Mesmo limite por origem da submissão: a inscrição pública não serve para criar registros em massa.
-  if (!permitir(`participacao:${ipDoPedido()}`, 20, 60 * 60 * 1000)) {
-    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
-  }
-
   const base44 = context.getBase44().asServiceRole;
 
   const fechadaParticipacao = motivoParticipacaoFechada(await obterConfiguracao(base44));
@@ -152,6 +149,11 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
 
   const erros = validarParticipante(data || {});
   if (Object.keys(erros).length) return { ok: false, erros };
+
+  // Mesmo limite por origem da submissão (só tentativas válidas; alto por causa do Wi-Fi compartilhado).
+  if (!permitir(`participacao:${ipDoPedido()}`, 300, 60 * 60 * 1000)) {
+    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
+  }
 
   const cpf = apenasDigitos(data.cpf);
   const email = String(data.email).trim().toLowerCase();
