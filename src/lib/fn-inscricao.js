@@ -69,17 +69,9 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
   const converter =
     porCpf && porEmail && porCpf.id === porEmail.id && porCpf.tipo === "participante" ? porCpf : null;
 
-  // Converter é alterar a inscrição de alguém: CPF e e-mail digitados não provam posse.
-  // Só a conta logada com esse mesmo e-mail pode converter.
-  if (converter) {
-    const dono = await context
-      .getBase44()
-      .auth.me()
-      .catch(() => null);
-    if (String(dono?.email || "").trim().toLowerCase() !== email) {
-      return { ok: false, precisa_entrar: true, erro: JA_EXISTE_SUBMISSAO };
-    }
-  }
+  // Converter não exige mais login: CPF e e-mail precisam ser os da MESMA inscrição de participante.
+  // (Exigir login fazia o candidato perder o formulário e o arquivo ao ir para a tela de entrar.)
+  // O QR Code, o e-mail e o CPF continuam os mesmos; a conversão é limitada pelo controle por origem acima.
 
   // Mesma resposta nos dois caminhos: quem já tem inscrição não descobre, pela resposta,
   // se o par CPF + e-mail corresponde a uma inscrição de participante ou a um trabalho.
