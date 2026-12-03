@@ -25,7 +25,7 @@ const soDigitosOuVazio = (v) => (typeof v === "string" ? v : "");
 const JA_INSCRITO =
   "Já existe uma inscrição com estes dados. Use o QR Code que enviamos por e-mail ou acesse Minha inscrição, entrando com o mesmo e-mail.";
 const JA_EXISTE_SUBMISSAO =
-  "Já existe uma inscrição com estes dados. Para transformá-la em submissão, entre no site com o mesmo e-mail da inscrição e informe o mesmo CPF. Para ver seu ingresso, acesse Minha inscrição.";
+  "Já existe uma inscrição com este CPF ou e-mail. Se você se inscreveu como participante, use exatamente o mesmo CPF e o mesmo e-mail daquela inscrição: ela vira submissão. Se você já submeteu um trabalho, acesse Minha inscrição.";
 const MUITAS_TENTATIVAS =
   "Recebemos muitas inscrições deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente.";
 
