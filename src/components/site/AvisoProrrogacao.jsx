@@ -28,7 +28,7 @@ export default function AvisoProrrogacao({ escuro = false, className = "" }) {
           ["Submissão de trabalhos", "encerrada em 02/12/2026, às 23:59"],
           ["Participantes (ouvintes)", "inscrições abertas até 09/12/2026, às 08:00"],
         ]
-      : [["Obrigado a todos que se inscreveram!", "Nos vemos na Jornada, em 09 e 10/12/2026."]];
+      : [["Obrigado a todos que se inscreveram", "nos vemos na Jornada, em 09 e 10/12/2026!"]];
 
   const Icone = encerrado ? Lock : Megaphone;
   const fundo = encerrado
