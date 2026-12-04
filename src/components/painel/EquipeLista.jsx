@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { BadgeCheck, ChevronDown, Crown, GraduationCap, Headset, Loader2, ScanLine, Trash2 } from "lucide-react";
+import { BadgeCheck, ChevronDown, Crown, GraduationCap, Headset, Loader2, Pencil, ScanLine, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { alterarValidaMonitores, removerMembro, salvarMembro } from "@/lib/fn-equipe";
 import { PERFIS, PERFIS_EQUIPE } from "@/lib/perfis";
+import EditarMembro from "@/components/painel/EditarMembro";
 
 // Cor e ícone de cada perfil: o seletor vira uma etiqueta colorida (continua clicável para trocar).
 export const ESTILO_PERFIL = {
@@ -105,6 +106,8 @@ export default function EquipeLista({ membros, onAtualizar }) {
   const salvar = useServerFn(salvarMembro);
   const remover = useServerFn(removerMembro);
   const [salvando, setSalvando] = useState(null);
+  const [filtro, setFiltro] = useState("todos");
+  const [editando, setEditando] = useState(null);
 
   async function mudarPerfil(m, perfil) {
     if (perfil === m.perfil || salvando) return;
@@ -143,11 +146,52 @@ export default function EquipeLista({ membros, onAtualizar }) {
     return <p className="jr-legenda">Nenhum membro na equipe ainda. Convide alguém acima.</p>;
   }
 
+  const lista = filtro === "todos" ? membros : membros.filter((m) => m.perfil === filtro);
+  const opcoes = [
+    { id: "todos", rotulo: "Todos", total: membros.length },
+    ...PERFIS_EQUIPE.filter((p) => membros.some((m) => m.perfil === p)).map((p) => ({
+      id: p,
+      rotulo: PERFIS[p],
+      total: membros.filter((m) => m.perfil === p).length,
+      Icone: ESTILO_PERFIL[p]?.Icone,
+    })),
+  ];
+
   return (
     <>
+    {/* Filtro por perfil */}
+    <div role="group" aria-label="Filtrar a equipe por perfil" className="mb-3 flex flex-wrap items-center gap-1.5">
+      {opcoes.map(({ id, rotulo, total, Icone }) => {
+        const ativo = filtro === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setFiltro(id)}
+            aria-pressed={ativo}
+            className={`jr-selo gap-1.5 ${
+              ativo
+                ? "bg-navy text-white"
+                : "border-linea bg-white text-tinta-suave hover:border-royal hover:text-navy"
+            }`}
+          >
+            {Icone && <Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />}
+            {rotulo}
+            <span className={`rounded-full px-1.5 text-[0.72rem] font-bold ${ativo ? "bg-white/20 text-white" : "bg-fundo text-tinta-suave"}`}>
+              {total}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+
+    {lista.length === 0 && (
+      <p className="jr-legenda mb-3">Nenhum membro com o perfil {PERFIS[filtro]}.</p>
+    )}
+
     {/* Celular: um cartão por pessoa, com tudo visível (sem rolar para o lado) */}
     <ul className="divide-y divide-linea overflow-hidden rounded-lg border border-linea md:hidden">
-      {membros.map((m) => (
+      {lista.map((m) => (
         <li key={m.id} className="space-y-2.5 p-3.5">
           <div className="min-w-0">
             <strong className="block break-words font-semibold leading-snug text-navy">{m.nome || "—"}</strong>
@@ -158,6 +202,14 @@ export default function EquipeLista({ membros, onAtualizar }) {
             <div className="min-w-0 flex-1">
               <SeletorPerfil membro={m} salvando={salvando === m.id} onMudar={mudarPerfil} />
             </div>
+            <button
+              type="button"
+              onClick={() => setEditando(m)}
+              aria-label={`Editar ${m.nome || m.email}`}
+              className="jr-botao-icone"
+            >
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={() => excluir(m)}
@@ -178,11 +230,11 @@ export default function EquipeLista({ membros, onAtualizar }) {
             <th className="px-3 py-2.5">Nome</th>
             <th className="px-3 py-2.5">E-mail</th>
             <th className="px-3 py-2.5">Perfil</th>
-            <th className="px-3 py-2.5"><span className="sr-only">Remover</span></th>
+            <th className="px-3 py-2.5 text-right"><span className="sr-only">Ações</span></th>
           </tr>
         </thead>
         <tbody>
-          {membros.map((m) => (
+          {lista.map((m) => (
             <tr key={m.id} className="border-t border-linea">
               <td className="px-3 py-2.5 font-semibold text-navy">
                 {m.nome || "—"}
@@ -194,21 +246,35 @@ export default function EquipeLista({ membros, onAtualizar }) {
               <td className="px-3 py-2.5">
                 <SeletorPerfil membro={m} salvando={salvando === m.id} onMudar={mudarPerfil} />
               </td>
-              <td className="px-3 py-2.5 text-right">
-                <button
-                  type="button"
-                  onClick={() => excluir(m)}
-                  aria-label={`Remover ${m.nome || m.email}`}
-                  className="jr-botao-icone border-[#f3b7bd] text-vermelho-texto hover:bg-[#fdecee]"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
+              <td className="px-3 py-2.5">
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditando(m)}
+                    aria-label={`Editar ${m.nome || m.email}`}
+                    className="jr-botao-icone"
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => excluir(m)}
+                    aria-label={`Remover ${m.nome || m.email}`}
+                    className="jr-botao-icone border-[#f3b7bd] text-vermelho-texto hover:bg-[#fdecee]"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+
+    {editando && (
+      <EditarMembro membro={editando} onFechar={() => setEditando(null)} onSalvo={onAtualizar} />
+    )}
     </>
   );
 }
