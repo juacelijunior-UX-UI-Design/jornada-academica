@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { CalendarDays, ClipboardCheck, FileText, Loader2, RefreshCw, Table2, UserCheck, Users, Wifi } from "lucide-react";
 import { metricasPainel } from "@/lib/fn-metricas";
+import TrabalhosPorArea from "@/components/painel/TrabalhosPorArea";
 
 // Cores (validadas para daltonismo): submissões x participantes; e situação da avaliação.
 const COR = { submissoes: "#0040ce", participantes: "#e0a100", aprovados: "#1f9d55", aguardando: "#9aa3b8", negados: "#d92d20" };
@@ -89,7 +90,6 @@ export default function MetricasPainel() {
 
   const t = data.totais;
   const online = data.professores.filter((p) => p.online);
-  const alturaAreas = Math.max(220, areas.length * 34 + 60);
 
   return (
     <div className="min-w-0 space-y-5">
@@ -200,24 +200,7 @@ export default function MetricasPainel() {
         </section>
 
         {/* Áreas */}
-        <section className="jr-card min-w-0 p-5">
-          <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">Trabalhos por área</h2>
-          <p className="jr-legenda mt-0.5">Submissões de cada curso e a situação da avaliação.</p>
-          <div className="mt-3 w-full" style={{ height: alturaAreas }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={areas} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 0 }} barCategoryGap="22%">
-                <CartesianGrid horizontal={false} stroke="#e3e8f4" />
-                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: "#5b6480" }} tickLine={false} axisLine={{ stroke: "#c9d1e4" }} />
-                <YAxis type="category" dataKey="area" width={112} tick={{ fontSize: 12, fill: "#1a1f36" }} tickLine={false} axisLine={false} interval={0} />
-                <Tooltip content={<CaixaTooltip />} cursor={{ fill: "rgba(1,28,99,0.06)" }} />
-                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 6 }} iconType="square" formatter={legendaTexto} />
-                <Bar dataKey="aprovados" name="Aprovados" stackId="a" fill={COR.aprovados} stroke="#fff" strokeWidth={1} />
-                <Bar dataKey="aguardando" name="Aguardando" stackId="a" fill={COR.aguardando} stroke="#fff" strokeWidth={1} />
-                <Bar dataKey="negados" name="Negados" stackId="a" fill={COR.negados} stroke="#fff" strokeWidth={1} radius={[0, 4, 4, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
+        <TrabalhosPorArea areas={areas} />
       </div>
     </div>
   );
