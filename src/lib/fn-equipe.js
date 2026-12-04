@@ -28,7 +28,7 @@ export const resumoPainel = createServerFn({ method: "GET" })
     if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ...acesso, numeros: null };
     const ehAdmin = acesso.perfil === "administrador";
     const contar = (entidade, filtro = {}) => base44.entities[entidade].count(filtro).catch(() => 0);
-    const [inscritos, participantes, apresentados, presencas, certificados, sessoes, pedidosCheckin] =
+    const [inscritos, participantes, apresentados, presencas, certificados, sessoes, pedidosCheckin, aprovados, negados] =
       await Promise.all([
         contar("Participante"),
         contar("Participante", { tipo: "participante" }),
@@ -37,8 +37,12 @@ export const resumoPainel = createServerFn({ method: "GET" })
         contar("Certificado"),
         contar("Sessao"),
         ehAdmin ? contar("SolicitacaoCheckin", { status: "pendente" }) : Promise.resolve(0),
+        // Avaliação das submissões (trabalhos): aprovados e negados pelos professores.
+        contar("Participante", { tipo: { $ne: "participante" }, avaliacao: "aprovado" }),
+        contar("Participante", { tipo: { $ne: "participante" }, avaliacao: "negado" }),
       ]);
     const submissoes = Math.max(0, inscritos - participantes);
+    const avaliados = Math.min(submissoes, aprovados + negados);
     return {
       ...acesso,
       numeros: {
@@ -50,6 +54,9 @@ export const resumoPainel = createServerFn({ method: "GET" })
         certificados,
         sessoes,
         pedidosCheckin,
+        avaliados,
+        aprovados,
+        negados,
       },
     };
   });
