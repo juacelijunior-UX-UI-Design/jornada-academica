@@ -90,7 +90,7 @@ export default function EnviarVideoProfessores() {
               title={p.email}
               className="flex min-w-0 items-center gap-2.5 rounded-lg border border-linea bg-fundo/60 px-2.5 py-2"
             >
-              <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-navy font-heading text-[0.72rem] font-extrabold text-amarelo">
+              <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-amarelo font-heading text-[0.72rem] font-extrabold text-navy ring-2 ring-[#ffe58a]">
                 {iniciais(p.nome)}
               </span>
               <span className="min-w-0 leading-tight">
