@@ -18,7 +18,13 @@ const iniciais = (nome) =>
 // Primeiro e último nome, para caber na lista (o nome completo aparece no e-mail enviado).
 function nomeCurto(nome) {
   const partes = String(nome || "").trim().split(/\s+/);
-  return partes.length > 2 ? `${partes[0]} ${partes[partes.length - 1]}` : partes.join(" ");
+  if (partes.length <= 2) return partes.join(" ");
+  const ultimo = partes[partes.length - 1];
+  // "Júnior", "Filho", "Neta"... vêm junto com o sobrenome anterior (ex.: Edson Sousa Junior).
+  if (/^(j[uú]nior|filho|filha|neto|neta|sobrinho|sobrinha)$/i.test(ultimo) && partes.length > 3) {
+    return `${partes[0]} ${partes[partes.length - 2]} ${ultimo}`;
+  }
+  return `${partes[0]} ${ultimo}`;
 }
 
 // Envia o vídeo tutorial de avaliação, por e-mail, para todos os professores ativos da Equipe.
