@@ -221,7 +221,7 @@ export default function EnviarVideoProfessores({ className = "" }) {
                 type="button"
                 onClick={enviarConvite}
                 disabled={convidando}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 font-semibold text-white hover:bg-royal disabled:opacity-60 sm:w-auto"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 font-semibold text-white hover:bg-royal disabled:opacity-60"
               >
                 {convidando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mail className="h-4 w-4" aria-hidden="true" />}
                 {convidando ? "Enviando…" : `Enviar convite para ${semConta.length}`}
