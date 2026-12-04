@@ -7,6 +7,7 @@ import { avaliarSubmissao, idsPorCpf, listarInscritos, marcarApresentacao } from
 import AvaliacaoSubmissao, { SITUACOES_AVALIACAO, SeloAvaliacao as SeloAvaliacaoLeitura } from "@/components/painel/AvaliacaoSubmissao";
 import InscritoEditor from "@/components/painel/InscritoEditor";
 import ExcluirInscrito from "@/components/painel/ExcluirInscrito";
+import PrazoAvaliacao from "@/components/painel/PrazoAvaliacao";
 import TrabalhoDetalhes from "@/components/painel/TrabalhoDetalhes";
 import TipoSeletor from "@/components/inscricao/TipoSeletor";
 import CartaoFaixa from "@/components/painel/CartaoFaixa";
@@ -258,6 +259,10 @@ export default function InscritosPainel() {
 
   return (
     <div className="space-y-5">
+      {podeAvaliar && ehSub && (
+        <PrazoAvaliacao aguardando={submissoes.filter((i) => i.avaliacao === "pendente").length} />
+      )}
+
       {veParticipantes && <TipoSeletor destaque rotulo="Tipo de inscrição" opcoes={ABAS} valor={aba} onMudar={setAba} />}
 
       <CartaoFaixa
