@@ -195,8 +195,9 @@ function VisaoGeral() {
         />
       </section>
 
-      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-5">
+      {/* No computador, as duas colunas terminam na mesma altura (Acesso rápido alinhado com o envio do vídeo). */}
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:items-stretch">
+        <div className="flex min-w-0 flex-col gap-5">
           <section className="jr-card p-5">
             <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">O que precisa de atenção</h2>
             <p className="jr-legenda mt-0.5">Atualizado ao abrir esta página.</p>
@@ -208,7 +209,7 @@ function VisaoGeral() {
           </section>
 
           {/* Envio do vídeo tutorial aos professores, logo abaixo das pendências */}
-          <EnviarVideoProfessores />
+          <EnviarVideoProfessores className="xl:flex-1" />
         </div>
 
         <section className="jr-card p-5">
