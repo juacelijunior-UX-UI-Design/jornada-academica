@@ -1,4 +1,7 @@
+import { useEffect } from "react";
 import { createFileRoute, Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { sinalPresenca } from "@/lib/fn-metricas";
 import { ExternalLink, Lock, LogOut } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
@@ -23,6 +26,22 @@ function PainelLayout() {
   const permissoes = acesso.permissoes || [];
   const bloqueada = liberado && secao && !podeAcessar(acesso.perfil, secao, permissoes);
   const inicio = primeiraSecao(acesso.perfil, permissoes);
+
+  // Presença em tempo real (aba Métricas): com a aba visível, avisa a cada 30 s que a pessoa está no painel.
+  const sinal = useServerFn(sinalPresenca);
+  useEffect(() => {
+    if (!liberado) return undefined;
+    const enviar = () => {
+      if (document.visibilityState === "visible") sinal({ data: { secao: secao || "" } }).catch(() => {});
+    };
+    enviar();
+    const t = setInterval(enviar, 30000);
+    document.addEventListener("visibilitychange", enviar);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", enviar);
+    };
+  }, [liberado, secao, sinal]);
 
   // Ao abrir o painel numa seção que o perfil não tem (como a Visão geral, para o monitor),
   // vai direto para a primeira seção liberada.
