@@ -72,6 +72,14 @@ export const SECOES_PAINEL = [
     resumo: "Aprove os pedidos de monitor e confirme quem prestou serviço (certificado de organização, 25 h).",
   },
   {
+    id: "metricas",
+    titulo: "Métricas",
+    to: "/painel/metricas",
+    grupo: "admin",
+    perfis: ["administrador"],
+    resumo: "Inscrições por dia, áreas e professores avaliando em tempo real.",
+  },
+  {
     id: "configuracoes",
     titulo: "Configurações e certificados",
     curto: "Configurações",
