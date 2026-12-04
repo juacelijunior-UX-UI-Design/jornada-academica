@@ -77,7 +77,7 @@ export const SECOES_PAINEL = [
     to: "/painel/metricas",
     grupo: "admin",
     perfis: ["administrador"],
-    resumo: "Inscrições por dia, áreas e professores avaliando em tempo real.",
+    resumo: "Inscrições por dia, áreas, professores avaliando e presenças de cada monitor em tempo real.",
   },
   {
     id: "configuracoes",
