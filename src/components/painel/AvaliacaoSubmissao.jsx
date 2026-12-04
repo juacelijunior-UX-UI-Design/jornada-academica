@@ -35,13 +35,13 @@ function DialogoNegar({ inscrito, onConfirmar, onFechar, ocupado }) {
         </label>
         <textarea
           id="motivo-negar"
-          className="jr-input min-h-[6rem] resize-y"
-          maxLength={500}
+          className="jr-input min-h-[9rem] resize-y"
+          maxLength={2000}
           placeholder="Ex.: o resumo não segue o modelo do edital."
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
         />
-        <p className="jr-legenda -mt-1 text-right">{motivo.length}/500</p>
+        <p className="jr-legenda -mt-1 text-right">{motivo.length}/2000</p>
         <div className="grid gap-2 sm:grid-cols-2">
           <button
             type="button"
