@@ -151,7 +151,7 @@ export default function EquipeLista({ membros, onAtualizar }) {
     { id: "todos", rotulo: "Todos", total: membros.length },
     ...PERFIS_EQUIPE.filter((p) => membros.some((m) => m.perfil === p)).map((p) => ({
       id: p,
-      rotulo: PERFIS[p],
+      rotulo: p === "monitor" ? "Monitores" : p === "administrador" ? "Admin" : PERFIS[p],
       total: membros.filter((m) => m.perfil === p).length,
       Icone: ESTILO_PERFIL[p]?.Icone,
     })),
@@ -159,8 +159,12 @@ export default function EquipeLista({ membros, onAtualizar }) {
 
   return (
     <>
-    {/* Filtro por perfil */}
-    <div role="group" aria-label="Filtrar a equipe por perfil" className="mb-3 flex flex-wrap items-center gap-1.5">
+    {/* Filtro por perfil: colunas iguais, todos na mesma linha e com o mesmo espaço entre eles. */}
+    <div
+      role="group"
+      aria-label="Filtrar a equipe por perfil"
+      className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+    >
       {opcoes.map(({ id, rotulo, total, Icone }) => {
         const ativo = filtro === id;
         return (
@@ -169,17 +173,15 @@ export default function EquipeLista({ membros, onAtualizar }) {
             type="button"
             onClick={() => setFiltro(id)}
             aria-pressed={ativo}
-            className={`jr-selo gap-1.5 ${
+            className={`jr-selo w-full min-w-0 gap-1.5 px-2 text-[0.78rem] ${
               ativo
                 ? "bg-navy text-white"
                 : "border-linea bg-white text-tinta-suave hover:border-royal hover:text-navy"
             }`}
           >
             {Icone && <Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />}
-            {rotulo}
-            <span className={`rounded-full px-1.5 text-[0.72rem] font-bold ${ativo ? "bg-white/20 text-white" : "bg-fundo text-tinta-suave"}`}>
-              {total}
-            </span>
+            <span className="min-w-0 truncate">{rotulo}</span>
+            <span className={`flex-none text-[0.72rem] font-bold ${ativo ? "text-amarelo" : "text-tinta-suave"}`}>{total}</span>
           </button>
         );
       })}
