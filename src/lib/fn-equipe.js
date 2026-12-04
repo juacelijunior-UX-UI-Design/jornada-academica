@@ -505,7 +505,7 @@ export const avaliarSubmissao = createServerFn({ method: "POST" })
     if (!p) return { ok: false, erro: "Inscrição não encontrada." };
     if (p.tipo === "participante") return { ok: false, erro: "Participantes (ouvintes) não têm trabalho para avaliar." };
 
-    const motivo = decisao === "pendente" ? "" : String(data.motivo || "").trim().slice(0, 500);
+    const motivo = decisao === "pendente" ? "" : String(data.motivo || "").trim().slice(0, 2000);
     const alteracoes = {
       avaliacao: decisao,
       avaliacao_motivo: motivo,
