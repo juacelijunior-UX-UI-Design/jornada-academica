@@ -168,6 +168,72 @@ export const resumoAvaliacao = createServerFn({ method: "GET" })
     };
   });
 
+// Convida por e-mail quem criou conta no site mas não fez nenhuma inscrição (nem é da equipe),
+// com o link direto para a inscrição de participante. Só administrador.
+export const convidarSemInscricao = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const { perfil } = await acessoDe(base44, context.user);
+    if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores enviam este convite." };
+
+    const { motivoParticipacaoFechada, obterConfiguracao } = await import("@/lib/jornada.server");
+    const fechada = motivoParticipacaoFechada(await obterConfiguracao(base44));
+    if (fechada) return { ok: false, erro: fechada };
+
+    const [contas, membros, inscritos, pedidos] = await Promise.all([
+      base44.entities.User.list(),
+      todos(base44.entities.Equipe.list("nome")),
+      todos(base44.entities.Participante.list("-created_date")),
+      todos(base44.entities.SolicitacaoCheckin.list("-created_date")),
+    ]);
+    const chave = (e) => String(e || "").trim().toLowerCase();
+    const ocupados = new Set([
+      ...membros.map((m) => chave(m.email)),
+      ...inscritos.map((i) => chave(i.email)),
+      ...pedidos.filter((s) => s.status !== "aprovada").map((s) => chave(s.email)),
+    ]);
+    const alvos = lista(contas)
+      .filter((u) => EMAIL.test(chave(u.email)) && !ocupados.has(chave(u.email)))
+      .map((u) => ({ email: chave(u.email), nome: String(u.full_name || "").trim() }));
+
+    const { enviarPorGmail } = await import("@/lib/gmail.server");
+    const link = "https://6jornadaacaduninassau.com/inscricao?aba=participante";
+    const resultado = [];
+    for (const a of alvos) {
+      const primeiro = escapar(a.nome.split(/\s+/)[0] || "");
+      const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1a1f36">
+  <div style="background:#011c63;border-bottom:4px solid #ffcb0c;padding:18px 22px;border-radius:12px 12px 0 0">
+    <p style="margin:0;color:#ffcb0c;font-weight:bold;font-size:13px;letter-spacing:.08em">6ª JORNADA ACADÊMICA · UNINASSAU TERESINA</p>
+    <h1 style="margin:6px 0 0;color:#fff;font-size:22px">Falta pouco para garantir sua participação</h1>
+  </div>
+  <div style="border:1px solid #d5dbea;border-top:0;padding:22px;border-radius:0 0 12px 12px">
+    <p style="margin:0 0 14px;font-size:16px">Olá${primeiro ? `, ${primeiro}` : ""}!</p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55">Você criou uma conta no site da <strong>6ª Jornada Acadêmica da UNINASSAU Teresina</strong>, mas a sua inscrição ainda não foi concluída.</p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55">A inscrição como <strong>participante (ouvinte)</strong> é rápida: só nome, CPF, telefone e e-mail. Você recebe o QR Code de ingresso na hora e, com a presença registrada no evento, o <strong>certificado de 4 horas</strong>.</p>
+    <p style="margin:0 0 20px;text-align:center"><a href="${link}" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:10px;font-size:16px">Fazer minha inscrição</a></p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Inscrições abertas até 09/12/2026, às 08:00.</strong><br>Evento: 09 e 10 de dezembro de 2026, na UNINASSAU Teresina.</p>
+    <p style="margin:0 0 6px;font-size:14px">Se o botão não abrir, copie este endereço no navegador:</p>
+    <p style="margin:0 0 18px;font-size:14px"><a href="${link}" style="color:#0040ce">${link}</a></p>
+    <p style="margin:0;font-size:13px;color:#5b6480">Leve 1 kg de alimento não perecível para o credenciamento: tudo será doado a uma instituição de trabalho social.<br>Organização da 6ª Jornada Acadêmica da UNINASSAU Teresina</p>
+  </div>
+</div>`;
+      let enviado = false;
+      try {
+        enviado = await enviarPorGmail(base44, {
+          para: a.email,
+          assunto: "6ª Jornada Acadêmica: conclua sua inscrição como participante",
+          html,
+        });
+      } catch {
+        enviado = false;
+      }
+      resultado.push({ nome: a.nome, email: a.email, enviado });
+      await new Promise((ok) => setTimeout(ok, 500));
+    }
+    return { ok: true, resultado, enviados: resultado.filter((r) => r.enviado).length, total: resultado.length };
+  });
+
 export const listarUsuarios = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
