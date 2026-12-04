@@ -61,6 +61,73 @@ export const resumoPainel = createServerFn({ method: "GET" })
     };
   });
 
+// Professores ativos da Equipe (para o envio do vídeo tutorial).
+export const listarProfessores = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const acesso = await acessoDe(base44, context.user);
+    if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não envia comunicados." };
+    const membros = await todos(base44.entities.Equipe.filter({ perfil: "professor" }));
+    return {
+      ok: true,
+      professores: membros
+        .filter((m) => m.ativo !== false && EMAIL.test(String(m.email || "")))
+        .map((m) => ({ id: m.id, nome: m.nome, email: m.email }))
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+    };
+  });
+
+const escapar = (s) =>
+  String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Envia por e-mail (Gmail do evento) o link do vídeo tutorial de avaliação para cada professor ativo.
+export const enviarVideoProfessores = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const acesso = await acessoDe(base44, context.user);
+    if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não envia comunicados." };
+    const url = String(data?.url || "");
+    if (!/^https:\/\/\S+$/.test(url)) return { ok: false, erro: "Link do vídeo inválido." };
+
+    const { enviarPorGmail } = await import("@/lib/gmail.server");
+    const membros = await todos(base44.entities.Equipe.filter({ perfil: "professor" }));
+    const professores = membros.filter((m) => m.ativo !== false && EMAIL.test(String(m.email || "")));
+    const painel = "https://6jornadaacaduninassau.com/painel/inscricoes";
+    const resultado = [];
+    for (const p of professores) {
+      const primeiro = escapar(String(p.nome || "").trim().split(/\s+/)[0] || "professor(a)");
+      const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1a1f36">
+  <div style="background:#011c63;border-bottom:4px solid #ffcb0c;padding:18px 22px;border-radius:12px 12px 0 0">
+    <p style="margin:0;color:#ffcb0c;font-weight:bold;font-size:13px;letter-spacing:.08em">6ª JORNADA ACADÊMICA · UNINASSAU TERESINA</p>
+    <h1 style="margin:6px 0 0;color:#fff;font-size:22px">Como avaliar os trabalhos na plataforma</h1>
+  </div>
+  <div style="border:1px solid #d5dbea;border-top:0;padding:22px;border-radius:0 0 12px 12px">
+    <p style="margin:0 0 14px;font-size:16px">Olá, ${primeiro}!</p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55">Preparamos um vídeo curto mostrando, passo a passo, como entrar no painel, abrir cada trabalho e <strong>aprovar ou negar</strong> as submissões da 6ª Jornada Acadêmica.</p>
+    <p style="margin:0 0 20px;text-align:center"><a href="${escapar(url)}" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:10px;font-size:16px">▶ Assistir ao vídeo tutorial</a></p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Prazo final para avaliar:</strong> 07/12/2026, até as 23:59.</p>
+    <p style="margin:0 0 6px;font-size:15px">Para avaliar, entre com este e-mail (<strong>${escapar(p.email)}</strong>) em:</p>
+    <p style="margin:0 0 18px"><a href="${painel}" style="color:#0040ce;font-weight:bold">${painel}</a></p>
+    <p style="margin:0;font-size:13px;color:#5b6480">Obrigado pela colaboração! — Organização da 6ª Jornada Acadêmica da UNINASSAU Teresina</p>
+  </div>
+</div>`;
+      let enviado = false;
+      try {
+        enviado = await enviarPorGmail(base44, {
+          para: String(p.email).trim(),
+          assunto: "6ª Jornada Acadêmica: vídeo de como avaliar os trabalhos (prazo 07/12)",
+          html,
+        });
+      } catch {
+        enviado = false;
+      }
+      resultado.push({ nome: p.nome, email: p.email, enviado });
+    }
+    return { ok: true, resultado, enviados: resultado.filter((r) => r.enviado).length, total: resultado.length };
+  });
+
 // Andamento da avaliação dos trabalhos (atualizado a cada avaliação): totais e por área (curso).
 export const resumoAvaliacao = createServerFn({ method: "GET" })
   .middleware([requireUser])
