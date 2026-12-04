@@ -16,6 +16,7 @@ import { PERFIS, SECOES_PAINEL, podeAcessar } from "@/lib/perfis";
 import { ICONES_SECAO } from "@/components/painel/PainelNav";
 import PainelCabecalho from "@/components/painel/PainelCabecalho";
 import AvaliacaoIndicador from "@/components/painel/AvaliacaoIndicador";
+import EnviarVideoProfessores from "@/components/painel/EnviarVideoProfessores";
 
 export const Route = createFileRoute("/_authed/painel/")({
   loader: () => resumoPainel(),
@@ -235,6 +236,8 @@ function VisaoGeral() {
           </ul>
         </section>
       </div>
+
+      <EnviarVideoProfessores />
     </>
   );
 }
