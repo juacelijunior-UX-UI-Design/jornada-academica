@@ -196,15 +196,20 @@ function VisaoGeral() {
       </section>
 
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section className="jr-card p-5">
-          <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">O que precisa de atenção</h2>
-          <p className="jr-legenda mt-0.5">Atualizado ao abrir esta página.</p>
-          <ul className="mt-2 divide-y divide-linea">
-            {pendencias.map((p, i) => (
-              <Pendencia key={i} {...p} />
-            ))}
-          </ul>
-        </section>
+        <div className="min-w-0 space-y-5">
+          <section className="jr-card p-5">
+            <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">O que precisa de atenção</h2>
+            <p className="jr-legenda mt-0.5">Atualizado ao abrir esta página.</p>
+            <ul className="mt-2 divide-y divide-linea">
+              {pendencias.map((p, i) => (
+                <Pendencia key={i} {...p} />
+              ))}
+            </ul>
+          </section>
+
+          {/* Envio do vídeo tutorial aos professores, logo abaixo das pendências */}
+          <EnviarVideoProfessores />
+        </div>
 
         <section className="jr-card p-5">
           <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">Acesso rápido</h2>
@@ -236,8 +241,6 @@ function VisaoGeral() {
           </ul>
         </section>
       </div>
-
-      <EnviarVideoProfessores />
     </>
   );
 }
