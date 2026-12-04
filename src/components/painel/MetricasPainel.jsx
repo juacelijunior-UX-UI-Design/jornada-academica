@@ -19,6 +19,8 @@ const COR = { submissoes: "#0040ce", participantes: "#e0a100", aprovados: "#1f9d
 const SECOES = { inscricoes: "na aba Inscrições", visao: "na Visão geral", monitores: "em Monitores", chamada: "na Chamada", checkin: "no Check-in" };
 
 const num = (v) => Number(v || 0).toLocaleString("pt-BR");
+// Texto da legenda em cor de texto (a cor da série fica só no quadradinho).
+const legendaTexto = (valor) => <span style={{ color: "#1a1f36" }}>{valor}</span>;
 const ddmm = (dia) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
 function haQuanto(iso, agora = Date.now()) {
   if (!iso) return "nunca";
@@ -90,7 +92,7 @@ export default function MetricasPainel() {
   const alturaAreas = Math.max(220, areas.length * 34 + 60);
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <p className="m-0 flex items-center gap-2 text-[0.82rem] text-tinta-suave">
         <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin text-royal" : ""}`} aria-hidden="true" />
         Atualiza sozinho a cada 15 segundos · última às{" "}
@@ -108,9 +110,9 @@ export default function MetricasPainel() {
       </section>
 
       {/* Inscrições por dia */}
-      <section className="jr-card p-5">
+      <section className="jr-card min-w-0 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">Inscrições por dia</h2>
             <p className="jr-legenda mt-0.5">Submissões de trabalho e inscrições de participante, pela data da inscrição (horário de Brasília).</p>
           </div>
@@ -149,7 +151,7 @@ export default function MetricasPainel() {
                 <XAxis dataKey="dia" tickFormatter={ddmm} tick={{ fontSize: 12, fill: "#5b6480" }} tickLine={false} axisLine={{ stroke: "#c9d1e4" }} minTickGap={8} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#5b6480" }} tickLine={false} axisLine={false} width={44} />
                 <Tooltip content={<CaixaTooltip rotuloX={ddmm} />} cursor={{ fill: "rgba(1,28,99,0.06)" }} />
-                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 6 }} iconType="square" />
+                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 6 }} iconType="square" formatter={legendaTexto} />
                 <Bar dataKey="submissoes" name="Submissões" fill={COR.submissoes} radius={[4, 4, 0, 0]} maxBarSize={22} />
                 <Bar dataKey="participantes" name="Participantes" fill={COR.participantes} radius={[4, 4, 0, 0]} maxBarSize={22} />
               </BarChart>
@@ -158,9 +160,9 @@ export default function MetricasPainel() {
         )}
       </section>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-stretch">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-stretch">
         {/* Professores em tempo real */}
-        <section className="jr-card p-5">
+        <section className="jr-card min-w-0 p-5">
           <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
             <span className="relative flex h-3 w-3" aria-hidden="true">
               {online.length > 0 && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1f9d55] opacity-60" />}
@@ -198,7 +200,7 @@ export default function MetricasPainel() {
         </section>
 
         {/* Áreas */}
-        <section className="jr-card p-5">
+        <section className="jr-card min-w-0 p-5">
           <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">Trabalhos por área</h2>
           <p className="jr-legenda mt-0.5">Submissões de cada curso e a situação da avaliação.</p>
           <div className="mt-3 w-full" style={{ height: alturaAreas }}>
@@ -206,9 +208,9 @@ export default function MetricasPainel() {
               <BarChart data={areas} layout="vertical" margin={{ top: 4, right: 16, left: 4, bottom: 0 }} barCategoryGap="22%">
                 <CartesianGrid horizontal={false} stroke="#e3e8f4" />
                 <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: "#5b6480" }} tickLine={false} axisLine={{ stroke: "#c9d1e4" }} />
-                <YAxis type="category" dataKey="area" width={128} tick={{ fontSize: 12, fill: "#1a1f36" }} tickLine={false} axisLine={false} interval={0} />
+                <YAxis type="category" dataKey="area" width={112} tick={{ fontSize: 12, fill: "#1a1f36" }} tickLine={false} axisLine={false} interval={0} />
                 <Tooltip content={<CaixaTooltip />} cursor={{ fill: "rgba(1,28,99,0.06)" }} />
-                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 6 }} iconType="square" />
+                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 6 }} iconType="square" formatter={legendaTexto} />
                 <Bar dataKey="aprovados" name="Aprovados" stackId="a" fill={COR.aprovados} stroke="#fff" strokeWidth={1} />
                 <Bar dataKey="aguardando" name="Aguardando" stackId="a" fill={COR.aguardando} stroke="#fff" strokeWidth={1} />
                 <Bar dataKey="negados" name="Negados" stackId="a" fill={COR.negados} stroke="#fff" strokeWidth={1} radius={[0, 4, 4, 0]} />
