@@ -76,6 +76,7 @@ export default function MetricasPainel() {
   const [tabelaDias, setTabelaDias] = useState(false);
   const [buscaMonitor, setBuscaMonitor] = useState("");
   const [todosMonitores, setTodosMonitores] = useState(false);
+  const [verMonitores, setVerMonitores] = useState(false);
 
   const porDia = useMemo(() => data?.por_dia || [], [data]);
   const areas = data?.areas || [];
@@ -237,6 +238,7 @@ export default function MetricasPainel() {
             </h2>
             <p className="jr-legenda mt-0.5">Check-ins feitos por cada monitor hoje e no total. Online = painel aberto nos últimos 2 minutos.</p>
           </div>
+          {verMonitores && (
           <label className="relative w-full sm:w-72">
             <span className="sr-only">Buscar monitor</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-suave" aria-hidden="true" />
@@ -248,6 +250,7 @@ export default function MetricasPainel() {
               className="jr-input !min-h-10 pl-9"
             />
           </label>
+          )}
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -264,7 +267,27 @@ export default function MetricasPainel() {
           ))}
         </div>
 
-        {monitores.length === 0 ? (
+        <button
+          type="button"
+          onClick={() => {
+            setVerMonitores((v) => !v);
+            setBuscaMonitor("");
+            setTodosMonitores(false);
+          }}
+          aria-expanded={verMonitores}
+          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy px-4 text-[0.9rem] font-bold text-white hover:bg-royal"
+        >
+          <Users className="h-4 w-4" aria-hidden="true" />
+          {verMonitores ? "Esconder monitores" : "Ver monitores e quem está online"}
+          {!verMonitores && t.monitores_online > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[0.75rem]">
+              <span className="h-2 w-2 rounded-full bg-[#3ccb7f]" aria-hidden="true" />
+              {num(t.monitores_online)} online
+            </span>
+          )}
+        </button>
+
+        {!verMonitores ? null : monitores.length === 0 ? (
           <p className="mt-4 text-tinta-suave">Nenhum monitor encontrado.</p>
         ) : (
           <ul className="m-0 mt-4 grid list-none gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">
@@ -296,7 +319,7 @@ export default function MetricasPainel() {
             ))}
           </ul>
         )}
-        {!buscaMonitor.trim() && monitores.length > LIMITE && (
+        {verMonitores && !buscaMonitor.trim() && monitores.length > LIMITE && (
           <button
             type="button"
             onClick={() => setTodosMonitores((v) => !v)}
