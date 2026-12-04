@@ -29,7 +29,7 @@ function nomeCurto(nome) {
 
 // Envia o vídeo tutorial de avaliação, por e-mail, para todos os professores ativos da Equipe.
 // O administrador escolhe o vídeo no aparelho; o site guarda o arquivo e manda o link no e-mail.
-export default function EnviarVideoProfessores() {
+export default function EnviarVideoProfessores({ className = "" }) {
   const carregar = useServerFn(listarProfessores);
   const enviar = useServerFn(enviarVideoProfessores);
   const { data } = useQuery({ queryKey: ["professores-email"], queryFn: () => carregar() });
@@ -72,7 +72,7 @@ export default function EnviarVideoProfessores() {
   if (data && !data.ok) return null;
 
   return (
-    <section className="jr-card p-5">
+    <section className={`jr-card p-5 ${className}`}>
       <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
         <Film className="h-5 w-5 text-royal" aria-hidden="true" />
         Enviar vídeo tutorial aos professores
@@ -90,7 +90,7 @@ export default function EnviarVideoProfessores() {
               title={p.email}
               className="flex min-w-0 items-center gap-2.5 rounded-lg border border-linea bg-fundo/60 px-2.5 py-2"
             >
-              <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-amarelo font-heading text-[0.72rem] font-extrabold text-navy ring-2 ring-[#ffe58a]">
+              <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-navy font-heading text-[0.72rem] font-extrabold text-amarelo">
                 {iniciais(p.nome)}
               </span>
               <span className="min-w-0 leading-tight">
