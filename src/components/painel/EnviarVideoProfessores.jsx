@@ -7,6 +7,20 @@ import { enviarVideoProfessores, listarProfessores } from "@/lib/fn-equipe";
 
 const MAX_MB = 60;
 
+const iniciais = (nome) =>
+  String(nome || "?")
+    .split(/\s+/)
+    .filter((p) => p.length > 2)
+    .filter((_, i, a) => i === 0 || i === a.length - 1)
+    .map((p) => p[0].toUpperCase())
+    .join("") || "?";
+
+// Primeiro e último nome, para caber na lista (o nome completo aparece no e-mail enviado).
+function nomeCurto(nome) {
+  const partes = String(nome || "").trim().split(/\s+/);
+  return partes.length > 2 ? `${partes[0]} ${partes[partes.length - 1]}` : partes.join(" ");
+}
+
 // Envia o vídeo tutorial de avaliação, por e-mail, para todos os professores ativos da Equipe.
 // O administrador escolhe o vídeo no aparelho; o site guarda o arquivo e manda o link no e-mail.
 export default function EnviarVideoProfessores() {
@@ -63,7 +77,23 @@ export default function EnviarVideoProfessores() {
       </p>
 
       {professores.length > 0 && (
-        <p className="mt-2 text-[0.85rem] text-tinta-suave">{professores.map((p) => p.nome).join(" · ")}</p>
+        <ul className="m-0 mt-3 grid list-none gap-2 p-0 sm:grid-cols-2">
+          {professores.map((p) => (
+            <li
+              key={p.id}
+              title={p.email}
+              className="flex min-w-0 items-center gap-2.5 rounded-lg border border-linea bg-fundo/60 px-2.5 py-2"
+            >
+              <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-navy font-heading text-[0.72rem] font-extrabold text-amarelo">
+                {iniciais(p.nome)}
+              </span>
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-[0.86rem] font-semibold text-navy">{nomeCurto(p.nome)}</span>
+                <span className="block truncate text-[0.74rem] text-tinta-suave">{p.email}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
 
       {resultado ? (
