@@ -117,7 +117,10 @@ export default function AvaliacaoSubmissao({ inscrito: i, ocupado, onAvaliar, em
         </div>
       )}
       {i.avaliacao === "negado" && i.avaliacao_motivo && (
-        <p className="m-0 break-words rounded-md bg-[#fdecee] px-2.5 py-1.5 text-[0.8rem] text-[#8f1119]">
+        <p
+          title={i.avaliacao_motivo}
+          className="m-0 overflow-hidden break-words rounded-md bg-[#fdecee] px-2.5 py-1.5 text-[0.8rem] text-[#8f1119] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:4]"
+        >
           <strong>Motivo:</strong> {i.avaliacao_motivo}
         </p>
       )}
