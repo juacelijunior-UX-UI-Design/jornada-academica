@@ -106,7 +106,7 @@ export const enviarVideoProfessores = createServerFn({ method: "POST" })
   <div style="border:1px solid #d5dbea;border-top:0;padding:22px;border-radius:0 0 12px 12px">
     <p style="margin:0 0 14px;font-size:16px">Olá, ${primeiro}!</p>
     <p style="margin:0 0 14px;font-size:15px;line-height:1.55">Preparamos um vídeo curto mostrando, passo a passo, como entrar no painel, abrir cada trabalho e <strong>aprovar ou negar</strong> as submissões da 6ª Jornada Acadêmica.</p>
-    <p style="margin:0 0 20px;text-align:center"><a href="${escapar(url)}" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:10px;font-size:16px">▶ Assistir ao vídeo tutorial</a></p>
+    <p style="margin:0 0 20px;text-align:center"><a href="${escapar(url)}" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:10px;font-size:16px">Assistir ao vídeo tutorial</a></p>
     <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Prazo final para avaliar:</strong> 07/12/2026, até as 23:59.</p>
     <p style="margin:0 0 6px;font-size:15px">Para avaliar, entre com este e-mail (<strong>${escapar(p.email)}</strong>) em:</p>
     <p style="margin:0 0 18px"><a href="${painel}" style="color:#0040ce;font-weight:bold">${painel}</a></p>
