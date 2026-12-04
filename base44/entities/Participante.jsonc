@@ -40,7 +40,7 @@
     },
     "avaliacao_motivo": {
       "description": "Justificativa opcional de quem avaliou (principalmente ao negar).",
-      "maxLength": 500,
+      "maxLength": 2000,
       "type": "string"
     },
     "avaliado_em": {
