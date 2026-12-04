@@ -68,18 +68,82 @@ export const listarProfessores = createServerFn({ method: "GET" })
     const base44 = context.getBase44().asServiceRole;
     const acesso = await acessoDe(base44, context.user);
     if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não envia comunicados." };
-    const membros = await todos(base44.entities.Equipe.filter({ perfil: "professor" }));
+    const [membros, contas] = await Promise.all([
+      todos(base44.entities.Equipe.filter({ perfil: "professor" })),
+      base44.entities.User.list(),
+    ]);
+    const comConta = new Set(lista(contas).map((u) => String(u.email || "").trim().toLowerCase()));
     return {
       ok: true,
       professores: membros
         .filter((m) => m.ativo !== false && EMAIL.test(String(m.email || "")))
-        .map((m) => ({ id: m.id, nome: m.nome, email: m.email }))
+        .map((m) => ({ id: m.id, nome: m.nome, email: m.email, tem_conta: comConta.has(String(m.email).trim().toLowerCase()) }))
         .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
     };
   });
 
 const escapar = (s) =>
   String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Convite em português (Gmail do evento) para os professores que ainda não criaram conta no site.
+// O convite automático da plataforma sai em inglês; este leva direto à tela de criar conta.
+export const convidarProfessoresSemConta = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const acesso = await acessoDe(base44, context.user);
+    if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não envia comunicados." };
+    const [membros, contas] = await Promise.all([
+      todos(base44.entities.Equipe.filter({ perfil: "professor" })),
+      base44.entities.User.list(),
+    ]);
+    const comConta = new Set(lista(contas).map((u) => String(u.email || "").trim().toLowerCase()));
+    const alvos = membros.filter(
+      (m) => m.ativo !== false && EMAIL.test(String(m.email || "")) && !comConta.has(String(m.email).trim().toLowerCase()),
+    );
+    const { enviarPorGmail } = await import("@/lib/gmail.server");
+    const cadastro = "https://6jornadaacaduninassau.com/register?returnTo=%2Fpainel%2Finscricoes";
+    const resultado = [];
+    for (const p of alvos) {
+      const primeiro = escapar(String(p.nome || "").trim().split(/\s+/)[0] || "professor(a)");
+      const email = escapar(String(p.email).trim());
+      const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#1a1f36">
+  <div style="background:#011c63;border-bottom:4px solid #ffcb0c;padding:18px 22px;border-radius:12px 12px 0 0">
+    <p style="margin:0;color:#ffcb0c;font-weight:bold;font-size:13px;letter-spacing:.08em">6ª JORNADA ACADÊMICA · UNINASSAU TERESINA</p>
+    <h1 style="margin:6px 0 0;color:#fff;font-size:22px">Crie sua conta de professor(a)</h1>
+  </div>
+  <div style="border:1px solid #d5dbea;border-top:0;padding:22px;border-radius:0 0 12px 12px">
+    <p style="margin:0 0 14px;font-size:16px">Olá, ${primeiro}!</p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55">Você está cadastrado(a) como <strong>avaliador(a) dos trabalhos</strong> da 6ª Jornada Acadêmica. Para entrar na plataforma <strong>sem precisar do Google</strong>, crie uma conta com o e-mail <strong>${email}</strong> e uma senha:</p>
+    <ol style="margin:0 0 18px;padding-left:20px;font-size:15px;line-height:1.6">
+      <li>Toque em <strong>“Criar minha conta”</strong>.</li>
+      <li>Digite o e-mail <strong>${email}</strong> e crie uma <strong>senha</strong> (8 ou mais caracteres).</li>
+      <li>Digite o <strong>código de 6 dígitos</strong> que chega neste e-mail e toque em <strong>Verificar</strong>.</li>
+      <li>Pronto: você entra direto na aba <strong>Inscrições</strong>, com os trabalhos para avaliar.</li>
+    </ol>
+    <p style="margin:0 0 20px;text-align:center"><a href="${cadastro}" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:10px;font-size:16px">Criar minha conta</a></p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Prazo final para avaliar os trabalhos:</strong> 07/12/2026, até as 23:59.</p>
+    <p style="margin:0 0 6px;font-size:14px">Se o botão não abrir, copie no navegador: <a href="https://6jornadaacaduninassau.com/register" style="color:#0040ce">6jornadaacaduninassau.com/register</a></p>
+    <p style="margin:0 0 18px;font-size:14px">Esqueceu a senha depois? Use “Esqueceu a senha?” na tela de entrada.</p>
+    <p style="margin:0;font-size:13px;color:#5b6480">Obrigado pela colaboração! — Organização da 6ª Jornada Acadêmica da UNINASSAU Teresina</p>
+    <p style="margin:12px 0 0;font-size:12px;color:#8a93ab">Você recebeu este e-mail porque foi cadastrado(a) como professor(a) avaliador(a) da 6ª Jornada Acadêmica.</p>
+  </div>
+</div>`;
+      let enviado = false;
+      try {
+        enviado = await enviarPorGmail(base44, {
+          para: String(p.email).trim(),
+          assunto: "Convite: crie sua conta de professor na 6ª Jornada Acadêmica",
+          html,
+        });
+      } catch {
+        enviado = false;
+      }
+      resultado.push({ nome: p.nome, email: p.email, enviado });
+      await new Promise((ok) => setTimeout(ok, 800));
+    }
+    return { ok: true, resultado, enviados: resultado.filter((r) => r.enviado).length, total: resultado.length };
+  });
 
 // Envia por e-mail (Gmail do evento) o link do vídeo tutorial de avaliação para cada professor ativo.
 export const enviarVideoProfessores = createServerFn({ method: "POST" })
