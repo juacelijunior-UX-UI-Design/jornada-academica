@@ -278,7 +278,7 @@ export default function MetricasPainel() {
                   <div className="min-w-0 flex-1 leading-tight">
                     <strong className="block truncate text-[0.88rem] text-navy" title={m.nome}>{m.nome}</strong>
                     <span className={`block truncate text-[0.74rem] ${m.online ? "font-semibold text-[#146c3a]" : "text-tinta-suave"}`}>
-                      {m.online ? `Online ${SECOES[m.visto_onde] || "no painel"}` : `Visto ${haQuanto(m.visto_em)}`}
+                      {m.online ? `Online ${SECOES[m.visto_onde] || "no painel"}` : m.visto_em ? `Visto ${haQuanto(m.visto_em)}` : "Ainda não abriu o painel"}
                     </span>
                     <span className="block truncate text-[0.72rem] text-tinta-suave">
                       {m.ultima_presenca ? `Último check-in ${haQuanto(m.ultima_presenca)}` : "Nenhum check-in ainda"}
