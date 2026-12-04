@@ -17,19 +17,48 @@ const emLinhas = (b64) => b64.replace(/(.{76})/g, "$1\r\n");
 // O assunto é sempre codificado em UTF-8 para os acentos chegarem certos.
 const assuntoCodificado = (texto) => `=?UTF-8?B?${base64(bytes(texto))}?=`;
 
+// Versão em texto simples do HTML (os filtros de spam desconfiam de e-mail só com HTML).
+function textoSimples(html) {
+  return String(html)
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gis, "$2: $1")
+    .replace(/<(br|\/p|\/div|\/h1|\/li)[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n\s*/g, "\n\n")
+    .trim();
+}
+
 function montarMime({ para, assunto, html, imagem }) {
   const limite = `jornada-${Math.random().toString(36).slice(2)}`;
+  const alternativo = `alt-${Math.random().toString(36).slice(2)}`;
   const partes = [
     `To: ${para}`,
     `Subject: ${assuntoCodificado(assunto)}`,
     "MIME-Version: 1.0",
+    "Content-Language: pt-BR",
     `Content-Type: multipart/related; boundary="${limite}"`,
     "",
     `--${limite}`,
+    // Texto simples + HTML (multipart/alternative): melhora a entrega na caixa de entrada.
+    `Content-Type: multipart/alternative; boundary="${alternativo}"`,
+    "",
+    `--${alternativo}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    emLinhas(base64(bytes(textoSimples(html)))),
+    `--${alternativo}`,
     'Content-Type: text/html; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
     "",
     emLinhas(base64(bytes(html))),
+    `--${alternativo}--`,
   ];
   if (imagem) {
     partes.push(
