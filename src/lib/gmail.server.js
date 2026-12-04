@@ -34,10 +34,35 @@ function textoSimples(html) {
     .trim();
 }
 
-function montarMime({ para, assunto, html, imagem }) {
+// Nome que aparece como remetente (o endereço continua sendo o da conta Gmail conectada).
+const NOME_REMETENTE = "6ª Jornada Acadêmica · UNINASSAU";
+
+// Endereço da conta conectada (escopo "email"), para montar o remetente com nome e o descadastro.
+async function emailDaConta(accessToken) {
+  try {
+    const r = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${accessToken}` } });
+    if (!r.ok) return "";
+    const j = await r.json();
+    return String(j?.email || "");
+  } catch {
+    return "";
+  }
+}
+
+function montarMime({ para, assunto, html, imagem, remetente }) {
   const limite = `jornada-${Math.random().toString(36).slice(2)}`;
   const alternativo = `alt-${Math.random().toString(36).slice(2)}`;
+  const cabecalhoRemetente = remetente
+    ? [
+        // Remetente com nome reconhecível + endereço de resposta e descadastro: sinais que os provedores
+        // usam para decidir entre caixa de entrada e spam.
+        `From: ${assuntoCodificado(NOME_REMETENTE)} <${remetente}>`,
+        `Reply-To: ${remetente}`,
+        `List-Unsubscribe: <mailto:${remetente}?subject=Descadastrar>`,
+      ]
+    : [];
   const partes = [
+    ...cabecalhoRemetente,
     `To: ${para}`,
     `Subject: ${assuntoCodificado(assunto)}`,
     "MIME-Version: 1.0",
@@ -79,7 +104,8 @@ function montarMime({ para, assunto, html, imagem }) {
 export async function enviarPorGmail(base44, { para, assunto, html, imagem }) {
   const conectores = (base44.asServiceRole ?? base44).connectors;
   const { accessToken } = await conectores.getConnection("gmail");
-  const raw = base64(bytes(montarMime({ para, assunto, html, imagem })))
+  const remetente = await emailDaConta(accessToken);
+  const raw = base64(bytes(montarMime({ para, assunto, html, imagem, remetente })))
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
