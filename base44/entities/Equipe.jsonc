@@ -62,6 +62,15 @@
     "valida_monitores": {
       "description": "Permiss\u00e3o extra: valida quais monitores prestaram servi\u00e7o (libera o certificado de organiza\u00e7\u00e3o).",
       "type": "boolean"
+    },
+    "visto_em": {
+      "description": "\u00daltimo sinal de que a pessoa estava com o painel aberto (atualizado a cada ~30 s).",
+      "format": "date-time",
+      "type": "string"
+    },
+    "visto_onde": {
+      "description": "Se\u00e7\u00e3o do painel aberta no \u00faltimo sinal (ex.: inscricoes).",
+      "type": "string"
     }
   },
   "required": [
