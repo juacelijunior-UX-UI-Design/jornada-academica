@@ -52,7 +52,7 @@ export default function EnviarVideoProfessores() {
   if (data && !data.ok) return null;
 
   return (
-    <section className="jr-card mt-5 p-5">
+    <section className="jr-card p-5">
       <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
         <Film className="h-5 w-5 text-royal" aria-hidden="true" />
         Enviar vídeo tutorial aos professores
@@ -99,7 +99,7 @@ export default function EnviarVideoProfessores() {
           </ul>
         </div>
       ) : (
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <input
             ref={entrada}
             type="file"
@@ -117,7 +117,7 @@ export default function EnviarVideoProfessores() {
             {arquivo ? "Trocar vídeo" : "Escolher o vídeo"}
           </button>
           {arquivo && (
-            <span className="min-w-0 truncate text-[0.88rem] text-tinta" title={arquivo.name}>
+            <span className="min-w-0 max-w-full truncate text-[0.88rem] text-tinta sm:max-w-[14rem]" title={arquivo.name}>
               {arquivo.name} · {(arquivo.size / 1024 / 1024).toFixed(1).replace(".", ",")} MB
             </span>
           )}
