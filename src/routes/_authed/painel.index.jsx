@@ -3,6 +3,10 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  ThumbsDown,
+  ThumbsUp,
   FileText,
   LayoutDashboard,
   Mic,
@@ -59,6 +63,61 @@ function Numero({ rotulo, valor, detalhe, Icone, to, destaque }) {
       <span className="mt-3 block font-heading text-[1.9rem] font-extrabold leading-none text-navy">{valor}</span>
       <span className="mt-1.5 block text-[0.9rem] font-semibold leading-snug text-navy">{rotulo}</span>
       {detalhe && <span className="mt-0.5 block text-[0.8rem] leading-snug text-tinta-suave">{detalhe}</span>}
+    </Link>
+  );
+}
+
+// Andamento da avaliação dos trabalhos: "20/486 trabalhos já avaliados", com barra de progresso.
+function Avaliacao({ avaliados = 0, total = 0, aprovados = 0, negados = 0 }) {
+  const pct = total ? Math.round((avaliados / total) * 1000) / 10 : 0;
+  const aguardando = Math.max(0, total - avaliados);
+  const num = (v) => Number(v).toLocaleString("pt-BR");
+  return (
+    <Link
+      to="/painel/inscricoes"
+      className="jr-card group mb-3 block border-t-4 border-t-[#1f9d55] p-4 no-underline transition hover:shadow-[0_6px_18px_rgba(1,28,99,0.14)] sm:mb-4 sm:p-5"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-[#e8f6ee] text-[#166b3b]">
+            <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <span className="block font-heading text-[2rem] font-extrabold leading-none text-navy">
+              {num(avaliados)}
+              <span className="text-[1.35rem] text-tinta-suave">/{num(total)}</span>
+            </span>
+            <span className="mt-1 block text-[0.95rem] font-semibold text-navy">Trabalhos já avaliados</span>
+          </div>
+        </div>
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-[0.85rem] font-semibold">
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6ee] px-3 py-1 text-[#166b3b]">
+            <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" /> {num(aprovados)} aprovados
+          </li>
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-[#fdecee] px-3 py-1 text-[#a3122a]">
+            <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" /> {num(negados)} negados
+          </li>
+          <li className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6d9] px-3 py-1 text-[#7a5800]">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {num(aguardando)} aguardando
+          </li>
+        </ul>
+      </div>
+      <div className="mt-4 flex items-center gap-3">
+        <div
+          className="h-3 flex-1 overflow-hidden rounded-full bg-[#e3e8f4]"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={avaliados}
+          aria-label="Trabalhos avaliados"
+        >
+          <div className="flex h-full">
+            <div className="h-full bg-[#1f9d55]" style={{ width: `${total ? (aprovados / total) * 100 : 0}%` }} />
+            <div className="h-full bg-[#e40822]" style={{ width: `${total ? (negados / total) * 100 : 0}%` }} />
+          </div>
+        </div>
+        <span className="w-14 flex-none text-right text-[0.9rem] font-bold text-navy">{pct.toLocaleString("pt-BR")}%</span>
+      </div>
     </Link>
   );
 }
@@ -158,6 +217,8 @@ function VisaoGeral() {
           Perfil: {PERFIS[perfil]}
         </span>
       </PainelCabecalho>
+
+      <Avaliacao avaliados={n.avaliados ?? 0} total={n.submissoes ?? 0} aprovados={n.aprovados ?? 0} negados={n.negados ?? 0} />
 
       <section aria-label="Números do evento" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Numero
