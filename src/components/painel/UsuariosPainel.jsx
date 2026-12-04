@@ -10,6 +10,7 @@ import EquipeForm from "@/components/painel/EquipeForm";
 import EquipeLista, { ESTILO_PERFIL } from "@/components/painel/EquipeLista";
 import SolicitacoesCheckin from "@/components/painel/SolicitacoesCheckin";
 import RemoverConta from "@/components/painel/RemoverConta";
+import ConvidarSemInscricao from "@/components/painel/ConvidarSemInscricao";
 
 const ABAS = [
   { id: "pedidos", titulo: "Monitores", Icone: ScanLine },
@@ -282,6 +283,12 @@ export default function UsuariosPainel() {
               );
             })}
           </div>
+
+          {filtro === "nenhuma" && (
+            <ConvidarSemInscricao
+              total={(data.pessoas || []).filter((c) => c.conta_id && categoriasDe(c).includes("nenhuma")).length}
+            />
+          )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="m-0 text-[0.9rem] text-tinta-suave">
