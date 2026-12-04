@@ -37,11 +37,9 @@ export const metricasPainel = createServerFn({ method: "GET" })
     const { perfil } = await acessoDe(base44, context.user);
     if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores veem as métricas." };
 
-    const [inscritos, equipe, monitoresEquipe, presencas] = await Promise.all([
+    const [inscritos, equipe] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
       todos(base44.entities.Equipe.filter({ perfil: "professor" })),
-      todos(base44.entities.Equipe.filter({ perfil: "monitor" })),
-      todos(base44.entities.Presenca.list("-created_date")),
     ]);
     const agora = Date.now();
     const hoje = diaBr(new Date(agora).toISOString());
@@ -124,45 +122,6 @@ export const metricasPainel = createServerFn({ method: "GET" })
       })
       .sort((a, b) => Number(b.online) - Number(a.online) || b.avaliacoes - a.avaliacoes || a.nome.localeCompare(b.nome, "pt-BR"));
 
-    // ---- monitores: online agora e presenças (check-ins) registradas por cada um ----
-    const registros = new Map();
-    let presencasHoje = 0;
-    for (const pr of presencas) {
-      const ehHoje = diaBr(pr.created_date) === hoje;
-      if (ehHoje) presencasHoje += 1;
-      const e = minusculo(pr.registrado_por_email);
-      if (!e) continue;
-      const r = registros.get(e) || { total: 0, hoje: 0, ultima: null };
-      r.total += 1;
-      if (ehHoje) r.hoje += 1;
-      if (pr.created_date && (!r.ultima || pr.created_date > r.ultima)) r.ultima = pr.created_date;
-      registros.set(e, r);
-    }
-    const monitores = monitoresEquipe
-      .filter((m) => m.ativo !== false)
-      .map((m) => {
-        const r = registros.get(minusculo(m.email)) || { total: 0, hoje: 0, ultima: null };
-        const visto = m.visto_em ? new Date(m.visto_em).getTime() : 0;
-        return {
-          id: m.id,
-          nome: m.nome,
-          email: m.email,
-          online: Boolean(visto && agora - visto < ONLINE_MS),
-          visto_em: m.visto_em || null,
-          visto_onde: m.visto_onde || "",
-          presencas: r.total,
-          presencas_hoje: r.hoje,
-          ultima_presenca: r.ultima,
-        };
-      })
-      .sort(
-        (a, b) =>
-          Number(b.online) - Number(a.online) ||
-          b.presencas_hoje - a.presencas_hoje ||
-          b.presencas - a.presencas ||
-          a.nome.localeCompare(b.nome, "pt-BR"),
-      );
-
     const avaliados = trabalhos.filter((t) => t.avaliacao === "aprovado" || t.avaliacao === "negado").length;
     return {
       ok: true,
@@ -175,13 +134,7 @@ export const metricasPainel = createServerFn({ method: "GET" })
         hoje: (dias.get(hoje)?.submissoes || 0) + (dias.get(hoje)?.participantes || 0),
         avaliados,
         online: professores.filter((p) => p.online).length,
-        presencas: presencas.length,
-        presencas_hoje: presencasHoje,
-        monitores: monitores.length,
-        monitores_online: monitores.filter((m) => m.online).length,
-        monitores_ativos_hoje: monitores.filter((m) => m.presencas_hoje > 0).length,
       },
-      monitores,
       por_dia: porDia,
       areas: [...areas.values()].sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, "pt-BR")),
       professores,

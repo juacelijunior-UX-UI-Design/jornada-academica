@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CalendarDays, ClipboardCheck, FileText, Loader2, RefreshCw, ScanLine, Search, Table2, UserCheck, Users, Wifi } from "lucide-react";
+import { CalendarDays, ClipboardCheck, FileText, Loader2, RefreshCw, Table2, UserCheck, Users, Wifi } from "lucide-react";
 import { metricasPainel } from "@/lib/fn-metricas";
 
 // Cores (validadas para daltonismo): submissões x participantes; e situação da avaliação.
@@ -74,9 +74,6 @@ export default function MetricasPainel() {
     refetchOnWindowFocus: true,
   });
   const [tabelaDias, setTabelaDias] = useState(false);
-  const [buscaMonitor, setBuscaMonitor] = useState("");
-  const [todosMonitores, setTodosMonitores] = useState(false);
-  const [verMonitores, setVerMonitores] = useState(false);
 
   const porDia = useMemo(() => data?.por_dia || [], [data]);
   const areas = data?.areas || [];
@@ -93,11 +90,6 @@ export default function MetricasPainel() {
   const t = data.totais;
   const online = data.professores.filter((p) => p.online);
   const alturaAreas = Math.max(220, areas.length * 34 + 60);
-  const semAcento = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const monitores = (data.monitores || []).filter((m) => !buscaMonitor.trim() || semAcento(`${m.nome} ${m.email}`).includes(semAcento(buscaMonitor.trim())));
-  const maxHoje = Math.max(1, ...(data.monitores || []).map((m) => m.presencas_hoje));
-  const LIMITE = 18;
-  const monitoresVisiveis = todosMonitores || buscaMonitor.trim() ? monitores : monitores.slice(0, LIMITE);
 
   return (
     <div className="min-w-0 space-y-5">
@@ -227,108 +219,6 @@ export default function MetricasPainel() {
           </div>
         </section>
       </div>
-
-      {/* Monitores: presenças registradas */}
-      <section className="jr-card min-w-0 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
-              <ScanLine className="h-5 w-5 text-royal" aria-hidden="true" />
-              Monitores: presenças registradas
-            </h2>
-            <p className="jr-legenda mt-0.5">Check-ins feitos por cada monitor hoje e no total. Online = painel aberto nos últimos 2 minutos.</p>
-          </div>
-          {verMonitores && (
-          <label className="relative w-full sm:w-72">
-            <span className="sr-only">Buscar monitor</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-suave" aria-hidden="true" />
-            <input
-              type="search"
-              value={buscaMonitor}
-              onChange={(e) => setBuscaMonitor(e.target.value)}
-              placeholder="Buscar monitor"
-              className="jr-input !min-h-10 pl-9"
-            />
-          </label>
-          )}
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { rotulo: "Presenças hoje", valor: t.presencas_hoje },
-            { rotulo: "Presenças no total", valor: t.presencas },
-            { rotulo: "Monitores online", valor: `${num(t.monitores_online)}/${num(t.monitores)}` },
-            { rotulo: "Registraram hoje", valor: `${num(t.monitores_ativos_hoje)}/${num(t.monitores)}` },
-          ].map((k) => (
-            <div key={k.rotulo} className="rounded-xl bg-fundo px-3 py-2.5">
-              <span className="block font-heading text-[1.35rem] font-extrabold leading-none text-navy">{typeof k.valor === "number" ? num(k.valor) : k.valor}</span>
-              <span className="mt-1 block text-[0.78rem] font-semibold text-tinta-suave">{k.rotulo}</span>
-            </div>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setVerMonitores((v) => !v);
-            setBuscaMonitor("");
-            setTodosMonitores(false);
-          }}
-          aria-expanded={verMonitores}
-          className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-navy px-4 text-[0.9rem] font-bold text-white hover:bg-royal"
-        >
-          <Users className="h-4 w-4" aria-hidden="true" />
-          {verMonitores ? "Esconder monitores" : "Ver monitores e quem está online"}
-          {!verMonitores && t.monitores_online > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[0.75rem]">
-              <span className="h-2 w-2 rounded-full bg-[#3ccb7f]" aria-hidden="true" />
-              {num(t.monitores_online)} online
-            </span>
-          )}
-        </button>
-
-        {!verMonitores ? null : monitores.length === 0 ? (
-          <p className="mt-4 text-tinta-suave">Nenhum monitor encontrado.</p>
-        ) : (
-          <ul className="m-0 mt-4 grid list-none gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">
-            {monitoresVisiveis.map((m) => (
-              <li key={m.id} className={`min-w-0 rounded-xl border p-3 ${m.online ? "border-[#1f9d55] bg-[#f1faf4]" : "border-linea"}`}>
-                <div className="flex items-center gap-3">
-                  <span className="relative flex-none">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-navy font-heading text-[0.72rem] font-extrabold text-amarelo">{iniciais(m.nome)}</span>
-                    <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white ${m.online ? "bg-[#1f9d55]" : "bg-[#c9d1e4]"}`} aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1 leading-tight">
-                    <strong className="block truncate text-[0.88rem] text-navy" title={m.nome}>{m.nome}</strong>
-                    <span className={`block truncate text-[0.74rem] ${m.online ? "font-semibold text-[#146c3a]" : "text-tinta-suave"}`}>
-                      {m.online ? `Online ${SECOES[m.visto_onde] || "no painel"}` : m.visto_em ? `Visto ${haQuanto(m.visto_em)}` : "Ainda não abriu o painel"}
-                    </span>
-                    <span className="block truncate text-[0.72rem] text-tinta-suave">
-                      {m.ultima_presenca ? `Último check-in ${haQuanto(m.ultima_presenca)}` : "Nenhum check-in ainda"}
-                    </span>
-                  </div>
-                  <div className="flex-none text-right leading-tight">
-                    <span className="block font-heading text-[1.15rem] font-extrabold text-navy">{num(m.presencas_hoje)}</span>
-                    <span className="block text-[0.7rem] text-tinta-suave">hoje · {num(m.presencas)} total</span>
-                  </div>
-                </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#e3e8f4]" aria-hidden="true">
-                  <div className="h-full rounded-full bg-royal transition-[width] duration-500" style={{ width: `${(m.presencas_hoje / maxHoje) * 100}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-        {verMonitores && !buscaMonitor.trim() && monitores.length > LIMITE && (
-          <button
-            type="button"
-            onClick={() => setTodosMonitores((v) => !v)}
-            className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-linea px-4 text-[0.88rem] font-semibold text-royal hover:bg-fundo"
-          >
-            {todosMonitores ? "Mostrar menos" : `Ver todos os ${num(monitores.length)} monitores`}
-          </button>
-        )}
-      </section>
     </div>
   );
 }
