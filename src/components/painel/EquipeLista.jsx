@@ -34,6 +34,15 @@ export const ESTILO_PERFIL = {
   },
 };
 
+// Cor de cada chip do filtro: colorido quando livre, em cor cheia quando selecionado.
+const COR_CHIP = {
+  todos: { claro: "border-[#b7c8f0] bg-[#e9effc] text-[#011c63] hover:bg-[#dbe5fb]", solido: "bg-navy text-white" },
+  administrador: { claro: "border-[#d9c8ff] bg-[#f3edff] text-[#5b2fbf] hover:bg-[#e9dfff]", solido: "bg-[#5b2fbf] text-white" },
+  suporte: { claro: "border-[#b7c8f0] bg-[#e9effc] text-[#0040ce] hover:bg-[#dbe5fb]", solido: "bg-[#0040ce] text-white" },
+  professor: { claro: "border-[#a8dcbc] bg-[#e8f6ee] text-[#166b3b] hover:bg-[#d6efe0]", solido: "bg-[#1e8e4e] text-white" },
+  monitor: { claro: "border-[#f3d27a] bg-[#fff6d9] text-[#7a5800] hover:bg-[#ffefc2]", solido: "bg-[#b45309] text-white" },
+};
+
 function SeletorPerfil({ membro: m, salvando, onMudar }) {
   const estilo = ESTILO_PERFIL[m.perfil] || ESTILO_PERFIL.monitor;
   const { Icone } = estilo;
@@ -174,14 +183,12 @@ export default function EquipeLista({ membros, onAtualizar }) {
             onClick={() => setFiltro(id)}
             aria-pressed={ativo}
             className={`jr-selo w-full min-w-0 gap-1.5 px-2 text-[0.78rem] ${
-              ativo
-                ? "bg-navy text-white"
-                : "border-linea bg-white text-tinta-suave hover:border-royal hover:text-navy"
+              ativo ? `${COR_CHIP[id].solido} shadow-sm` : COR_CHIP[id].claro
             }`}
           >
             {Icone && <Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />}
             <span className="min-w-0 truncate">{rotulo}</span>
-            <span className={`flex-none text-[0.72rem] font-bold ${ativo ? "text-amarelo" : "text-tinta-suave"}`}>{total}</span>
+            <span className="flex-none text-[0.72rem] font-bold opacity-80">{total}</span>
           </button>
         );
       })}
