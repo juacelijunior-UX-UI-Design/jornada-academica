@@ -124,6 +124,8 @@ export const enviarVideoProfessores = createServerFn({ method: "POST" })
         enviado = false;
       }
       resultado.push({ nome: p.nome, email: p.email, enviado });
+      // Pequena pausa entre os envios: rajadas de e-mail idênticos chamam a atenção dos filtros de spam.
+      await new Promise((ok) => setTimeout(ok, 800));
     }
     return { ok: true, resultado, enviados: resultado.filter((r) => r.enviado).length, total: resultado.length };
   });
