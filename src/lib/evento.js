@@ -184,6 +184,9 @@ export const EQUIPES = [
 
 export const EDITAL = "/assets/edital-vi-jornada-academica-2026.pdf";
 
+// Prazo final para os professores avaliarem os trabalhos (até 23:59, horário de Brasília).
+export const PRAZO_AVALIACAO = "2026-12-07";
+
 // Medidas do banner impresso.
 export const BANNER_DIMENSOES = "120 cm de altura × 90 cm de largura";
 
