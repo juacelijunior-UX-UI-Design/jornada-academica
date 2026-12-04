@@ -30,7 +30,7 @@ function Etiquetas({ aprovados, negados, aguardando }) {
         <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" /> {num(aprovados)} aprovados
       </li>
       <li className="inline-flex items-center gap-1.5 rounded-full bg-[#fdecee] px-3 py-1 text-[#a3122a]">
-        <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" /> {num(negados)} recusados
+        <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" /> {num(negados)} negados
       </li>
       <li className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6d9] px-3 py-1 text-[#7a5800]">
         <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {num(aguardando)} aguardando
@@ -113,7 +113,7 @@ export default function AvaliacaoIndicador({ inicial }) {
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
               { rotulo: "Aprovados", valor: t.aprovados, Icone: ThumbsUp, cor: "bg-[#e8f6ee] text-[#166b3b]" },
-              { rotulo: "Recusados", valor: t.negados, Icone: ThumbsDown, cor: "bg-[#fdecee] text-[#a3122a]" },
+              { rotulo: "Negados", valor: t.negados, Icone: ThumbsDown, cor: "bg-[#fdecee] text-[#a3122a]" },
               { rotulo: "Aguardando", valor: t.aguardando, Icone: Clock, cor: "bg-[#fff6d9] text-[#7a5800]" },
             ].map(({ rotulo, valor, Icone, cor }) => (
               <div key={rotulo} className={`rounded-xl p-3 sm:p-4 ${cor}`}>
@@ -143,7 +143,7 @@ export default function AvaliacaoIndicador({ inicial }) {
                   </div>
                   <p className="m-0 mt-1.5 text-[0.82rem] text-tinta-suave">
                     <span className="font-semibold text-[#166b3b]">{num(a.aprovados)} aprovados</span> ·{" "}
-                    <span className="font-semibold text-[#a3122a]">{num(a.negados)} recusados</span> ·{" "}
+                    <span className="font-semibold text-[#a3122a]">{num(a.negados)} negados</span> ·{" "}
                     <span className="font-semibold text-[#7a5800]">{num(a.aguardando)} aguardando</span>
                   </p>
                 </li>
