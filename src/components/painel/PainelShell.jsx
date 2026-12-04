@@ -48,7 +48,7 @@ export default function PainelShell({ children }) {
             <button
               type="button"
               onClick={() => logout()}
-              className="inline-flex min-h-10 flex-none items-center gap-2 rounded-lg border-2 border-white/60 px-2.5 font-semibold text-white transition hover:bg-white hover:text-navy sm:px-3"
+              className="jr-botao flex-none border-white/60 bg-transparent px-2.5 text-white hover:bg-white hover:text-navy sm:px-3"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sair

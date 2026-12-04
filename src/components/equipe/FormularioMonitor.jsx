@@ -126,14 +126,14 @@ export default function FormularioMonitor() {
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
           <Link
             to="/checkin"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-royal px-4 font-semibold text-white no-underline hover:bg-navy"
+            className="jr-botao jr-botao-primario no-underline"
           >
             <ScanLine className="h-4 w-4" aria-hidden="true" />
             Ir para o Check-in
           </Link>
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-navy px-4 font-semibold text-navy no-underline hover:bg-navy hover:text-white"
+            className="jr-botao jr-botao-contorno no-underline"
           >
             Voltar ao início
           </Link>
@@ -239,7 +239,7 @@ export default function FormularioMonitor() {
         <button
           type="submit"
           disabled={enviando}
-          className="mt-6 inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-6 py-3 text-[1.05rem] font-bold text-navy transition hover:-translate-y-0.5 hover:bg-[#e8b800] disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b] disabled:hover:translate-y-0"
+          className="jr-botao jr-botao-cta mt-6 w-full"
         >
           {enviando ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Send className="h-5 w-5" aria-hidden="true" />}
           {enviando ? "Enviando..." : "Enviar inscrição"}

@@ -51,7 +51,7 @@ export default function Coautores({ coautores = [], setCoautores, erro }) {
         type="button"
         onClick={adicionar}
         disabled={cheio}
-        className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-navy bg-white px-4 font-semibold text-navy transition hover:bg-navy hover:text-white disabled:cursor-not-allowed disabled:border-linea disabled:bg-transparent disabled:text-tinta-suave"
+        className="jr-botao jr-botao-contorno mt-4"
       >
         <UserPlus className="h-4 w-4" aria-hidden="true" />
         {cheio ? `Limite de ${MAX_COAUTORES} co-autores atingido` : "Adicionar co-autor"}

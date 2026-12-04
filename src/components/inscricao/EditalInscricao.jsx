@@ -2,10 +2,8 @@ import { Download, Eye, FileText, Presentation, ScrollText } from "lucide-react"
 import { BANNER_DIMENSOES, EDITAL, MODELOS } from "@/lib/evento";
 import CartaoFaixa from "@/components/painel/CartaoFaixa";
 
-const botao =
-  "inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 font-semibold no-underline transition";
-const botaoModelo =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-navy bg-white px-3 text-[0.85rem] font-semibold text-navy no-underline transition hover:bg-navy hover:text-white";
+const botao = "jr-botao w-full no-underline";
+const botaoModelo = "jr-botao jr-botao-contorno px-3 no-underline";
 
 const DATAS = [
   { quando: "16 a 30/11/2026", oque: "Inscrições" },

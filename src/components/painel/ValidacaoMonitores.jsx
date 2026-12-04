@@ -3,20 +3,21 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Award, Check, CheckCheck, Clock, Info, Loader2, RotateCcw, Search, ScanLine, Users, X } from "lucide-react";
 import { toast } from "sonner";
+import SeloStatus from "@/components/SeloStatus";
 import { decidirServicoMonitor, listarServicoMonitores } from "@/lib/fn-monitores";
 import { CARGA_HORARIA_ORGANIZACAO } from "@/lib/perfis";
 
 const FILTROS = [
   { id: "todos", rotulo: "Todos", Icone: Users, cor: "bg-navy text-white", anel: "ring-navy" },
-  { id: "pendente", rotulo: "A validar", Icone: Clock, cor: "bg-[#fff3c4] text-[#7a5a00]", anel: "ring-[#e8b800]" },
-  { id: "aprovado", rotulo: "Prestaram serviço", Icone: Check, cor: "bg-[#dff5e7] text-[#146c3a]", anel: "ring-[#1f9d55]" },
-  { id: "recusado", rotulo: "Não prestaram", Icone: X, cor: "bg-[#fde3e6] text-[#a3122a]", anel: "ring-[#e40822]" },
+  { id: "pendente", rotulo: "A validar", Icone: Clock, cor: "bg-[#7a5800] text-white", anel: "ring-[#7a5800]" },
+  { id: "aprovado", rotulo: "Prestaram serviço", Icone: Check, cor: "bg-[#166b3b] text-white", anel: "ring-[#166b3b]" },
+  { id: "recusado", rotulo: "Não prestaram", Icone: X, cor: "bg-[#c81d28] text-white", anel: "ring-[#c81d28]" },
 ];
 
 const SELO = {
-  pendente: { texto: "A validar", classe: "bg-[#fff3c4] text-[#7a5a00]" },
-  aprovado: { texto: "Prestou serviço", classe: "bg-[#dff5e7] text-[#146c3a]" },
-  recusado: { texto: "Não prestou", classe: "bg-[#fde3e6] text-[#a3122a]" },
+  pendente: { texto: "A validar", situacao: "pendente" },
+  aprovado: { texto: "Prestou serviço", situacao: "aprovado" },
+  recusado: { texto: "Não prestou", situacao: "negado" },
 };
 
 const sem = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -154,7 +155,7 @@ export default function ValidacaoMonitores() {
         </div>
         {pendentesVisiveis.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-linea px-3 text-[0.9rem] font-semibold text-tinta">
+            <label className="jr-botao jr-botao-contorno cursor-pointer">
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-[#0040ce]"
@@ -167,7 +168,7 @@ export default function ValidacaoMonitores() {
               type="button"
               disabled={!selecionados.size || salvando}
               onClick={() => aplicar([...selecionados], "aprovado")}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1f9d55] px-4 text-[0.92rem] font-semibold text-white transition hover:bg-[#178246] disabled:cursor-not-allowed disabled:opacity-50"
+              className="jr-botao jr-botao-sucesso"
             >
               {salvando === "lote" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4" />}
               Confirmar selecionados{selecionados.size ? ` (${selecionados.size})` : ""}
@@ -205,7 +206,7 @@ export default function ValidacaoMonitores() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <strong className="font-heading text-[1rem] leading-snug text-navy">{m.nome}</strong>
-                      <span className={`jr-selo font-bold ${selo.classe}`}>{selo.texto}</span>
+                      <SeloStatus situacao={selo.situacao} texto={selo.texto} className="font-bold" />
                     </div>
                   </div>
                   <span
@@ -246,7 +247,7 @@ export default function ValidacaoMonitores() {
                         type="button"
                         disabled={ocupado}
                         onClick={() => aplicar([m.id], "aprovado")}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#1f9d55] font-semibold text-white hover:bg-[#178246] disabled:opacity-50"
+                        className="jr-botao jr-botao-sucesso w-full"
                       >
                         {salvando === m.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                         Prestou serviço
@@ -255,7 +256,7 @@ export default function ValidacaoMonitores() {
                         type="button"
                         disabled={ocupado}
                         onClick={() => aplicar([m.id], "recusado")}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border-2 border-[#e40822] font-semibold text-[#c10a20] hover:bg-[#fde3e6] disabled:opacity-50"
+                        className="jr-botao jr-botao-perigo w-full"
                       >
                         <X className="h-4 w-4" />
                         Não prestou
@@ -267,7 +268,7 @@ export default function ValidacaoMonitores() {
                         type="button"
                         disabled={ocupado}
                         onClick={() => aplicar([m.id], "pendente")}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-linea px-3 text-[0.86rem] font-semibold text-tinta hover:bg-fundo disabled:opacity-50"
+                        className="jr-botao jr-botao-contorno w-full"
                       >
                         {salvando === m.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
                         Desfazer

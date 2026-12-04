@@ -87,7 +87,7 @@ export default function ExcluirInscrito({ inscrito: i, onFechar, onExcluido }) {
             type="button"
             onClick={onFechar}
             disabled={apagando}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-linea bg-white px-4 font-semibold text-navy hover:bg-fundo disabled:opacity-60"
+            className="jr-botao jr-botao-contorno"
           >
             Cancelar
           </button>
@@ -95,7 +95,7 @@ export default function ExcluirInscrito({ inscrito: i, onFechar, onExcluido }) {
             type="button"
             onClick={confirmar}
             disabled={!liberado || apagando}
-            className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#c81d28] px-4 font-semibold text-white hover:bg-[#a3141e] disabled:cursor-not-allowed disabled:opacity-50"
+            className="jr-botao bg-[#c81d28] text-white hover:bg-[#a3141e]"
           >
             {apagando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
             {apagando ? "Excluindo..." : "Sim, excluir"}

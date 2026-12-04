@@ -88,7 +88,7 @@ export default function IngressoCard({ ingresso }) {
           <a
             href={imagem}
             download="qrcode-ingresso-jornada.png"
-            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-royal px-5 font-semibold text-white no-underline transition hover:bg-navy"
+            className="jr-botao jr-botao-primario mt-4 w-full no-underline"
           >
             <Download className="h-5 w-5" aria-hidden="true" />
             Baixar QR Code

@@ -90,7 +90,7 @@ export default function EmissaoCard({ admin, onAtualizar }) {
           type="button"
           onClick={() => executar(true)}
           disabled={Boolean(emAndamento)}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-royal px-4 font-semibold text-royal transition hover:bg-royal hover:text-white disabled:opacity-60"
+          className="jr-botao jr-botao-contorno"
         >
           {emAndamento === "simular" ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileText className="h-5 w-5" />}
           Simular
@@ -99,7 +99,7 @@ export default function EmissaoCard({ admin, onAtualizar }) {
           type="button"
           onClick={() => executar(false)}
           disabled={Boolean(emAndamento) || elegiveis === 0 || !liberado}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-royal px-4 font-semibold text-white transition hover:bg-navy disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b]"
+          className="jr-botao jr-botao-primario"
         >
           {emAndamento === "emitir" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
           Emitir certificados

@@ -163,7 +163,7 @@ export default function FormularioParticipante({ aberta = true, motivo = "" }) {
             <span className="text-[0.82rem] text-tinta-suave">Entre com o mesmo e-mail da inscrição para ver o QR Code.</span>
             <Link
               to="/minha-inscricao"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-royal px-4 text-[0.92rem] font-semibold text-white no-underline transition hover:bg-navy"
+              className="jr-botao jr-botao-primario no-underline"
             >
               Ir para Minha inscrição
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -181,7 +181,7 @@ export default function FormularioParticipante({ aberta = true, motivo = "" }) {
           <button
             type="button"
             onClick={entrarComGoogle}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-lg border-[1.5px] border-linea bg-white px-4 font-semibold text-tinta transition hover:border-royal hover:bg-fundo"
+            className="jr-botao jr-botao-contorno w-full"
           >
             <GoogleIcon className="h-5 w-5" />
             Inscrever-se com o Google
@@ -257,7 +257,7 @@ export default function FormularioParticipante({ aberta = true, motivo = "" }) {
         <button
           type="submit"
           disabled={enviando || !aberta}
-          className="mt-6 inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-6 py-3 text-[1.05rem] font-bold text-navy transition hover:-translate-y-0.5 hover:bg-[#e8b800] disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b] disabled:hover:translate-y-0"
+          className="jr-botao jr-botao-cta mt-6 w-full"
         >
           {enviando ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />

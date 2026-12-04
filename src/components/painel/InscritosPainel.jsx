@@ -5,6 +5,7 @@ import { Check, Eye, FileText, Filter, Loader2, Pencil, Presentation, Search, Se
 import { toast } from "sonner";
 import { avaliarSubmissao, idsPorCpf, listarInscritos, marcarApresentacao } from "@/lib/fn-equipe";
 import AvaliacaoSubmissao, { SITUACOES_AVALIACAO, SeloAvaliacao as SeloAvaliacaoLeitura } from "@/components/painel/AvaliacaoSubmissao";
+import SeloStatus from "@/components/SeloStatus";
 import InscritoEditor from "@/components/painel/InscritoEditor";
 import ExcluirInscrito from "@/components/painel/ExcluirInscrito";
 import PrazoAvaliacao from "@/components/painel/PrazoAvaliacao";
@@ -26,13 +27,10 @@ const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 // Situação do certificado: apto com 20 h (apresentou) ou 4 h (participante / não apresentou).
 function SeloSituacao({ i }) {
   return (
-    <span
-      className={`jr-selo ${
-        i.elegivel ? "bg-[#e8f6ee] text-[#166b3b]" : "bg-[#eef1f8] text-tinta-suave"
-      }`}
-    >
-      {i.elegivel ? `Apto · ${i.horas_certificado} h` : "Presença pendente"}
-    </span>
+    <SeloStatus
+      situacao={i.elegivel ? "aprovado" : "neutro"}
+      texto={i.elegivel ? `Apto · ${i.horas_certificado} h` : "Presença pendente"}
+    />
   );
 }
 
@@ -47,10 +45,10 @@ function BotaoApresentou({ i, ocupado, onAlternar }) {
       title={bloqueado ? "Trabalho negado na avaliação: aprove antes de marcar a apresentação." : undefined}
       aria-pressed={i.apresentou}
       aria-label={`${i.apresentou ? "Desmarcar" : "Marcar"} apresentação de ${i.nome}`}
-      className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[0.9rem] font-semibold transition disabled:opacity-60 ${
+      className={`jr-botao px-3 ${
         i.apresentou
           ? "border-[#1e8e4e] bg-[#e8f6ee] text-[#166b3b] hover:bg-[#d6efe0]"
-          : "border-linea text-navy hover:bg-fundo"
+          : "jr-botao-contorno"
       }`}
     >
       {ocupado ? (
@@ -71,9 +69,7 @@ function BotaoAcao({ onClick, Icone, children, rotulo, destaque = false }) {
       type="button"
       onClick={onClick}
       aria-label={rotulo}
-      className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-[0.9rem] font-semibold transition ${
-        destaque ? "border-navy bg-navy text-white hover:bg-royal" : "border-linea text-royal hover:bg-fundo"
-      }`}
+      className={`jr-botao px-3 ${destaque ? "jr-botao-primario" : "jr-botao-contorno"}`}
     >
       <Icone className="h-4 w-4" aria-hidden="true" />
       {children}
@@ -87,7 +83,7 @@ function BotaoExcluir({ onClick, nome }) {
       type="button"
       onClick={onClick}
       aria-label={`Excluir inscrição de ${nome}`}
-      className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#f3b7bd] px-3 text-[0.9rem] font-semibold text-[#c81d28] transition hover:bg-[#fdecee]"
+      className="jr-botao jr-botao-perigo px-3"
     >
       <Trash2 className="h-4 w-4" aria-hidden="true" />
       Excluir

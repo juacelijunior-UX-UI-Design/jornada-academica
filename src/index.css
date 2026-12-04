@@ -135,6 +135,43 @@
     @apply inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-3 text-center text-[0.8rem] font-semibold leading-none;
   }
 
+  /* Botões: um padrão único em todo o sistema (mesma altura, raio, fonte e cores). */
+  .jr-botao {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent px-4 text-[0.95rem] font-semibold leading-none transition;
+  }
+
+  .jr-botao:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  .jr-botao-primario {
+    @apply bg-navy text-white hover:bg-royal;
+  }
+
+  .jr-botao-cta {
+    @apply bg-amarelo text-navy hover:bg-[#e8b800];
+  }
+
+  .jr-botao-contorno {
+    @apply border-linea bg-white text-navy hover:bg-fundo;
+  }
+
+  .jr-botao-sucesso {
+    @apply bg-[#1e8e4e] text-white hover:bg-[#166b3b];
+  }
+
+  .jr-botao-perigo {
+    @apply border-[#f3b7bd] bg-white text-vermelho-texto hover:bg-[#fdecee];
+  }
+
+  .jr-botao-icone {
+    @apply inline-flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-linea bg-white text-navy transition hover:bg-fundo;
+  }
+
+  .jr-botao-icone:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
   .filete::after {
     content: "";
     display: block;

@@ -69,7 +69,7 @@ export default function EquipeForm({ onSalvo }) {
           <button
             type="submit"
             disabled={salvando}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-royal px-6 font-semibold text-white transition hover:bg-navy disabled:opacity-60"
+            className="jr-botao jr-botao-primario w-full"
           >
             {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
             Convidar

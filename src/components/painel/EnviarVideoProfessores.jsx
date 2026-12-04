@@ -147,7 +147,7 @@ export default function EnviarVideoProfessores({ className = "" }) {
             type="button"
             onClick={() => entrada.current?.click()}
             disabled={ocupado}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-royal px-4 font-semibold text-royal hover:bg-[#f5f8ff] disabled:opacity-60"
+            className="jr-botao jr-botao-contorno"
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
             {arquivo ? "Trocar vídeo" : "Escolher o vídeo"}
@@ -161,7 +161,7 @@ export default function EnviarVideoProfessores({ className = "" }) {
             type="button"
             onClick={disparar}
             disabled={!arquivo || ocupado || !professores.length}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amarelo px-5 font-bold text-navy hover:bg-[#e8b800] disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b] sm:ml-auto"
+            className="jr-botao jr-botao-cta px-5 sm:ml-auto"
           >
             {ocupado ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
             {ocupado ? etapa : `Enviar para ${professores.length} professor(es)`}

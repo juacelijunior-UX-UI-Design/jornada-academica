@@ -265,7 +265,7 @@ export default function FormularioInscricao({ aberta, motivo }) {
           <button
             type="submit"
             disabled={enviando || !aberta}
-            className="mt-6 inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-6 py-3 text-[1.05rem] font-bold text-navy transition hover:-translate-y-0.5 hover:bg-[#e8b800] disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b] disabled:hover:translate-y-0"
+            className="jr-botao jr-botao-cta mt-6 w-full"
           >
             {enviando ? (
               <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />

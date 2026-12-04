@@ -426,7 +426,7 @@ export default function ChamadaPainel() {
               <button
                 type="button"
                 onClick={() => setSelecionados(new Set())}
-                className="inline-flex min-h-11 items-center rounded-lg border-2 border-white/60 px-4 font-semibold text-white hover:bg-white/10"
+                className="jr-botao border-white/60 bg-transparent text-white hover:bg-white/10"
               >
                 Limpar
               </button>
@@ -434,7 +434,7 @@ export default function ChamadaPainel() {
                 type="button"
                 onClick={salvar}
                 disabled={salvando}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-amarelo px-5 font-bold text-navy hover:bg-[#e8b800] disabled:opacity-70"
+                className="jr-botao jr-botao-cta px-5"
               >
                 {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
                 {salvando ? "Registrando…" : "Registrar presença"}

@@ -247,7 +247,7 @@ export default function ConsultaCertificado() {
         <button
           type="submit"
           disabled={enviando}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-6 py-3 font-semibold text-navy transition hover:bg-[#e8b800] disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b]"
+          className="jr-botao jr-botao-cta w-full"
         >
           {enviando ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
@@ -275,7 +275,7 @@ export default function ConsultaCertificado() {
                 <button
                   type="button"
                   onClick={() => setMostrarDocumento((v) => !v)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-royal px-5 font-semibold text-royal hover:bg-royal hover:text-white"
+                  className="jr-botao jr-botao-contorno px-5"
                 >
                   <FileText className="h-5 w-5" aria-hidden="true" />
                   {mostrarDocumento ? "Ocultar certificado" : "Ver certificado"}
@@ -284,7 +284,7 @@ export default function ConsultaCertificado() {
                   type="button"
                   onClick={() => setMostrarDocumento(true)}
                   disabled={gerando}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-royal px-5 font-semibold text-white hover:bg-navy disabled:opacity-60"
+                  className="jr-botao jr-botao-primario px-5"
                 >
                   {gerando ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -364,7 +364,7 @@ export default function ConsultaCertificado() {
               type="button"
               onClick={baixarPdf}
               disabled={gerando}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-royal px-5 font-semibold text-white hover:bg-navy disabled:opacity-60"
+              className="jr-botao jr-botao-primario px-5"
             >
               {gerando ? (
                 <Loader2 className="h-5 w-5 animate-spin" />

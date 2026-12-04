@@ -48,7 +48,7 @@ export default function ConvidarSemInscricao({ total = 0 }) {
             type="button"
             onClick={enviar}
             disabled={enviando || !total}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 font-semibold text-white hover:bg-royal disabled:opacity-60 sm:w-auto"
+            className="jr-botao jr-botao-primario w-full sm:w-auto"
           >
             {enviando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mail className="h-4 w-4" aria-hidden="true" />}
             {enviando ? "Enviando os e-mails…" : `Enviar convite para ${total}`}

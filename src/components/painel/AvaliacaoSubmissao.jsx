@@ -1,21 +1,17 @@
 import { useState } from "react";
-import { CheckCircle2, Clock, Loader2, RotateCcw, ThumbsDown, ThumbsUp, XCircle } from "lucide-react";
+import { Loader2, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import SeloStatus from "@/components/SeloStatus";
 
 export const SITUACOES_AVALIACAO = {
-  pendente: { texto: "Aguardando avaliação", curto: "Aguardando", Icone: Clock, classe: "bg-[#fff6d9] text-[#7a5800]" },
-  aprovado: { texto: "Aprovado", curto: "Aprovado", Icone: CheckCircle2, classe: "bg-[#e8f6ee] text-[#166b3b]" },
-  negado: { texto: "Negado", curto: "Negado", Icone: XCircle, classe: "bg-[#fdecee] text-[#c81d28]" },
+  pendente: { texto: "Aguardando avaliação", curto: "Aguardando", situacao: "pendente" },
+  aprovado: { texto: "Aprovado", curto: "Aprovado", situacao: "aprovado" },
+  negado: { texto: "Negado", curto: "Negado", situacao: "negado" },
 };
 
 export function SeloAvaliacao({ avaliacao }) {
   const s = SITUACOES_AVALIACAO[avaliacao] || SITUACOES_AVALIACAO.pendente;
-  return (
-    <span className={`jr-selo ${s.classe}`}>
-      <s.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
-      {s.texto}
-    </span>
-  );
+  return <SeloStatus situacao={s.situacao} texto={s.texto} />;
 }
 
 // Janela para negar, com justificativa opcional.
@@ -47,7 +43,7 @@ function DialogoNegar({ inscrito, onConfirmar, onFechar, ocupado }) {
             type="button"
             onClick={onFechar}
             disabled={ocupado}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-linea bg-white px-4 font-semibold text-navy hover:bg-fundo disabled:opacity-60"
+            className="jr-botao jr-botao-contorno"
           >
             Cancelar
           </button>
@@ -55,7 +51,7 @@ function DialogoNegar({ inscrito, onConfirmar, onFechar, ocupado }) {
             type="button"
             onClick={() => onConfirmar(motivo)}
             disabled={ocupado}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#c81d28] px-4 font-semibold text-white hover:bg-[#a3141e] disabled:opacity-60"
+            className="jr-botao bg-[#c81d28] text-white hover:bg-[#a3141e]"
           >
             {ocupado ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ThumbsDown className="h-4 w-4" aria-hidden="true" />}
             Confirmar negação
@@ -99,7 +95,7 @@ export default function AvaliacaoSubmissao({ inscrito: i, ocupado, onAvaliar, em
             onClick={() => avaliar("aprovado")}
             disabled={ocupado}
             aria-label={`Aprovar submissão de ${i.nome}`}
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1e8e4e] px-3 text-[0.9rem] font-semibold text-white hover:bg-[#166b3b] disabled:opacity-60"
+            className="jr-botao jr-botao-sucesso px-3"
           >
             {ocupado ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ThumbsUp className="h-4 w-4" aria-hidden="true" />}
             Aprovar
@@ -109,7 +105,7 @@ export default function AvaliacaoSubmissao({ inscrito: i, ocupado, onAvaliar, em
             onClick={() => setNegando(true)}
             disabled={ocupado}
             aria-label={`Negar submissão de ${i.nome}`}
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#e40822] bg-white px-3 text-[0.9rem] font-semibold text-[#c81d28] hover:bg-[#fdecee] disabled:opacity-60"
+            className="jr-botao jr-botao-perigo px-3"
           >
             <ThumbsDown className="h-4 w-4" aria-hidden="true" />
             Negar

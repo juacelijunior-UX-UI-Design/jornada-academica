@@ -85,7 +85,7 @@ export default function InscritoEditor({ inscrito, onFechar, onSalvo }) {
             <button
               type="submit"
               disabled={salvando}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-royal px-5 font-semibold text-white hover:bg-navy disabled:opacity-60"
+              className="jr-botao jr-botao-primario px-5"
             >
               {salvando && <Loader2 className="h-4 w-4 animate-spin" />}
               Salvar alterações

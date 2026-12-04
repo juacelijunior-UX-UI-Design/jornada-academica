@@ -116,9 +116,7 @@ export default function CheckinPainel() {
             <button
               type="button"
               onClick={() => setCamera((v) => !v)}
-              className={`mt-auto inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 font-semibold transition ${
-                camera ? "border-2 border-navy bg-white text-navy hover:bg-fundo" : "bg-royal text-white hover:bg-navy"
-              }`}
+              className={`jr-botao mt-auto w-full px-5 ${camera ? "jr-botao-contorno" : "jr-botao-primario"}`}
             >
               {camera ? <CameraOff className="h-5 w-5" /> : <Camera className="h-5 w-5" />}
               {camera
@@ -163,7 +161,7 @@ export default function CheckinPainel() {
             <button
               type="submit"
               disabled={enviando}
-              className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-5 font-semibold text-navy hover:bg-[#e8b800] disabled:opacity-60"
+              className="jr-botao jr-botao-cta mt-3 w-full"
             >
               {enviando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <UserCheck className="h-4 w-4" aria-hidden="true" />}
               Registrar presença

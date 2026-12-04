@@ -83,7 +83,7 @@ export default function ValidarCodigo({ inicial }) {
         <button
           type="submit"
           disabled={carregando}
-          className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-6 py-3 font-semibold text-navy hover:bg-[#e8b800] disabled:opacity-60"
+          className="jr-botao jr-botao-cta mt-4 w-full"
         >
           {carregando ? (
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />

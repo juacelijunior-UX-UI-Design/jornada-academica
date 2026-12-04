@@ -47,7 +47,7 @@ function Entrar() {
         onClick={() =>
           signInWithProvider("google", VOLTA).catch((e) => setErro(e?.message || "Não foi possível entrar com o Google."))
         }
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-lg border-[1.5px] border-linea bg-white px-4 font-semibold text-tinta transition hover:border-royal hover:bg-fundo"
+        className="jr-botao jr-botao-contorno mt-6 w-full"
       >
         <GoogleIcon className="h-5 w-5" />
         Entrar com o Google
@@ -63,7 +63,7 @@ function Entrar() {
         <Link
           to="/register"
           search={{ returnTo: VOLTA }}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-navy px-4 font-semibold text-white no-underline transition hover:bg-royal"
+          className="jr-botao jr-botao-primario no-underline"
         >
           <UserPlus className="h-4 w-4" aria-hidden="true" />
           Criar conta
@@ -71,7 +71,7 @@ function Entrar() {
         <Link
           to="/login"
           search={{ returnTo: VOLTA }}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-navy px-4 font-semibold text-navy no-underline transition hover:bg-navy hover:text-white"
+          className="jr-botao jr-botao-contorno no-underline"
         >
           <LogIn className="h-4 w-4" aria-hidden="true" />
           Já tenho conta
@@ -114,7 +114,7 @@ function SemAcesso({ situacao }) {
 
       <Link
         to="/monitores"
-        className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-amarelo px-6 font-bold text-navy no-underline transition hover:bg-[#e8b800]"
+        className="jr-botao jr-botao-cta mt-6 w-full no-underline"
       >
         <UserPlus className="h-5 w-5" aria-hidden="true" />
         Fazer inscrição de monitor

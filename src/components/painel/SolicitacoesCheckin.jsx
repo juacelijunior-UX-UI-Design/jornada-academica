@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Loader2, Pencil, Save, ScanLine, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import SeloStatus from "@/components/SeloStatus";
 import { decidirSolicitacaoCheckin, editarSolicitacaoCheckin, listarSolicitacoesCheckin } from "@/lib/fn-checkin";
 import { CURSOS, cursoPadrao } from "@/lib/evento";
 import { mascaraMatricula, mascaraTelefone } from "@/lib/validacao";
@@ -24,11 +25,7 @@ const telefoneBr = (t) => {
   return t;
 };
 
-const SELO = {
-  pendente: "bg-[#fff6d9] text-[#7a5800]",
-  aprovada: "bg-[#e8f6ee] text-[#166b3b]",
-  recusada: "bg-[#fdecee] text-[#c81d28]",
-};
+const SITUACAO = { pendente: "pendente", aprovada: "aprovado", recusada: "negado" };
 const ROTULO = { pendente: "Aguardando", aprovada: "Aprovado", recusada: "Recusado" };
 
 // Janela para corrigir os dados de uma inscrição de monitor.
@@ -123,14 +120,14 @@ function EditarMonitor({ inscricao: s, onFechar, onSalvo }) {
               type="button"
               onClick={onFechar}
               disabled={enviando}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-linea bg-white px-4 font-semibold text-navy hover:bg-fundo disabled:opacity-60"
+              className="jr-botao jr-botao-contorno"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={enviando}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-4 font-semibold text-white hover:bg-royal disabled:opacity-60"
+              className="jr-botao jr-botao-primario"
             >
               {enviando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
               Salvar alterações
@@ -148,7 +145,7 @@ function BotaoEditar({ onClick, nome }) {
       type="button"
       onClick={onClick}
       aria-label={`Editar inscrição de ${nome}`}
-      className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-linea px-4 font-semibold text-royal transition hover:bg-fundo"
+      className="jr-botao jr-botao-contorno min-w-0"
     >
       <Pencil className="h-4 w-4" aria-hidden="true" />
       Editar
@@ -278,7 +275,7 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                     type="button"
                     onClick={() => responder(s, true)}
                     disabled={ocupado === s.id}
-                    className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg bg-[#1e8e4e] px-4 font-semibold text-white transition hover:bg-[#166b3b] disabled:opacity-60"
+                    className="jr-botao jr-botao-sucesso min-w-0"
                   >
                     {ocupado === s.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
                     Aprovar
@@ -287,7 +284,7 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                     type="button"
                     onClick={() => responder(s, false)}
                     disabled={ocupado === s.id}
-                    className="inline-flex min-h-10 min-w-0 items-center gap-1.5 rounded-lg border border-linea px-4 font-semibold text-vermelho-texto transition hover:bg-[#fdecee] disabled:opacity-60"
+                    className="jr-botao jr-botao-perigo min-w-0"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
                     Recusar
@@ -295,10 +292,11 @@ export default function SolicitacoesCheckin({ onAtualizar }) {
                 </div>
               ) : (
                 <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:flex-none sm:justify-start [&>button]:min-h-9 [&>button]:flex-none [&>button]:gap-1 [&>button]:px-3 [&>button]:text-[0.8rem] sm:[&>button]:text-[0.9rem] [&_svg]:h-3.5 [&_svg]:w-3.5 sm:[&_svg]:h-4 sm:[&_svg]:w-4">
-                  <span className={`jr-selo min-w-0 ${SELO[s.status]}`}>
-                    {ROTULO[s.status]}
-                    {s.decidido_em ? ` · ${dataBr(s.decidido_em)}` : ""}
-                  </span>
+                  <SeloStatus
+                    situacao={SITUACAO[s.status]}
+                    texto={`${ROTULO[s.status]}${s.decidido_em ? ` · ${dataBr(s.decidido_em)}` : ""}`}
+                    className="min-w-0"
+                  />
                   {podeEditar && <BotaoEditar onClick={() => setEditando(s)} nome={s.nome} />}
                 </div>
               )}

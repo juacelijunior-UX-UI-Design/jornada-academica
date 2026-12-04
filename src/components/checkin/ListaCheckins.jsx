@@ -1,3 +1,5 @@
+import SeloStatus from "@/components/SeloStatus";
+
 const utc = (d) => (/[zZ]|[+-]\d\d:?\d\d$/.test(d) ? d : `${d}Z`);
 const FUSO = "America/Fortaleza";
 
@@ -29,9 +31,7 @@ export default function ListaCheckins({ registros }) {
               <td className="px-3 py-2">{formatarDia(r.hora)}</td>
               <td className="px-3 py-2">{formatarHora(r.hora)}</td>
               <td className="px-3 py-2">
-                <span className="rounded-full bg-[#e8f6ee] px-2.5 py-0.5 text-sm font-semibold text-[#166b3b]">
-                  {r.status}
-                </span>
+                <SeloStatus situacao="aprovado" texto={r.status} />
               </td>
               <td className="px-3 py-2 text-tinta-suave">{r.registrado_por}</td>
             </tr>

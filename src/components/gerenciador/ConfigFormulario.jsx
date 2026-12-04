@@ -247,7 +247,7 @@ export default function ConfigFormulario({ config, cargaTotal, onSalvo }) {
           <button
             type="submit"
             disabled={salvando}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-royal px-6 font-semibold text-white transition hover:bg-navy disabled:cursor-not-allowed disabled:bg-[#e3e8f4] disabled:text-[#3f4a6b] sm:w-auto"
+            className="jr-botao jr-botao-primario w-full sm:w-auto"
           >
             {salvando ? <Loader2 className="h-5 w-5 animate-spin" /> : <Save className="h-5 w-5" />}
             {salvando ? "Salvando…" : "Salvar configurações"}

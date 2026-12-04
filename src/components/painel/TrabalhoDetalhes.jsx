@@ -149,7 +149,7 @@ export default function TrabalhoDetalhes({ inscrito: i, onFechar, rodape = null 
                   type="button"
                   onClick={abrirArquivo}
                   disabled={abrindo}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-navy px-4 font-semibold text-white transition hover:bg-royal disabled:opacity-60"
+                  className="jr-botao jr-botao-primario"
                 >
                   {abrindo ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -261,7 +261,7 @@ export default function TrabalhoDetalhes({ inscrito: i, onFechar, rodape = null 
           <button
             type="button"
             onClick={() => onFechar?.()}
-            className="inline-flex min-h-10 items-center rounded-lg border border-linea bg-white px-5 font-semibold text-navy transition hover:bg-fundo"
+            className="jr-botao jr-botao-contorno px-5"
           >
             Fechar
           </button>
