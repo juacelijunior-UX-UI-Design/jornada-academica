@@ -5,15 +5,33 @@ import { Award, CalendarCheck, Clock, Globe, Image as ImageIcon, Loader2, Mic, S
 
 // Tipo de inscrição de cada pessoa: submeteu trabalho (aluno ou público externo) ou é participante.
 const TIPOS = {
-  aluno: { Icone: Send, texto: "Submissão · Aluno", curto: "Submissão", classe: "border-[#c7cdfa] bg-[#eef0ff] text-[#3b2fb0]" },
-  externo: { Icone: Globe, texto: "Submissão · Externo", curto: "Submissão", classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]" },
-  participante: { Icone: Ticket, texto: "Participante", curto: "Participante", classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]" },
+  aluno: {
+    Icone: Send,
+    texto: "Submissão · Aluno",
+    curto: "Submissão",
+    classe: "border-[#c7cdfa] bg-[#eef0ff] text-[#3b2fb0]",
+    icone: "bg-[#3b2fb0] text-white",
+  },
+  externo: {
+    Icone: Globe,
+    texto: "Submissão · Externo",
+    curto: "Submissão",
+    classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]",
+    icone: "bg-[#0f6464] text-white",
+  },
+  participante: {
+    Icone: Ticket,
+    texto: "Participante",
+    curto: "Participante",
+    classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]",
+    icone: "bg-[#9d174d] text-white",
+  },
 };
 const formatoTexto = (f) => (f === "banner" ? "Banner" : f ? "Comunicação oral" : "");
 // Formato da apresentação no mesmo estilo de selo do tipo de inscrição.
 const FORMATOS = {
-  banner: { Icone: ImageIcon, classe: "border-[#c7d2f0] bg-[#eef1f8] text-navy" },
-  comunicacao_oral: { Icone: Mic, classe: "border-[#d9c7f5] bg-[#f3ecff] text-[#5b21b6]" },
+  banner: { Icone: ImageIcon, classe: "border-[#c7d2f0] bg-[#eef1f8] text-navy", icone: "bg-navy text-white" },
+  comunicacao_oral: { Icone: Mic, classe: "border-[#d9c7f5] bg-[#f3ecff] text-[#5b21b6]", icone: "bg-[#5b21b6] text-white" },
 };
 
 function SeloFormato({ formato }) {
@@ -21,7 +39,9 @@ function SeloFormato({ formato }) {
   if (!f) return null;
   return (
     <span className={`jr-selo w-full ${f.classe}`}>
-      <f.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+      <span className={`grid h-5 w-5 flex-none place-items-center rounded-full ${f.icone}`} aria-hidden="true">
+        <f.Icone className="h-3 w-3" />
+      </span>
       {formatoTexto(formato)}
     </span>
   );
@@ -35,7 +55,12 @@ function SeloPresenca({ presente }) {
         presente ? "border-[#b7e2c9] bg-[#e8f6ee] text-[#166b3b]" : "border-linea bg-[#eef1f8] text-tinta-suave"
       }`}
     >
-      {presente && <UserCheck className="h-3.5 w-3.5 flex-none" aria-hidden="true" />}
+      <span
+        className={`grid h-5 w-5 flex-none place-items-center rounded-full ${presente ? "bg-[#166b3b] text-white" : "bg-[#5b6480] text-white"}`}
+        aria-hidden="true"
+      >
+        {presente ? <UserCheck className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+      </span>
       {presente ? "Presente" : "Pendente"}
     </span>
   );
@@ -45,7 +70,9 @@ function SeloTipo({ p }) {
   const t = TIPOS[p.tipo] || TIPOS.aluno;
   return (
     <span className={`jr-selo w-full ${t.classe}`}>
-      <t.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+      <span className={`grid h-5 w-5 flex-none place-items-center rounded-full ${t.icone}`} aria-hidden="true">
+        <t.Icone className="h-3 w-3" />
+      </span>
       {t.texto}
     </span>
   );
@@ -273,9 +300,9 @@ export default function ChamadaPainel() {
 
         <div className="grid grid-cols-2 divide-linea sm:grid-cols-4 sm:divide-x">
           <Indicador Icone={Users} rotulo="Inscritos" valor={participantes.length} cor="bg-navy text-amarelo" />
-          <Indicador Icone={UserCheck} rotulo="Presentes nesta sessão" valor={totalPresentes} cor="bg-[#e8f6ee] text-[#166b3b]" extra={`${percentual}%`} />
-          <Indicador Icone={Send} rotulo="Submeteram trabalho" valor={contagemTipo.submissao} cor="bg-[#eef0ff] text-[#3b2fb0]" />
-          <Indicador Icone={Award} rotulo="Elegíveis ao certificado" valor={data?.total_elegiveis ?? 0} cor="bg-[#fff6d9] text-[#7a5800]" />
+          <Indicador Icone={UserCheck} rotulo="Presentes nesta sessão" valor={totalPresentes} cor="bg-[#166b3b] text-white" extra={`${percentual}%`} />
+          <Indicador Icone={Send} rotulo="Submeteram trabalho" valor={contagemTipo.submissao} cor="bg-[#3b2fb0] text-white" />
+          <Indicador Icone={Award} rotulo="Elegíveis ao certificado" valor={data?.total_elegiveis ?? 0} cor="bg-[#7a5800] text-white" />
         </div>
       </section>
 

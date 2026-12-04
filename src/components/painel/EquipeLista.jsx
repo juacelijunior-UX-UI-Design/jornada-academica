@@ -1,16 +1,36 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { BadgeCheck, ChevronDown, GraduationCap, Headset, Loader2, ScanLine, ShieldCheck, Trash2 } from "lucide-react";
+import { BadgeCheck, ChevronDown, Crown, GraduationCap, Headset, Loader2, ScanLine, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { alterarValidaMonitores, removerMembro, salvarMembro } from "@/lib/fn-equipe";
 import { PERFIS, PERFIS_EQUIPE } from "@/lib/perfis";
 
 // Cor e ícone de cada perfil: o seletor vira uma etiqueta colorida (continua clicável para trocar).
 export const ESTILO_PERFIL = {
-  administrador: { Icone: ShieldCheck, cor: "text-white", classe: "border-navy bg-navy hover:bg-royal" },
-  suporte: { Icone: Headset, cor: "text-[#0040ce]", classe: "border-[#b7c8f0] bg-[#e9effc] hover:bg-[#dbe5fb]" },
-  professor: { Icone: GraduationCap, cor: "text-[#166b3b]", classe: "border-[#a8dcbc] bg-[#e8f6ee] hover:bg-[#d6efe0]" },
-  monitor: { Icone: ScanLine, cor: "text-[#7a5800]", classe: "border-[#f3d27a] bg-[#fff6d9] hover:bg-[#ffefc2]" },
+  administrador: {
+    Icone: Crown,
+    cor: "text-white",
+    classe: "border-navy bg-navy hover:bg-royal",
+    icone: "bg-amarelo text-navy",
+  },
+  suporte: {
+    Icone: Headset,
+    cor: "text-[#0040ce]",
+    classe: "border-[#b7c8f0] bg-[#e9effc] hover:bg-[#dbe5fb]",
+    icone: "bg-[#0040ce] text-white",
+  },
+  professor: {
+    Icone: GraduationCap,
+    cor: "text-[#166b3b]",
+    classe: "border-[#a8dcbc] bg-[#e8f6ee] hover:bg-[#d6efe0]",
+    icone: "bg-[#166b3b] text-white",
+  },
+  monitor: {
+    Icone: ScanLine,
+    cor: "text-[#7a5800]",
+    classe: "border-[#f3d27a] bg-[#fff6d9] hover:bg-[#ffefc2]",
+    icone: "bg-[#7a5800] text-white",
+  },
 };
 
 function SeletorPerfil({ membro: m, salvando, onMudar }) {

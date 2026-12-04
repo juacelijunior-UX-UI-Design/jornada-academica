@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { base44 } from "@/api/base44Client";
-import { Crown, Globe, GraduationCap, Info, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserRound, UserX, Users } from "lucide-react";
+import { Crown, Globe, GraduationCap, Info, Loader2, ScanLine, Search, Send, ShieldCheck, Ticket, UserPlus, UserRound, UserX, Users } from "lucide-react";
 import { listarUsuarios } from "@/lib/fn-equipe";
 import { listarSolicitacoesCheckin } from "@/lib/fn-checkin";
 import { PERFIS } from "@/lib/perfis";
@@ -13,7 +13,7 @@ import RemoverConta from "@/components/painel/RemoverConta";
 import ConvidarSemInscricao from "@/components/painel/ConvidarSemInscricao";
 
 const ABAS = [
-  { id: "pedidos", titulo: "Monitores", Icone: ScanLine },
+  { id: "pedidos", titulo: "Monitores", Icone: UserPlus },
   { id: "equipe", titulo: "Equipe", Icone: ShieldCheck },
   { id: "contas", titulo: "Pessoas", Icone: UserRound },
 ];
@@ -29,22 +29,37 @@ const iniciais = (nome, email) =>
 // Cor do avatar: a do perfil de equipe (ou neutra, para quem não tem perfil).
 const AVATAR = {
   administrador: "bg-navy text-amarelo",
-  suporte: "bg-[#e9effc] text-[#0040ce]",
-  professor: "bg-[#e8f6ee] text-[#166b3b]",
-  monitor: "bg-[#fff6d9] text-[#7a5800]",
+  suporte: "bg-[#0040ce] text-white",
+  professor: "bg-[#166b3b] text-white",
+  monitor: "bg-[#7a5800] text-white",
 };
 
 // Tipo de inscrição de quem não tem perfil de equipe.
 const ESTILO_INSCRICAO = {
-  aluno: { Icone: Send, texto: "Submissão · Aluno", classe: "border-[#c7cdfa] bg-[#eef0ff] text-[#3b2fb0]" },
+  aluno: {
+    Icone: Send,
+    texto: "Submissão · Aluno",
+    classe: "border-[#c7cdfa] bg-[#eef0ff] text-[#3b2fb0]",
+    icone: "bg-[#3b2fb0] text-white",
+  },
   externo: {
     Icone: Globe,
     texto: "Público externo",
     classe: "border-[#a9dede] bg-[#e7f7f7] text-[#0f6464]",
     icone: "bg-[#0f6464] text-white",
   },
-  participante: { Icone: Ticket, texto: "Participante", classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]" },
-  monitor: { Icone: ScanLine, texto: "Pedido de monitor", classe: "border-dashed border-[#f3d27a] bg-[#fffaf0] text-[#7a5800]" },
+  participante: {
+    Icone: Ticket,
+    texto: "Participante",
+    classe: "border-[#f5c2dc] bg-[#fdf0f7] text-[#9d174d]",
+    icone: "bg-[#9d174d] text-white",
+  },
+  monitor: {
+    Icone: UserPlus,
+    texto: "Pedido de monitor",
+    classe: "border-dashed border-[#f3d27a] bg-[#fffaf0] text-[#7a5800]",
+    icone: "bg-[#b45309] text-white",
+  },
 };
 const ORDEM_INSCRICAO = ["aluno", "externo", "participante", "monitor"];
 
@@ -57,13 +72,9 @@ function SelosInscricao({ inscricoes }) {
     const extra = i.tipo === "monitor" ? (i.status === "recusada" ? " · recusado" : " · aguardando") : "";
     return (
       <span key={i.tipo} className={`jr-selo whitespace-normal ${e.classe}`}>
-        {e.icone ? (
-          <span className={`grid h-5 w-5 flex-none place-items-center rounded-full ${e.icone}`} aria-hidden="true">
-            <e.Icone className="h-3 w-3" />
-          </span>
-        ) : (
-          <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
-        )}
+        <span className={`grid h-5 w-5 flex-none place-items-center rounded-full ${e.icone}`} aria-hidden="true">
+          <e.Icone className="h-3 w-3" />
+        </span>
         {e.texto}
         {extra}
       </span>
@@ -77,6 +88,9 @@ function SeloPerfil({ perfil, inscricoes }) {
   if (!e && !(inscricoes || []).length) {
     return (
       <span className="jr-selo whitespace-normal border-dashed border-[#c5cde0] text-tinta-suave">
+        <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-[#5b6480] text-white" aria-hidden="true">
+          <UserX className="h-3 w-3" />
+        </span>
         Sem inscrição no evento
       </span>
     );
@@ -85,7 +99,9 @@ function SeloPerfil({ perfil, inscricoes }) {
     <>
       {e && (
         <span className={`jr-selo whitespace-normal ${e.classe} ${e.cor}`}>
-          <e.Icone className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+          <span className={`grid h-5 w-5 flex-none place-items-center rounded-full ${e.icone}`} aria-hidden="true">
+            <e.Icone className="h-3 w-3" />
+          </span>
           {PERFIS[perfil]}
         </span>
       )}
@@ -98,14 +114,14 @@ function SeloPerfil({ perfil, inscricoes }) {
 // os demais, pelo tipo de inscrição feita no site (uma pessoa pode ter mais de um tipo).
 const CATEGORIAS = [
   { id: "todas", titulo: "Todas as pessoas", Icone: Users, cor: "bg-navy text-amarelo" },
-  { id: "equipe", titulo: "Equipe do evento", Icone: ShieldCheck, cor: "bg-[#e9effc] text-[#0040ce]" },
-  { id: "aluno", titulo: "Submissão · Aluno", Icone: Send, cor: "bg-[#eef0ff] text-[#3b2fb0]" },
+  { id: "equipe", titulo: "Equipe do evento", Icone: ShieldCheck, cor: "bg-[#0040ce] text-white" },
+  { id: "aluno", titulo: "Submissão · Aluno", Icone: Send, cor: "bg-[#3b2fb0] text-white" },
   { id: "externo", titulo: "Público externo", Icone: Globe, cor: "bg-[#0f6464] text-white" },
-  { id: "participante", titulo: "Participante", Icone: Ticket, cor: "bg-[#fdf0f7] text-[#9d174d]" },
-  { id: "professor_equipe", titulo: "Professores", Icone: GraduationCap, cor: "bg-[#e8f6ee] text-[#166b3b]" },
-  { id: "monitor_equipe", titulo: "Monitores", Icone: ScanLine, cor: "bg-[#fff6d9] text-[#7a5800]" },
-  { id: "monitor", titulo: "Pedido de monitor", Icone: ScanLine, cor: "bg-[#fffaf0] text-[#7a5800]" },
-  { id: "nenhuma", titulo: "Sem inscrição", Icone: UserX, cor: "bg-[#eef1f8] text-tinta-suave" },
+  { id: "participante", titulo: "Participante", Icone: Ticket, cor: "bg-[#9d174d] text-white" },
+  { id: "professor_equipe", titulo: "Professores", Icone: GraduationCap, cor: "bg-[#166b3b] text-white" },
+  { id: "monitor_equipe", titulo: "Monitores", Icone: ScanLine, cor: "bg-[#7a5800] text-white" },
+  { id: "monitor", titulo: "Pedido de monitor", Icone: UserPlus, cor: "bg-[#b45309] text-white" },
+  { id: "nenhuma", titulo: "Sem inscrição", Icone: UserX, cor: "bg-[#5b6480] text-white" },
 ];
 
 const semAcento = (t) =>
@@ -272,7 +288,7 @@ export default function UsuariosPainel() {
                     ativo ? "border-navy bg-[#f4f7fe] shadow-[0_6px_16px_rgba(1,28,99,0.14)]" : "border-linea bg-white hover:border-[#b7c8f0] hover:bg-fundo/40"
                   }`}
                 >
-                  <span className={`grid h-8 w-8 place-items-center rounded-lg ${cor}`}>
+                  <span className={`grid h-8 w-8 place-items-center rounded-xl ${cor}`}>
                     <Icone className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy">
@@ -334,7 +350,7 @@ export default function UsuariosPainel() {
                       <span
                         aria-hidden="true"
                         className={`grid h-10 w-10 flex-none place-items-center rounded-full font-heading text-[0.85rem] font-extrabold ${
-                          AVATAR[perfil] || "bg-[#eef1f8] text-tinta-suave"
+                          AVATAR[perfil] || "bg-[#5b6480] text-white"
                         }`}
                       >
                         {iniciais(c.nome, c.email)}
@@ -355,7 +371,9 @@ export default function UsuariosPainel() {
                     <span className="grid grid-cols-2 gap-2 sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:justify-end">
                       {c.role === "admin" && (
                         <span className="jr-selo whitespace-normal border-[#d9c8ff] bg-[#f3edff] text-[#5b2fbf]">
-                          <Crown className="h-3.5 w-3.5 flex-none" aria-hidden="true" />
+                          <span className="grid h-5 w-5 flex-none place-items-center rounded-full bg-[#5b2fbf] text-white" aria-hidden="true">
+                            <Crown className="h-3 w-3" />
+                          </span>
                           Administrador do app
                         </span>
                       )}

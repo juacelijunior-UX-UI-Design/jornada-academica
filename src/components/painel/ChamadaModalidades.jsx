@@ -3,8 +3,8 @@ import { Layers, Send, Ticket, Users } from "lucide-react";
 // Modalidades de inscrição da chamada, cada uma em um cartão com ícone e quantidade.
 const MODALIDADES = [
   { id: "", curto: "Todos", longo: "Todas as inscrições", Icone: Users, cor: "bg-navy text-amarelo" },
-  { id: "submissao", curto: "Com trabalho", longo: "Submeteram trabalho", Icone: Send, cor: "bg-[#eef0ff] text-[#3b2fb0]" },
-  { id: "participante", curto: "Participantes", longo: "Participantes (ouvintes)", Icone: Ticket, cor: "bg-[#fdf0f7] text-[#9d174d]" },
+  { id: "submissao", curto: "Com trabalho", longo: "Submeteram trabalho", Icone: Send, cor: "bg-[#3b2fb0] text-white" },
+  { id: "participante", curto: "Participantes", longo: "Participantes (ouvintes)", Icone: Ticket, cor: "bg-[#9d174d] text-white" },
 ];
 
 export default function ChamadaModalidades({ tipo, onMudar, contagem }) {
@@ -31,7 +31,7 @@ export default function ChamadaModalidades({ tipo, onMudar, contagem }) {
                   : "border-linea bg-white hover:border-[#b9c3dd] hover:bg-fundo/60"
               }`}
             >
-              <span className={`grid h-10 w-10 place-items-center rounded-full ${cor}`}>
+              <span className={`grid h-10 w-10 place-items-center rounded-xl ${cor}`}>
                 <Icone className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="font-heading text-[1.25rem] font-extrabold leading-none text-navy">{total}</span>
