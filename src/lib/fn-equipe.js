@@ -216,6 +216,7 @@ export const convidarSemInscricao = createServerFn({ method: "POST" })
     <p style="margin:0 0 6px;font-size:14px">Se o botão não abrir, copie este endereço no navegador:</p>
     <p style="margin:0 0 18px;font-size:14px"><a href="${link}" style="color:#0040ce">${link}</a></p>
     <p style="margin:0;font-size:13px;color:#5b6480">Leve 1 kg de alimento não perecível para o credenciamento: tudo será doado a uma instituição de trabalho social.<br>Organização da 6ª Jornada Acadêmica da UNINASSAU Teresina</p>
+    <p style="margin:12px 0 0;font-size:12px;color:#8a93ab">Você recebeu este e-mail porque criou uma conta no site da 6ª Jornada Acadêmica com este endereço. Se não quiser mais receber avisos, responda com “Descadastrar”.</p>
   </div>
 </div>`;
       let enviado = false;
