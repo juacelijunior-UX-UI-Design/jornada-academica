@@ -70,41 +70,42 @@ function diasAte(data) {
 // Faixa de situação: certificados bloqueados (com contagem regressiva) ou liberados, e a regra atual.
 function Situacao({ data }) {
   const dias = diasAte(data.liberacao);
+  const liberado = data.liberado;
   return (
-    <div
-      className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5 ${
-        data.liberado ? "border-[#a8dcbc] bg-[#f0faf4]" : "border-[#c9d6f5] bg-white"
-      }`}
-    >
-      {/* Situação em cima e selos embaixo: no celular nada se sobrepõe. */}
-      <div className="flex min-w-0 items-center gap-3 sm:flex-1">
-        <span
-          className={`grid h-12 w-12 flex-none place-items-center rounded-xl ${
-            data.liberado ? "bg-[#1e8e4e] text-white" : "bg-navy text-amarelo"
-          }`}
-        >
-          {data.liberado ? <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> : <Lock className="h-6 w-6" aria-hidden="true" />}
-        </span>
-        <div className="min-w-0">
-          <p className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Certificados</p>
-          <p className="m-0 break-words font-heading text-[1.15rem] font-extrabold leading-snug text-navy">
-            {data.liberado ? "Liberados para emissão e download" : `Bloqueados até ${data.liberacao}`}
-          </p>
+    <section className="jr-card relative overflow-hidden">
+      {/* Filete superior na cor da situação, como nos cartões de números. */}
+      <span className={`absolute inset-x-0 top-0 h-1 ${liberado ? "bg-[#1e8e4e]" : "bg-navy"}`} aria-hidden="true" />
+      <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <span
+            className={`grid h-12 w-12 flex-none place-items-center rounded-xl ${
+              liberado ? "bg-[#1e8e4e] text-white" : "bg-navy text-amarelo"
+            }`}
+          >
+            {liberado ? <CheckCircle2 className="h-6 w-6" aria-hidden="true" /> : <Lock className="h-6 w-6" aria-hidden="true" />}
+          </span>
+          <div className="min-w-0">
+            <p className="m-0 text-[0.72rem] font-bold uppercase tracking-[0.14em] text-tinta-suave">Certificados</p>
+            <p className="m-0 break-words font-heading text-[1.2rem] font-extrabold leading-snug text-navy">
+              {liberado ? "Liberados para emissão e download" : `Bloqueados até ${data.liberacao}`}
+            </p>
+          </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 sm:flex-none sm:justify-end">
-        {!data.liberado && dias != null && dias > 0 && (
-          <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-amarelo px-4 py-2 font-heading text-[0.95rem] font-extrabold text-navy">
+        {!liberado && dias != null && dias > 0 && (
+          <span className="jr-selo min-h-11 flex-none self-start bg-amarelo px-4 font-heading text-[0.95rem] font-extrabold text-navy sm:self-auto">
             <Hourglass className="h-4 w-4 flex-none" aria-hidden="true" />
             {dias === 1 ? "Falta 1 dia" : `Faltam ${dias} dias`}
           </span>
         )}
-        <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-linea bg-fundo px-4 py-2 text-[0.9rem] font-semibold text-navy">
-          <Clock className="h-4 w-4 flex-none text-royal" aria-hidden="true" />
-          Regra: {data.regra}
-        </span>
       </div>
-    </div>
+      {/* A regra fica na faixa de baixo, separada do status. */}
+      <div className="flex items-start gap-2.5 border-t border-linea bg-fundo/70 px-5 py-3 sm:px-6">
+        <Clock className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
+        <p className="m-0 text-[0.88rem] leading-snug text-tinta-suave">
+          <strong className="font-semibold text-navy">Regra de aprovação:</strong> {data.regra}
+        </p>
+      </div>
+    </section>
   );
 }
 
