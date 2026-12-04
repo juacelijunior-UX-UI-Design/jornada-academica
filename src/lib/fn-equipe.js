@@ -61,6 +61,44 @@ export const resumoPainel = createServerFn({ method: "GET" })
     };
   });
 
+// Andamento da avaliação dos trabalhos (atualizado a cada avaliação): totais e por área (curso).
+export const resumoAvaliacao = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const acesso = await acessoDe(base44, context.user);
+    if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não acessa este resumo." };
+
+    const inscritos = await todos(base44.entities.Participante.list("-created_date"));
+    const trabalhos = inscritos.filter((p) => p.tipo !== "participante");
+    const vazio = () => ({ total: 0, aprovados: 0, negados: 0 });
+    const totais = vazio();
+    const areas = new Map();
+    for (const t of trabalhos) {
+      const area = t.curso ? cursoPadrao(t.curso) : "Sem curso informado";
+      const a = areas.get(area) || vazio();
+      a.total += 1;
+      totais.total += 1;
+      if (t.avaliacao === "aprovado") {
+        a.aprovados += 1;
+        totais.aprovados += 1;
+      } else if (t.avaliacao === "negado") {
+        a.negados += 1;
+        totais.negados += 1;
+      }
+      areas.set(area, a);
+    }
+    const comAguardando = (x) => ({ ...x, avaliados: x.aprovados + x.negados, aguardando: x.total - x.aprovados - x.negados });
+    return {
+      ok: true,
+      atualizado_em: new Date().toISOString(),
+      totais: comAguardando(totais),
+      por_area: [...areas.entries()]
+        .map(([area, x]) => ({ area, ...comAguardando(x) }))
+        .sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, "pt-BR")),
+    };
+  });
+
 export const listarUsuarios = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
