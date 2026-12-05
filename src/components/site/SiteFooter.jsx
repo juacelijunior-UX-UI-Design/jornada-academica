@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
 import CoautoresDialog from "@/components/site/CoautoresDialog";
-import { DEV, EVENTO, FAIXAS, LOGO_JORNADA, ORIENTADOR, REDES, SITE } from "@/lib/evento";
+import { DEV, EVENTO, FAIXAS, LOGO_JORNADA, MONITORES_ABERTAS, ORIENTADOR, REDES, SITE } from "@/lib/evento";
 
 const NAVEGACAO = [
   { texto: "O evento", to: "/", hash: "sobre" },
@@ -10,7 +10,7 @@ const NAVEGACAO = [
   { texto: "Inscrição", to: "/inscricao" },
   { texto: "Certificado", to: "/certificado" },
   { texto: "Validar certificado", to: "/validar" },
-  { texto: "Seja monitor", to: "/monitores" },
+  ...(MONITORES_ABERTAS ? [{ texto: "Seja monitor", to: "/monitores" }] : []),
 ];
 
 const rotulo = "mb-4 text-[0.75rem] font-bold uppercase tracking-[0.18em] text-[#8f9fd1]";
