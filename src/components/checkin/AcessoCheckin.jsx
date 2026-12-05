@@ -119,7 +119,7 @@ function SemAcesso({ situacao }) {
       )}
       {removido && (
         <div className="jr-alerta jr-alerta-info mt-5" role="status">
-          <span>Seu acesso ao check-in foi retirado pelo administrador. Fale com a organização ou inscreva-se de novo.</span>
+          <span>Seu acesso ao check-in foi retirado pelo administrador. Fale com a organização{MONITORES_ABERTAS ? " ou inscreva-se de novo" : ""}.</span>
         </div>
       )}
 
