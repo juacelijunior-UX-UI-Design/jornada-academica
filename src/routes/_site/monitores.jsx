@@ -53,7 +53,11 @@ function MonitoresPage() {
       <BannerPagina
         selo="Equipe do evento"
         titulo="Seja monitor"
-        descricao="Faça parte da equipe de trabalho da VI Jornada Acadêmica e ajude no credenciamento e no registro de presença."
+        descricao={
+          MONITORES_ABERTAS
+            ? "Faça parte da equipe de trabalho da VI Jornada Acadêmica e ajude no credenciamento e no registro de presença."
+            : "As inscrições para a equipe de monitores da VI Jornada Acadêmica estão encerradas."
+        }
       />
 
       <div className="jr-container -mt-8 max-w-[1240px] pb-20">
