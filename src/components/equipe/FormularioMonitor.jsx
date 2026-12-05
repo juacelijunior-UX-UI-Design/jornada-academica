@@ -64,7 +64,7 @@ export default function FormularioMonitor() {
       });
       if (!res?.ok) {
         setErros(res?.erros || {});
-        if (!res?.erros) setErroGeral("Não foi possível enviar. Tente novamente.");
+        if (!res?.erros) setErroGeral(res?.erro || "Não foi possível enviar. Tente novamente.");
         return;
       }
       setResultado({ situacao: res.situacao, nome: form.nome.trim(), email: form.email.trim().toLowerCase() });
