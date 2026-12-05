@@ -8,6 +8,7 @@ import { GoogleIcon } from "@/components/auth/GoogleIcon";
 import { useAuth } from "@/lib/AuthContext";
 import { signInWithProvider } from "@/lib/authMfaFlow";
 import { minhaSituacaoCheckin } from "@/lib/fn-checkin";
+import { MONITORES_ABERTAS } from "@/lib/evento";
 
 const VOLTA = "/checkin";
 
@@ -28,13 +29,15 @@ function Entrar() {
         Área restrita à equipe de monitores aprovada pela organização, que registra a presença dos inscritos pelo QR
         Code. Entre com o <strong>mesmo e-mail</strong> usado na inscrição de monitor.
       </p>
-      <p className="mt-3 rounded-lg bg-fundo px-4 py-3 text-[0.92rem] text-tinta">
-        Ainda não é monitor?{" "}
-        <Link to="/monitores" className="font-semibold">
-          Faça sua inscrição na equipe
-        </Link>
-        .
-      </p>
+      {MONITORES_ABERTAS && (
+        <p className="mt-3 rounded-lg bg-fundo px-4 py-3 text-[0.92rem] text-tinta">
+          Ainda não é monitor?{" "}
+          <Link to="/monitores" className="font-semibold">
+            Faça sua inscrição na equipe
+          </Link>
+          .
+        </p>
+      )}
 
       {erro && (
         <div className="jr-alerta jr-alerta-erro mt-5" role="alert">
@@ -94,11 +97,19 @@ function SemAcesso({ situacao }) {
         <ShieldCheck className="h-6 w-6 text-royal" aria-hidden="true" />
       </span>
       <h2 className="mt-4 font-heading text-[1.35rem] font-extrabold text-navy">Você ainda não está na equipe</h2>
-      <p className="mt-2 text-tinta-suave">
-        O e-mail <strong className="break-all text-tinta">{situacao.email}</strong> não tem acesso ao check-in. Para fazer
-        parte da equipe de monitores, faça a sua inscrição com <strong>este mesmo e-mail</strong>. Depois que a
-        organização aprovar, é só voltar a esta página.
-      </p>
+      {MONITORES_ABERTAS ? (
+        <p className="mt-2 text-tinta-suave">
+          O e-mail <strong className="break-all text-tinta">{situacao.email}</strong> não tem acesso ao check-in. Para fazer
+          parte da equipe de monitores, faça a sua inscrição com <strong>este mesmo e-mail</strong>. Depois que a
+          organização aprovar, é só voltar a esta página.
+        </p>
+      ) : (
+        <p className="mt-2 text-tinta-suave">
+          O e-mail <strong className="break-all text-tinta">{situacao.email}</strong> não tem acesso ao check-in. As
+          inscrições para monitor estão encerradas. Se você se inscreveu com outro e-mail, saia e entre com ele; em caso
+          de dúvida, fale com a organização.
+        </p>
+      )}
 
       {recusado && (
         <div className="jr-alerta jr-alerta-erro mt-5" role="status">
@@ -112,13 +123,15 @@ function SemAcesso({ situacao }) {
         </div>
       )}
 
-      <Link
-        to="/monitores"
-        className="jr-botao jr-botao-cta mt-6 w-full no-underline"
-      >
-        <UserPlus className="h-5 w-5" aria-hidden="true" />
-        Fazer inscrição de monitor
-      </Link>
+      {MONITORES_ABERTAS && (
+        <Link
+          to="/monitores"
+          className="jr-botao jr-botao-cta mt-6 w-full no-underline"
+        >
+          <UserPlus className="h-5 w-5" aria-hidden="true" />
+          Fazer inscrição de monitor
+        </Link>
+      )}
     </Cartao>
   );
 }
