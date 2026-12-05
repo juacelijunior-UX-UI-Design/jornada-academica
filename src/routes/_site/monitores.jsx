@@ -1,9 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, ClipboardCheck, ScanLine, UserPlus, Users } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { CheckCircle2, ClipboardCheck, Lock, ScanLine, UserPlus, Users } from "lucide-react";
 import BannerPagina from "@/components/site/BannerPagina";
 import CartaoFaixa from "@/components/painel/CartaoFaixa";
 import FormularioMonitor from "@/components/equipe/FormularioMonitor";
-import { EVENTO } from "@/lib/evento";
+import { EVENTO, MONITORES_ABERTAS } from "@/lib/evento";
+
+function InscricoesEncerradas() {
+  return (
+    <section className="jr-card p-6 sm:p-8">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fundo">
+        <Lock className="h-6 w-6 text-royal" aria-hidden="true" />
+      </span>
+      <h2 className="mt-4 font-heading text-[1.5rem] font-extrabold text-navy">Inscrições para monitor encerradas</h2>
+      <p className="mt-2 text-tinta-suave">
+        O período de inscrição para a equipe de monitores da VI Jornada Acadêmica terminou. Obrigado a todos que se
+        inscreveram!
+      </p>
+      <p className="mt-3 rounded-lg bg-fundo px-4 py-3 text-[0.92rem] text-tinta">
+        Já se inscreveu e foi aprovado? No dia do evento, entre na página{" "}
+        <Link to="/checkin" className="font-semibold">
+          Check-in
+        </Link>{" "}
+        com o mesmo e-mail da inscrição.
+      </p>
+    </section>
+  );
+}
 
 export const Route = createFileRoute("/_site/monitores")({
   head: () => ({
@@ -36,10 +59,10 @@ function MonitoresPage() {
       <div className="jr-container -mt-8 max-w-[1240px] pb-20">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="min-w-0">
-            <FormularioMonitor />
+            {MONITORES_ABERTAS ? <FormularioMonitor /> : <InscricoesEncerradas />}
           </div>
 
-          <aside className="order-first min-w-0 space-y-5 lg:order-none">
+          <aside className={`min-w-0 space-y-5 lg:order-none ${MONITORES_ABERTAS ? "order-first" : ""}`}>
             <CartaoFaixa Icone={Users} titulo="Como funciona">
               <ol className="m-0 list-none space-y-4 p-0">
                 {PASSOS.map(({ Icone, titulo, texto }, n) => (
