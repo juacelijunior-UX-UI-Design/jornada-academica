@@ -4,7 +4,9 @@ import { apenasDigitos, cpfValido, mascararCpf, normalizarTelefone } from "@/lib
 import { todos } from "@/lib/jornada.server";
 import { EMAIL, acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_CHAMADA } from "@/lib/perfis";
-import { cursoPadrao } from "@/lib/evento";
+import { MONITORES_ABERTAS, cursoPadrao } from "@/lib/evento";
+
+const MSG_MONITORES_ENCERRADAS = "As inscrições para monitor estão encerradas.";
 
 // Pedidos de acesso à equipe de check-in: a pessoa entra com a própria conta (Google ou e-mail),
 // informa nome e CPF, e o administrador aprova. Aprovada, ela vira "Monitor de Frequência".
@@ -65,6 +67,7 @@ export const solicitarAcessoCheckin = createServerFn({ method: "POST" })
     if (Object.keys(erros).length) return { ok: false, erros };
 
     const atual = await pedidoDe(base44, email);
+    if (!MONITORES_ABERTAS && atual?.status !== "pendente") return { ok: false, erro: MSG_MONITORES_ENCERRADAS };
     if (atual?.status === "pendente") {
       await base44.entities.SolicitacaoCheckin.update(atual.id, { nome, cpf });
     } else {
@@ -77,6 +80,7 @@ export const solicitarAcessoCheckin = createServerFn({ method: "POST" })
 // Nome, e-mail, matrícula e curso. O administrador aprova no painel; aprovada, a pessoa entra
 // com esse mesmo e-mail e já fica como Monitor de Frequência.
 export const inscreverMonitor = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  if (!MONITORES_ABERTAS) return { ok: false, encerradas: true, erro: MSG_MONITORES_ENCERRADAS };
   const base44 = context.getBase44().asServiceRole;
   const nome = String(data?.nome || "").trim().replace(/\s+/g, " ").slice(0, 150);
   const email = String(data?.email || "").trim().toLowerCase().slice(0, 150);
