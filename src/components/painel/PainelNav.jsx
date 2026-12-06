@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, BarChart3, CalendarCheck, ClipboardList, LayoutDashboard, ScanLine, Settings, Users } from "lucide-react";
+import { BadgeCheck, BarChart3, CalendarCheck, ClipboardList, FileSpreadsheet, LayoutDashboard, ScanLine, Settings, Users } from "lucide-react";
 import { GRUPOS_PAINEL, SECOES_PAINEL, podeAcessar } from "@/lib/perfis";
 
 export const ICONES_SECAO = {
@@ -11,6 +11,7 @@ export const ICONES_SECAO = {
   configuracoes: Settings,
   monitores: BadgeCheck,
   metricas: BarChart3,
+  fichas: FileSpreadsheet,
 };
 
 // Menu do painel. No computador fica na lateral, em grupos; no celular vira uma faixa de abas.

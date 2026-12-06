@@ -17,7 +17,7 @@ import TrabalhosPorArea from "@/components/painel/TrabalhosPorArea";
 
 // Cores (validadas para daltonismo): submissões x participantes; e situação da avaliação.
 const COR = { submissoes: "#0040ce", participantes: "#e0a100", aprovados: "#1f9d55", aguardando: "#9aa3b8", negados: "#d92d20" };
-const SECOES = { inscricoes: "na aba Inscrições", visao: "na Visão geral", monitores: "em Monitores", chamada: "na Chamada", checkin: "no Check-in" };
+const SECOES = { inscricoes: "na aba Inscrições", visao: "na Visão geral", monitores: "em Monitores", chamada: "na Chamada", checkin: "no Check-in", fichas: "nas Fichas" };
 
 const num = (v) => Number(v || 0).toLocaleString("pt-BR");
 // Texto da legenda em cor de texto (a cor da série fica só no quadradinho).
