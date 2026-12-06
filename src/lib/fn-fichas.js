@@ -62,7 +62,10 @@ const notasDe = (f) => CRITERIOS_FICHA.map((_, k) => (typeof f?.notas?.[k] === "
 // Lista de trabalhos com a situação da ficha do avaliador em uso.
 export const listarFichas = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .validator((d) => ({ avaliador: String(d?.avaliador || "").slice(0, 160) }))
+  .validator((d) => ({
+    avaliador: String(d?.avaliador || "").slice(0, 160),
+    avaliador_nome: String(d?.avaliador_nome || "").slice(0, 120),
+  }))
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
