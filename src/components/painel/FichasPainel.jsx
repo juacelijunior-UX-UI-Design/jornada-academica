@@ -1,24 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Eye, Filter, Loader2, Save, Search, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Eye, Filter, Loader2, Printer, Save, Search, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
 import { listarFichas, obterFicha, salvarFicha } from "@/lib/fn-fichas";
 import {
   CRITERIOS_FICHA,
   NOTA_MAXIMA_FICHA,
   REFERENCIA_NOTAS,
+  chaveExterno,
   formatarNota,
   normalizarNota,
   notasCompletas,
   somaNotas,
 } from "@/lib/ficha";
+import { LOGO_JORNADA } from "@/lib/evento";
+import { Image } from "@/components/ui/image";
 import TrabalhoDetalhes from "@/components/painel/TrabalhoDetalhes";
 
 const MODALIDADE = { banner: "Banner", comunicacao_oral: "Comunicação Oral" };
+const AZUL_DOC = "#1F4E79";
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const hora = (iso) =>
   iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "";
+export const ordemTrabalhos = (a, b) =>
+  (a.curso || "").localeCompare(b.curso || "", "pt-BR") ||
+  (a.formato === b.formato ? 0 : a.formato === "banner" ? -1 : 1) ||
+  a.titulo.localeCompare(b.titulo, "pt-BR");
 
 function statusFicha(t) {
   if (!t.minha) return { chave: "sem", rotulo: "Sem ficha", classe: "bg-[#eef1f7] text-tinta-suave" };
@@ -26,8 +34,76 @@ function statusFicha(t) {
   return { chave: "concluida", rotulo: `${formatarNota(t.minha.total)}/${NOTA_MAXIMA_FICHA}`, classe: "bg-[#e3f5ea] text-[#146c3a]" };
 }
 
+// ---------------------------------------------------------------- seletor de avaliador
+// Administração e suporte escolhem em nome de quem a ficha está sendo lançada.
+export function SeletorAvaliador({ avaliadores, atual, onTrocar, compacto = false }) {
+  const [novo, setNovo] = useState(false);
+  const [nome, setNome] = useState("");
+  const lista = avaliadores.some((a) => a.chave === atual.chave) ? avaliadores : [...avaliadores, atual];
+  const ROTULO = { professor: "Professor(a)", suporte: "Suporte", administrador: "Administração", externo: "Sem conta" };
+
+  if (novo) {
+    return (
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const n = nome.trim().replace(/\s+/g, " ");
+          if (n.split(" ").length < 2) return toast.error("Informe nome e sobrenome do avaliador.");
+          onTrocar({ chave: chaveExterno(n), nome: n });
+          setNovo(false);
+          setNome("");
+        }}
+      >
+        <input
+          autoFocus
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          placeholder="Nome do avaliador"
+          maxLength={120}
+          className="jr-input !min-h-9 w-64 max-w-full py-1"
+          aria-label="Nome do avaliador sem conta"
+        />
+        <button type="submit" className="jr-botao jr-botao-primario !min-h-9 px-3 py-1 text-[0.85rem]">
+          Usar
+        </button>
+        <button type="button" onClick={() => setNovo(false)} className="text-[0.85rem] font-semibold text-tinta-suave">
+          Cancelar
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <label className={`relative inline-flex max-w-full items-center ${compacto ? "" : "align-middle"}`}>
+      <span className="sr-only">Selecionar avaliador</span>
+      <UserRound className="pointer-events-none absolute left-2.5 h-4 w-4 text-royal" aria-hidden="true" />
+      <select
+        value={atual.chave}
+        onChange={(e) => {
+          if (e.target.value === "__novo") return setNovo(true);
+          const a = lista.find((x) => x.chave === e.target.value);
+          if (a) onTrocar(a);
+        }}
+        className="max-w-full cursor-pointer appearance-none rounded-lg border-2 border-royal bg-[#eef3ff] py-1.5 pl-8 pr-8 font-bold text-navy hover:bg-[#e2eaff] focus:outline-none focus:ring-2 focus:ring-royal/40"
+      >
+        {lista.map((a) => (
+          <option key={a.chave} value={a.chave}>
+            {a.nome}
+            {a.perfil && ROTULO[a.perfil] ? ` (${ROTULO[a.perfil]})` : ""}
+          </option>
+        ))}
+        <option value="__novo">+ Outro avaliador (sem conta)…</option>
+      </select>
+      <span className="pointer-events-none absolute right-2.5 text-[0.7rem] text-royal" aria-hidden="true">
+        ▼
+      </span>
+    </label>
+  );
+}
+
 // ---------------------------------------------------------------- lista
-function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao }) {
+function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliador }) {
   const [busca, setBusca] = useState("");
   const [curso, setCurso] = useState("");
   const [modalidade, setModalidade] = useState("");
@@ -46,12 +122,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao }) {
       .filter((t) => !modalidade || t.formato === modalidade)
       .filter((t) => !status || statusFicha(t).chave === status)
       .filter((t) => !q || norm(`${t.titulo} ${t.nome} ${t.curso}`).includes(q))
-      .sort(
-        (a, b) =>
-          (a.curso || "").localeCompare(b.curso || "", "pt-BR") ||
-          (a.formato === b.formato ? 0 : a.formato === "banner" ? -1 : 1) ||
-          a.titulo.localeCompare(b.titulo, "pt-BR"),
-      );
+      .sort(ordemTrabalhos);
   }, [trabalhos, busca, curso, modalidade, status]);
 
   const feitas = trabalhos.filter((t) => t.minha?.completa).length;
@@ -60,7 +131,9 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao }) {
     <section className="jr-card flex min-w-0 flex-col p-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)]">
       <div className="rounded-xl bg-fundo px-3 py-2.5">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[0.85rem] font-semibold text-tinta-suave">Suas fichas concluídas</span>
+          <span className="min-w-0 truncate text-[0.85rem] font-semibold text-tinta-suave">
+            {gestao ? `Fichas de ${avaliador.nome.split(" ")[0]}` : "Suas fichas concluídas"}
+          </span>
           <strong className="font-heading text-[1.1rem] text-navy">
             {feitas}/{trabalhos.length}
           </strong>
@@ -102,7 +175,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao }) {
           </select>
         </label>
         <label>
-          <span className="sr-only">Situação da sua ficha</span>
+          <span className="sr-only">Situação da ficha</span>
           <select className="jr-input !min-h-10" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">Situação</option>
             <option value="sem">Sem ficha</option>
@@ -139,7 +212,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao }) {
                 </span>
                 {gestao && t.fichas > 0 && (
                   <span className="mt-1 block text-[0.72rem] text-tinta-suave">
-                    {t.fichas} ficha{t.fichas === 1 ? "" : "s"} · média {formatarNota(t.media)}
+                    {t.fichas} ficha{t.fichas === 1 ? "" : "s"} completa{t.fichas === 1 ? "" : "s"} · média {formatarNota(t.media)}
                   </span>
                 )}
               </button>
@@ -152,59 +225,52 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao }) {
   );
 }
 
-// ---------------------------------------------------------------- nota de um critério
+// ---------------------------------------------------------------- campo de nota (célula da tabela)
 function CampoNota({ valor, onMudar, rotulo }) {
   const [texto, setTexto] = useState(valor === null ? "" : formatarNota(valor));
   useEffect(() => setTexto(valor === null ? "" : formatarNota(valor)), [valor]);
   const invalido = texto.trim() !== "" && normalizarNota(texto) === undefined;
+  const confirmar = () => {
+    const n = normalizarNota(texto);
+    if (n !== undefined && n !== valor) onMudar(n);
+  };
   return (
-    <div className="flex flex-col items-stretch gap-2 sm:items-end">
-      <div className="grid grid-cols-11 gap-1 sm:flex" role="group" aria-label={`Nota de ${rotulo}`}>
-        {Array.from({ length: 11 }, (_, n) => (
-          <button
-            key={n}
-            type="button"
-            onClick={() => onMudar(valor === n ? null : n)}
-            aria-pressed={valor === n}
-            className={`grid h-9 w-full place-items-center rounded-md border text-[0.85rem] font-bold transition-colors sm:h-8 sm:w-8 ${
-              valor === n ? "border-navy bg-navy text-white" : "border-linea bg-white text-tinta hover:border-royal hover:text-royal"
-            }`}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <label className="flex items-center gap-2 text-[0.78rem] text-tinta-suave">
-        ou digite
-        <input
-          type="text"
-          inputMode="decimal"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          onBlur={() => {
-            const n = normalizarNota(texto);
-            if (n === undefined) return;
-            onMudar(n);
-          }}
-          aria-invalid={invalido || undefined}
-          aria-label={`Nota de ${rotulo} (0 a 10)`}
-          placeholder="—"
-          className={`h-8 w-16 rounded-md border px-2 text-center text-[0.9rem] font-bold text-navy ${invalido ? "border-[#d92d20]" : "border-linea"}`}
-        />
-      </label>
-      {invalido && <span className="text-[0.75rem] text-[#b42318]">Use um valor de 0 a 10.</span>}
-    </div>
+    <span className="inline-flex flex-col items-center">
+      <input
+        type="text"
+        inputMode="decimal"
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        onBlur={confirmar}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            confirmar();
+            const todos = [...document.querySelectorAll("[data-nota-ficha]")];
+            todos[todos.indexOf(e.currentTarget) + 1]?.focus();
+          }
+        }}
+        data-nota-ficha
+        aria-invalid={invalido || undefined}
+        aria-label={`Nota de ${rotulo}, de 0 a 10`}
+        placeholder="____"
+        className={`h-10 w-16 rounded-md border-2 bg-white text-center font-heading text-[1.05rem] font-extrabold text-navy placeholder:font-normal placeholder:text-[#9aa3b8] focus:border-royal focus:outline-none print:h-auto print:border-0 ${
+          invalido ? "border-[#d92d20]" : typeof valor === "number" ? "border-[#9fb3e6]" : "border-dashed border-[#b8c4e3]"
+        }`}
+      />
+      {invalido && <span className="mt-1 text-[0.7rem] text-[#b42318]">0 a 10</span>}
+    </span>
   );
 }
 
-// ---------------------------------------------------------------- ficha
-function Ficha({ id, onProximo, onVoltar, temProximo }) {
+// ---------------------------------------------------------------- ficha (mesmo modelo do documento)
+function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProximo, onVoltar, temProximo }) {
   const qc = useQueryClient();
   const buscar = useServerFn(obterFicha);
   const salvar = useServerFn(salvarFicha);
   const { data, isLoading } = useQuery({
-    queryKey: ["ficha", id],
-    queryFn: () => buscar({ data: { id } }),
+    queryKey: ["ficha", id, avaliador.chave],
+    queryFn: () => buscar({ data: { id, avaliador: avaliador.chave, avaliador_nome: avaliador.nome } }),
     staleTime: 0,
   });
 
@@ -212,7 +278,6 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
   const [obs, setObs] = useState("");
   const [estado, setEstado] = useState({ salvando: false, salvoEm: null, sujo: false });
   const [vendo, setVendo] = useState(false);
-  const [refAberta, setRefAberta] = useState(false);
   const temporizador = useRef(null);
   const ultimo = useRef(null);
 
@@ -229,14 +294,15 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
     ultimo.current = chave;
     setEstado((e) => ({ ...e, salvando: true }));
     try {
-      const r = await salvar({ data: { id, notas: n, observacoes: o } });
+      const r = await salvar({ data: { id, notas: n, observacoes: o, avaliador: avaliador.chave, avaliador_nome: avaliador.nome } });
       if (!r?.ok) throw new Error(r?.erro || "Não foi possível salvar.");
       if (ultimo.current === chave) setEstado({ salvando: false, salvoEm: r.salvo_em, sujo: false });
-      qc.setQueryData(["fichas"], (d) =>
+      qc.setQueryData(["fichas", avaliador.chave], (d) =>
         d?.ok
           ? { ...d, trabalhos: d.trabalhos.map((t) => (t.id === id ? { ...t, minha: { total: r.total, completa: r.completa } } : t)) }
           : d,
       );
+      qc.invalidateQueries({ queryKey: ["ranking-fichas"] });
       return true;
     } catch (e) {
       setEstado((s) => ({ ...s, salvando: false }));
@@ -266,126 +332,168 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
   const total = somaNotas(notas);
   const preenchidas = notas.filter((n) => typeof n === "number").length;
   const completa = notasCompletas(notas);
+  const mudarNota = (k, v) => {
+    const n = notas.map((x, j) => (j === k ? v : x));
+    setNotas(n);
+    agendar(n, obs);
+  };
 
   return (
     <div className="min-w-0 space-y-4">
-      <button type="button" onClick={onVoltar} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-royal xl:hidden">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Voltar à lista
-      </button>
-
-      {/* Identificação */}
-      <section className="jr-card overflow-hidden">
-        <div className="border-b-4 border-amarelo bg-navy px-5 py-3 text-center">
-          <p className="m-0 font-heading text-[0.95rem] font-extrabold tracking-wide text-white">FICHA DE AVALIAÇÃO DE TRABALHOS CIENTÍFICOS</p>
-          <p className="m-0 text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-[#c9d4f2]">Comissão Científica de Avaliação</p>
-        </div>
-        <div className="p-5">
-          <h2 className="m-0 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-royal">Identificação do trabalho</h2>
-          <dl className="m-0 mt-2 grid gap-2 text-[0.95rem]">
-            <div>
-              <dt className="inline font-semibold text-tinta-suave">Título: </dt>
-              <dd className="inline font-heading font-extrabold text-navy">{t.titulo || "Sem título"}</dd>
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <div>
-                <dt className="inline font-semibold text-tinta-suave">Modalidade: </dt>
-                <dd className="inline font-bold text-navy">{MODALIDADE[t.formato] || "Não informada"}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-tinta-suave">Curso: </dt>
-                <dd className="inline text-tinta">{t.curso || "—"}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold text-tinta-suave">Apresentador(a): </dt>
-                <dd className="inline text-tinta">{t.nome}</dd>
-              </div>
-            </div>
-            <div>
-              <dt className="inline font-semibold text-tinta-suave">Avaliador(a): </dt>
-              <dd className="inline font-bold text-navy">{data.avaliador}</dd>
-            </div>
-          </dl>
-          <button type="button" onClick={() => setVendo(true)} className="jr-botao jr-botao-contorno mt-4 px-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <button type="button" onClick={onVoltar} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-royal xl:hidden">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Voltar à lista
+        </button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <button type="button" onClick={() => setVendo(true)} className="jr-botao jr-botao-contorno !min-h-10 px-3">
             <Eye className="h-4 w-4" aria-hidden="true" />
-            Ver trabalho (resumo e arquivo)
+            Ver trabalho
+          </button>
+          <button type="button" onClick={() => window.print()} className="jr-botao jr-botao-contorno !min-h-10 px-3">
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            Imprimir ficha
           </button>
         </div>
-      </section>
+      </div>
 
-      {/* Critérios */}
-      <section className="jr-card p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 className="m-0 font-heading text-[1.1rem] font-extrabold text-navy">Critérios de avaliação</h2>
-            <p className="jr-legenda mt-0.5">
-              Atribua uma nota de 0 a 10 para cada critério. A pontuação máxima é de {NOTA_MAXIMA_FICHA} pontos.
-            </p>
+      {/* Documento: mesmo modelo da ficha em Word */}
+      <article className="ficha-doc rounded-xl border border-linea bg-white px-5 py-7 text-[#1b1f2a] shadow-sm sm:px-10 sm:py-9">
+        <header className="text-center">
+          <Image src={LOGO_JORNADA} alt="6ª Jornada Acadêmica" fittingType="fit" className="mx-auto h-[84px] w-auto sm:h-[96px]" />
+          <h2 className="mt-4 font-sans text-[1.15rem] font-bold tracking-wide sm:text-[1.35rem]" style={{ color: AZUL_DOC }}>
+            FICHA DE AVALIAÇÃO DE TRABALHOS CIENTÍFICOS
+          </h2>
+          <p className="m-0 text-[0.8rem] italic tracking-[0.08em]" style={{ color: "#4f81bd" }}>
+            COMISSÃO CIENTÍFICA DE AVALIAÇÃO
+          </p>
+        </header>
+
+        <h3 className="mt-7 text-[1rem] font-bold" style={{ color: AZUL_DOC }}>
+          Identificação do trabalho
+        </h3>
+        <dl className="m-0 mt-2 space-y-2.5 text-[0.95rem]">
+          <div className="flex flex-wrap items-baseline gap-x-2 border-b border-[#9aa3b8] pb-1">
+            <dt className="flex-none">Título:</dt>
+            <dd className="m-0 min-w-0 flex-1 font-bold text-navy">{t.titulo || "Sem título"}</dd>
           </div>
-          <button
-            type="button"
-            onClick={() => setRefAberta((v) => !v)}
-            aria-expanded={refAberta}
-            className="inline-flex items-center gap-1 text-[0.85rem] font-semibold text-royal"
-          >
-            Referência das notas
-            <ChevronDown className={`h-4 w-4 transition-transform ${refAberta ? "rotate-180" : ""}`} aria-hidden="true" />
-          </button>
+          <div className="flex flex-wrap items-baseline gap-x-2 border-b border-[#9aa3b8] pb-1">
+            <dt className="flex-none">Modalidade:</dt>
+            <dd className="m-0 min-w-0 flex-1 font-bold text-navy">{MODALIDADE[t.formato] || "Não informada"}</dd>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#9aa3b8] pb-1">
+            <dt className="flex-none">Avaliador(a):</dt>
+            <dd className="m-0 min-w-0 flex-1">
+              {gestao ? (
+                <>
+                  <span className="hidden font-bold text-navy print:inline">{avaliador.nome}</span>
+                  <span className="print:hidden">
+                    <SeletorAvaliador avaliadores={avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
+                  </span>
+                </>
+              ) : (
+                <span className="font-bold text-navy">{avaliador.nome}</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-[0.78rem] text-tinta-suave print:hidden">
+          {t.curso || "Sem curso"}
+          {t.disciplina ? ` · ${t.disciplina}` : ""} · Apresentador(a): {t.nome}
+        </p>
+
+        <h3 className="mt-7 text-[1rem] font-bold" style={{ color: AZUL_DOC }}>
+          Critérios de avaliação
+        </h3>
+        <p className="mt-1 text-[0.9rem] leading-snug">
+          Atribua uma nota de 0 a 10 para cada critério. Considere a qualidade do trabalho apresentado e a adequação dos
+          critérios à modalidade do estudo. A pontuação máxima é de {NOTA_MAXIMA_FICHA} pontos.
+        </p>
+
+        <div className="mt-3 overflow-hidden rounded-sm border border-[#9aa3b8]">
+          <table className="w-full border-collapse text-[0.85rem]">
+            <thead>
+              <tr className="text-white" style={{ background: "#1F3864" }}>
+                <th className="px-2.5 py-2 text-left font-bold sm:w-[30%]">Critério</th>
+                <th className="hidden px-2.5 py-2 text-left font-bold sm:table-cell">Aspectos considerados</th>
+                <th className="w-[5.5rem] px-2 py-2 text-center font-bold">Nota (0–10)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CRITERIOS_FICHA.map((c, k) => (
+                <tr key={c.titulo} className="border-t border-[#c9d1e4] align-middle odd:bg-white even:bg-[#f6f8fc]">
+                  <td className="px-2.5 py-2">
+                    <strong className="block text-navy">
+                      {k + 1}. {c.titulo}
+                    </strong>
+                    <span className="mt-0.5 block text-[0.78rem] leading-snug text-tinta-suave sm:hidden">{c.texto}</span>
+                  </td>
+                  <td className="hidden px-2.5 py-2 leading-snug sm:table-cell">{c.texto}</td>
+                  <td className="px-2 py-1.5 text-center">
+                    <CampoNota valor={notas[k]} rotulo={c.titulo} onMudar={(v) => mudarNota(k, v)} />
+                  </td>
+                </tr>
+              ))}
+              <tr className="border-t-2 font-bold" style={{ borderColor: "#1F3864", background: "#fff4cc" }}>
+                <td className="px-2.5 py-2.5 text-navy">TOTAL</td>
+                <td className="hidden px-2.5 py-2.5 sm:table-cell">Pontuação máxima: {NOTA_MAXIMA_FICHA} pontos</td>
+                <td className="px-2 py-2.5 text-center font-heading text-[1.1rem] text-navy" aria-live="polite">
+                  {formatarNota(total)} / {NOTA_MAXIMA_FICHA}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        {refAberta && (
-          <ul className="m-0 mt-3 grid list-none gap-1 rounded-xl bg-fundo p-3 text-[0.85rem] sm:grid-cols-2">
-            {REFERENCIA_NOTAS.map((r) => (
-              <li key={r.nota}>
-                <strong className="inline-block w-10 text-navy">{r.nota}</strong> {r.texto}
-              </li>
-            ))}
-          </ul>
-        )}
 
-        <ol className="m-0 mt-4 list-none divide-y divide-linea border-y border-linea p-0">
-          {CRITERIOS_FICHA.map((c, k) => (
-            <li key={c.titulo} className="grid gap-3 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-              <div className="min-w-0">
-                <strong className="block text-[0.95rem] text-navy">
-                  {k + 1}. {c.titulo}
-                </strong>
-                <span className="block text-[0.84rem] leading-snug text-tinta-suave">{c.texto}</span>
-              </div>
-              <CampoNota
-                valor={notas[k]}
-                rotulo={c.titulo}
-                onMudar={(v) => {
-                  const n = notas.map((x, j) => (j === k ? v : x));
-                  setNotas(n);
-                  agendar(n, obs);
-                }}
-              />
-            </li>
-          ))}
-        </ol>
+        <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1fr)_16rem]">
+          <label className="block">
+            <span className="text-[0.95rem] font-bold" style={{ color: AZUL_DOC }}>
+              Observações
+            </span>
+            <textarea
+              value={obs}
+              maxLength={2000}
+              rows={4}
+              onChange={(e) => {
+                setObs(e.target.value);
+                agendar(notas, e.target.value);
+              }}
+              className="mt-1 block w-full rounded-md border border-[#9aa3b8] px-3 py-2 text-[0.9rem] focus:border-royal focus:outline-none"
+              placeholder="Comentários sobre o trabalho (opcional)"
+            />
+          </label>
+          <div>
+            <p className="m-0 text-center text-[0.95rem] font-bold" style={{ color: AZUL_DOC }}>
+              Referência para atribuição de notas
+            </p>
+            <table className="mx-auto mt-1 w-full border-collapse border border-[#9aa3b8] text-[0.78rem]">
+              <thead>
+                <tr className="text-white" style={{ background: "#1F3864" }}>
+                  <th className="px-2 py-1 text-left">Nota</th>
+                  <th className="px-2 py-1 text-left">Interpretação</th>
+                </tr>
+              </thead>
+              <tbody>
+                {REFERENCIA_NOTAS.map((r) => (
+                  <tr key={r.nota} className="border-t border-[#c9d1e4]">
+                    <td className="px-2 py-0.5 font-bold">{r.nota}</td>
+                    <td className="px-2 py-0.5">{r.texto}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-        <label className="mt-4 block">
-          <span className="jr-label">Observações (opcional)</span>
-          <textarea
-            value={obs}
-            maxLength={2000}
-            rows={3}
-            onChange={(e) => {
-              setObs(e.target.value);
-              agendar(notas, e.target.value);
-            }}
-            className="jr-input min-h-[5rem] py-2"
-            placeholder="Comentários para a comissão sobre este trabalho"
-          />
-        </label>
-      </section>
+        <p className="mt-7 text-center text-[0.72rem] text-tinta-suave">Jornada Acadêmica UNINASSAU | Comissão Científica de Avaliação</p>
+      </article>
 
-      {/* Total (fica preso no rodapé da tela) */}
-      <div className="sticky bottom-3 z-10">
+      {/* Barra de total e ações (presa no rodapé da tela) */}
+      <div className="sticky bottom-3 z-10 print:hidden">
         <div className="jr-card flex items-center gap-3 border-2 border-navy p-3 shadow-[0_10px_30px_rgba(1,28,99,0.18)] sm:gap-5 sm:p-4">
           <div className="min-w-0 flex-none">
             <span className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Total</span>
-            <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy sm:text-[1.9rem]" aria-live="polite">
+            <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy sm:text-[1.9rem]">
               {formatarNota(total)}
               <span className="text-[0.9rem] text-tinta-suave sm:text-[1rem]"> / {NOTA_MAXIMA_FICHA}</span>
             </span>
@@ -403,13 +511,7 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
             </span>
           </div>
           <div className="flex flex-none gap-2">
-            <button
-              type="button"
-              onClick={() => gravar()}
-              disabled={estado.salvando}
-              aria-label="Salvar ficha"
-              className="jr-botao jr-botao-contorno px-3"
-            >
+            <button type="button" onClick={() => gravar()} disabled={estado.salvando} aria-label="Salvar ficha" className="jr-botao jr-botao-contorno px-3">
               {estado.salvando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
               <span className="max-sm:hidden">Salvar</span>
             </button>
@@ -433,8 +535,8 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
       </div>
 
       {/* Fichas dos outros avaliadores (administração e suporte) */}
-      {data.gestao && data.outras.length > 0 && (
-        <section className="jr-card p-5">
+      {gestao && data.outras.length > 0 && (
+        <section className="jr-card p-5 print:hidden">
           <h2 className="m-0 flex items-center gap-2 font-heading text-[1.05rem] font-extrabold text-navy">
             <Users className="h-5 w-5 text-royal" aria-hidden="true" />
             Fichas de outros avaliadores
@@ -478,12 +580,17 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
   );
 }
 
-// ---------------------------------------------------------------- página
-export default function FichasPainel({ trabalho, onSelecionar }) {
+// ---------------------------------------------------------------- página de fichas
+export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, onSelecionar, onTrocarAvaliador }) {
   const listar = useServerFn(listarFichas);
-  const { data, isLoading } = useQuery({ queryKey: ["fichas"], queryFn: () => listar(), staleTime: 30000 });
+  const { data, isLoading } = useQuery({
+    queryKey: ["fichas", avaliadorChave || ""],
+    queryFn: () => listar({ data: { avaliador: avaliadorChave || "", avaliador_nome: avaliadorNome || "" } }),
+    staleTime: 30000,
+    placeholderData: (anterior) => anterior,
+  });
 
-  if (isLoading) {
+  if (isLoading && !data) {
     return (
       <div className="grid min-h-[16rem] place-items-center">
         <Loader2 className="h-6 w-6 animate-spin text-royal" aria-label="Carregando fichas" />
@@ -492,25 +599,35 @@ export default function FichasPainel({ trabalho, onSelecionar }) {
   }
   if (!data?.ok) return <div className="jr-alerta jr-alerta-erro">{data?.erro || "Não foi possível carregar as fichas."}</div>;
 
-  const ordem = [...data.trabalhos].sort(
-    (a, b) =>
-      (a.curso || "").localeCompare(b.curso || "", "pt-BR") ||
-      (a.formato === b.formato ? 0 : a.formato === "banner" ? -1 : 1) ||
-      a.titulo.localeCompare(b.titulo, "pt-BR"),
-  );
+  // Avaliador sem conta recém-digitado ainda não está na lista do servidor.
+  const avaliador =
+    avaliadorChave && avaliadorChave.startsWith("externo:") && avaliadorNome && data.avaliador.chave !== avaliadorChave
+      ? { chave: avaliadorChave, nome: avaliadorNome }
+      : data.avaliador;
+  const ordem = [...data.trabalhos].sort(ordemTrabalhos);
   const pos = ordem.findIndex((t) => t.id === trabalho);
   const proximo = pos >= 0 ? ordem[pos + 1] : null;
 
   return (
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]">
-      <div className={`min-w-0 ${trabalho ? "max-xl:hidden" : ""}`}>
-        <ListaTrabalhos trabalhos={data.trabalhos} selecionado={trabalho} onSelecionar={onSelecionar} gestao={data.gestao} />
+      <div className={`min-w-0 print:hidden ${trabalho ? "max-xl:hidden" : ""}`}>
+        <ListaTrabalhos
+          trabalhos={data.trabalhos}
+          selecionado={trabalho}
+          onSelecionar={onSelecionar}
+          gestao={data.gestao}
+          avaliador={avaliador}
+        />
       </div>
       <div className={`min-w-0 ${trabalho ? "" : "max-xl:hidden"}`}>
         {trabalho ? (
           <Ficha
-            key={trabalho}
+            key={`${trabalho}-${avaliador.chave}`}
             id={trabalho}
+            avaliador={avaliador}
+            avaliadores={data.avaliadores}
+            gestao={data.gestao}
+            onTrocarAvaliador={onTrocarAvaliador}
             temProximo={Boolean(proximo)}
             onProximo={() => {
               onSelecionar(proximo.id);
@@ -522,7 +639,13 @@ export default function FichasPainel({ trabalho, onSelecionar }) {
           <div className="jr-card grid min-h-[20rem] place-items-center p-8 text-center">
             <div>
               <p className="m-0 font-heading text-[1.15rem] font-extrabold text-navy">Escolha um trabalho na lista</p>
-              <p className="mt-1 text-tinta-suave">A ficha abre aqui, com as notas de 0 a 10 e o total somado automaticamente.</p>
+              <p className="mt-1 text-tinta-suave">A ficha abre aqui, já com o título e a modalidade do trabalho.</p>
+              {data.gestao && (
+                <div className="mt-4 flex flex-col items-center gap-1.5">
+                  <span className="text-[0.85rem] text-tinta-suave">Lançando fichas como:</span>
+                  <SeletorAvaliador avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
+                </div>
+              )}
             </div>
           </div>
         )}
