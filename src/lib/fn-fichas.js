@@ -249,3 +249,45 @@ export const rankingFichas = createServerFn({ method: "GET" })
       });
     return { ok: true, atualizado_em: new Date().toISOString(), trabalhos };
   });
+
+// Progresso das fichas de cada avaliador (administração e suporte), para a aba "Avaliação por Professor".
+export const resumoPorAvaliador = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const a = await acesso(base44, context.user);
+    if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem as fichas por professor." };
+    const [inscritos, fichas] = await Promise.all([
+      todos(base44.entities.Participante.list("-created_date")),
+      todos(base44.entities.FichaAvaliacao.list("-updated_date")),
+    ]);
+    const total = inscritos.filter(ehSubmissao).length;
+
+    const porAvaliador = new Map();
+    for (const f of fichas) {
+      const chave = minusculo(f.avaliador_email);
+      if (!chave) continue;
+      const r = porAvaliador.get(chave) || { completas: 0, iniciadas: 0, totais: [], ultima: null };
+      if (f.completa) {
+        r.completas += 1;
+        r.totais.push(f.total ?? somaNotas(f.notas));
+      } else r.iniciadas += 1;
+      const quando = f.updated_date || f.created_date;
+      if (quando && (!r.ultima || quando > r.ultima)) r.ultima = quando;
+      porAvaliador.set(chave, r);
+    }
+
+    const lista = (await avaliadoresDisponiveis(base44, context.user, fichas)).map((av) => {
+      const r = porAvaliador.get(av.chave) || { completas: 0, iniciadas: 0, totais: [], ultima: null };
+      return {
+        chave: av.chave,
+        nome: av.nome,
+        perfil: av.perfil || "",
+        completas: r.completas,
+        iniciadas: r.iniciadas,
+        media: media(r.totais),
+        ultima: r.ultima,
+      };
+    });
+    return { ok: true, total_trabalhos: total, avaliadores: lista };
+  });

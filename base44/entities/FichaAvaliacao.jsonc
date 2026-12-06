@@ -1,0 +1,65 @@
+{
+  "name": "FichaAvaliacao",
+  "properties": {
+    "avaliador_email": {
+      "description": "E-mail de quem preencheu a ficha (uma ficha por avaliador e trabalho).",
+      "type": "string"
+    },
+    "avaliador_nome": {
+      "type": "string"
+    },
+    "completa": {
+      "description": "Todas as 10 notas preenchidas.",
+      "type": "boolean"
+    },
+    "notas": {
+      "description": "Notas de 0 a 10 dos 10 crit\u00e9rios, na ordem da ficha (null = ainda sem nota).",
+      "items": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "type": "array"
+    },
+    "observacoes": {
+      "maxLength": 2000,
+      "type": "string"
+    },
+    "participante_id": {
+      "description": "Trabalho (Participante) avaliado.",
+      "type": "string"
+    },
+    "total": {
+      "description": "Soma das notas (0 a 100).",
+      "type": "number"
+    }
+  },
+  "required": [
+    "participante_id",
+    "avaliador_email"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  },
+  "type": "object"
+}

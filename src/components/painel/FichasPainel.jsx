@@ -617,6 +617,12 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
 
   return (
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[21rem_minmax(0,1fr)] 2xl:grid-cols-[23rem_minmax(0,1fr)]">
+      {data.gestao && (
+        <div className="jr-card flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 print:hidden xl:col-span-2">
+          <span className="text-[0.85rem] font-semibold text-tinta-suave">Lançando fichas como:</span>
+          <SeletorAvaliador avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
+        </div>
+      )}
       <div className={`min-w-0 print:hidden xl:sticky xl:top-[5.75rem] ${trabalho ? "max-xl:hidden" : ""}`}>
         <ListaTrabalhos
           trabalhos={data.trabalhos}
