@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, Filter, Loader2, Printer, Save, Search, UserRound, Users } from "lucide-react";
@@ -280,25 +280,6 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
   const [vendo, setVendo] = useState(false);
   const temporizador = useRef(null);
   const ultimo = useRef(null);
-  // A barra do total fica fixa no rodapé da tela, alinhada à coluna da ficha.
-  const raiz = useRef(null);
-  const [barra, setBarra] = useState(null);
-  useLayoutEffect(() => {
-    const el = raiz.current;
-    if (!el) return undefined;
-    const medir = () => {
-      const r = el.getBoundingClientRect();
-      setBarra({ left: r.left, width: r.width });
-    };
-    medir();
-    const ro = new ResizeObserver(medir);
-    ro.observe(el);
-    window.addEventListener("resize", medir);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", medir);
-    };
-  }, [isLoading]);
 
   useEffect(() => {
     if (!data?.ok) return;
@@ -358,7 +339,7 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
   };
 
   return (
-    <div ref={raiz} className="min-w-0 space-y-5 pb-28 print:pb-0">
+    <div className="min-w-0 space-y-5">
       <div className="overflow-hidden rounded-xl border border-linea bg-white shadow-sm print:overflow-visible print:border-0 print:shadow-none">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-linea bg-[#f6f8fc] px-4 py-2.5 print:hidden">
         <button type="button" onClick={onVoltar} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-royal xl:hidden">
@@ -514,12 +495,9 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
       </article>
       </div>
 
-      {/* Barra de total e ações (presa no rodapé da tela) */}
-      <div
-        className="fixed bottom-0 z-30 print:hidden"
-        style={barra ? { left: barra.left, width: barra.width } : { left: 0, right: 0 }}
-      >
-        <div className="flex items-center gap-3 rounded-t-xl border-2 border-b-0 border-navy bg-white px-3 py-3 shadow-[0_-8px_28px_rgba(1,28,99,0.16)] sm:gap-5 sm:px-5">
+      {/* Barra de total e ações, logo abaixo da ficha */}
+      <div className="print:hidden">
+        <div className="flex items-center gap-3 rounded-xl border-2 border-navy bg-white px-3 py-3 shadow-sm sm:gap-5 sm:px-5">
           <div className="min-w-0 flex-none">
             <span className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Total</span>
             <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy sm:text-[1.9rem]">
