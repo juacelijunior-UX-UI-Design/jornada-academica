@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, Filter, Loader2, Printer, Save, Search, UserRound, Users } from "lucide-react";
@@ -264,7 +264,7 @@ function CampoNota({ valor, onMudar, rotulo }) {
 }
 
 // ---------------------------------------------------------------- ficha (mesmo modelo do documento)
-function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProximo, onVoltar, temProximo }) {
+function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProximo, onVoltar, temProximo, posicao, totalTrabalhos }) {
   const qc = useQueryClient();
   const buscar = useServerFn(obterFicha);
   const salvar = useServerFn(salvarFicha);
@@ -280,6 +280,25 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
   const [vendo, setVendo] = useState(false);
   const temporizador = useRef(null);
   const ultimo = useRef(null);
+  // A barra do total fica fixa no rodapé da tela, alinhada à coluna da ficha.
+  const raiz = useRef(null);
+  const [barra, setBarra] = useState(null);
+  useLayoutEffect(() => {
+    const el = raiz.current;
+    if (!el) return undefined;
+    const medir = () => {
+      const r = el.getBoundingClientRect();
+      setBarra({ left: r.left, width: r.width });
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    window.addEventListener("resize", medir);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", medir);
+    };
+  }, [isLoading]);
 
   useEffect(() => {
     if (!data?.ok) return;
@@ -339,12 +358,18 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
   };
 
   return (
-    <div className="min-w-0 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
+    <div ref={raiz} className="min-w-0 space-y-5 pb-28 print:pb-0">
+      <div className="overflow-hidden rounded-xl border border-linea bg-white shadow-sm print:overflow-visible print:border-0 print:shadow-none">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-linea bg-[#f6f8fc] px-4 py-2.5 print:hidden">
         <button type="button" onClick={onVoltar} className="inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-royal xl:hidden">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Voltar à lista
         </button>
+        {posicao > 0 && (
+          <span className="text-[0.82rem] font-semibold text-tinta-suave">
+            Trabalho {posicao} de {totalTrabalhos}
+          </span>
+        )}
         <div className="ml-auto flex flex-wrap gap-2">
           <button type="button" onClick={() => setVendo(true)} className="jr-botao jr-botao-contorno !min-h-10 px-3">
             <Eye className="h-4 w-4" aria-hidden="true" />
@@ -358,7 +383,7 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
       </div>
 
       {/* Documento: mesmo modelo da ficha em Word */}
-      <article className="ficha-doc rounded-xl border border-linea bg-white px-5 py-7 text-[#1b1f2a] shadow-sm sm:px-10 sm:py-9 print:py-0">
+      <article className="ficha-doc bg-white px-5 py-7 text-[#1b1f2a] sm:px-10 sm:py-8 print:py-0">
         <header className="text-center">
           <Image src={LOGO_JORNADA} alt="6ª Jornada Acadêmica" fittingType="fit" className="mx-auto h-[84px] w-auto sm:h-[96px] print:h-[72px]" />
           <h2 className="mt-4 font-sans text-[1.15rem] font-bold tracking-wide sm:text-[1.35rem]" style={{ color: AZUL_DOC }}>
@@ -487,10 +512,14 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
 
         <p className="mt-7 text-center text-[0.72rem] text-tinta-suave print:mt-3">Jornada Acadêmica UNINASSAU | Comissão Científica de Avaliação</p>
       </article>
+      </div>
 
       {/* Barra de total e ações (presa no rodapé da tela) */}
-      <div className="sticky bottom-3 z-10 print:hidden">
-        <div className="jr-card flex items-center gap-3 border-2 border-navy p-3 shadow-[0_10px_30px_rgba(1,28,99,0.18)] sm:gap-5 sm:p-4">
+      <div
+        className="fixed bottom-0 z-30 print:hidden"
+        style={barra ? { left: barra.left, width: barra.width } : { left: 0, right: 0 }}
+      >
+        <div className="flex items-center gap-3 rounded-t-xl border-2 border-b-0 border-navy bg-white px-3 py-3 shadow-[0_-8px_28px_rgba(1,28,99,0.16)] sm:gap-5 sm:px-5">
           <div className="min-w-0 flex-none">
             <span className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Total</span>
             <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy sm:text-[1.9rem]">
