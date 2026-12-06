@@ -5,7 +5,7 @@ import { todos } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_AVALIACAO, PERFIS_GESTAO } from "@/lib/perfis";
 import { INSTITUICAO_ALUNO, cursoPadrao } from "@/lib/evento";
-import { CRITERIOS_FICHA, normalizarNota, notasCompletas, somaNotas } from "@/lib/ficha";
+import { CRITERIOS_FICHA, chaveExterno, normalizarNota, notasCompletas, somaNotas } from "@/lib/ficha";
 
 // Fichas de avaliação: uma ficha por avaliador e trabalho, com nota de 0 a 10 em cada critério.
 // O total é somado no servidor. Administração e suporte podem lançar a ficha em nome de qualquer
@@ -13,12 +13,9 @@ import { CRITERIOS_FICHA, normalizarNota, notasCompletas, somaNotas } from "@/li
 // A "chave" do avaliador é o e-mail; avaliador sem conta (banca externa) usa "externo:<nome>".
 
 const minusculo = (v) => String(v || "").trim().toLowerCase();
-const semAcento = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const ehSubmissao = (p) => p && p.tipo !== "participante";
 const situacao = (a) => (a === "aprovado" || a === "negado" ? a : "pendente");
 const media = (lista) => (lista.length ? Math.round((lista.reduce((s, n) => s + n, 0) / lista.length) * 100) / 100 : null);
-const chaveExterno = (nome) =>
-  `externo:${semAcento(nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80)}`;
 const PERFIS_AVALIADORES = ["professor", "suporte", "administrador"];
 
 async function acesso(base44, user) {

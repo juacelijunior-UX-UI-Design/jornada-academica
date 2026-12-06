@@ -37,3 +37,13 @@ export const notasCompletas = (notas) =>
   (notas || []).length === CRITERIOS_FICHA.length && notas.every((n) => typeof n === "number");
 export const formatarNota = (n) =>
   typeof n === "number" ? n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) : "—";
+
+// Chave de um avaliador sem conta no site (ex.: banca externa): "externo:<nome-normalizado>".
+export const chaveExterno = (nome) =>
+  `externo:${String(nome || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80)}`;
