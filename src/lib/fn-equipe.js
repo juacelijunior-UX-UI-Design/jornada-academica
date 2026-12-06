@@ -9,6 +9,7 @@ import {
   PERFIS_AVALIACAO,
   PERFIS_EQUIPE,
   PERFIS_GESTAO,
+  PERFIS_FICHAS,
   PERFIS_INSCRICAO,
   PERFIS_PARTICIPANTES,
 } from "@/lib/perfis";
@@ -535,7 +536,7 @@ export const linkArquivoTrabalho = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
     const { perfil } = await acessoDe(base44, context.user);
-    if (!permitido(perfil, PERFIS_INSCRICAO)) return { ok: false, erro: "Seu perfil não acessa os trabalhos." };
+    if (!permitido(perfil, PERFIS_FICHAS)) return { ok: false, erro: "Seu perfil não acessa os trabalhos." };
     if (!data?.id) return { ok: false, erro: "Registro inválido." };
 
     let p = null;

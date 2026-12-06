@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { mascararCpf } from "@/lib/validacao";
 import { todos } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
-import { PERFIS_AVALIACAO, PERFIS_GESTAO } from "@/lib/perfis";
+import { PERFIS_AVALIADORES, PERFIS_FICHAS, PERFIS_GESTAO } from "@/lib/perfis";
 import { INSTITUICAO_ALUNO, cursoPadrao } from "@/lib/evento";
 import { CRITERIOS_FICHA, chaveExterno, normalizarNota, notasCompletas, somaNotas } from "@/lib/ficha";
 
@@ -18,11 +18,10 @@ const situacao = (a) => (a === "aprovado" || a === "negado" ? a : "pendente");
 const media = (lista) => (lista.length ? Math.round((lista.reduce((s, n) => s + n, 0) / lista.length) * 100) / 100 : null);
 // Quem aparece na lista de avaliadores das fichas: apenas professores. Suporte e administração
 // ficam de fora (eles lançam a ficha em nome de um professor).
-const PERFIS_AVALIADORES = ["professor"];
 
 async function acesso(base44, user) {
   const a = await acessoDe(base44, user);
-  return { ...a, pode: permitido(a.perfil, PERFIS_AVALIACAO), gestao: permitido(a.perfil, PERFIS_GESTAO) };
+  return { ...a, pode: permitido(a.perfil, PERFIS_FICHAS), gestao: permitido(a.perfil, PERFIS_GESTAO) };
 }
 
 // Avaliadores que aparecem no seletor: professores e administração, quem já tem ficha lançada

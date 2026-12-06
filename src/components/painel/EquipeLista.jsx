@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { BadgeCheck, ChevronDown, Crown, GraduationCap, Headset, Loader2, Pencil, ScanLine, Trash2 } from "lucide-react";
+import { BadgeCheck, ChevronDown, ClipboardCheck, Crown, GraduationCap, Headset, Loader2, Pencil, ScanLine, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { alterarValidaMonitores, removerMembro, salvarMembro } from "@/lib/fn-equipe";
 import { PERFIS, PERFIS_EQUIPE } from "@/lib/perfis";
@@ -26,6 +26,12 @@ export const ESTILO_PERFIL = {
     classe: "border-[#a8dcbc] bg-[#e8f6ee] hover:bg-[#d6efe0]",
     icone: "bg-[#166b3b] text-white",
   },
+  avaliador: {
+    Icone: ClipboardCheck,
+    cor: "text-[#9a2a5a]",
+    classe: "border-[#f0b8cf] bg-[#fdebf2] hover:bg-[#fadbe8]",
+    icone: "bg-[#9a2a5a] text-white",
+  },
   monitor: {
     Icone: ScanLine,
     cor: "text-[#7a5800]",
@@ -40,6 +46,7 @@ const COR_CHIP = {
   administrador: { claro: "border-[#d9c8ff] bg-[#f3edff] text-[#5b2fbf] hover:bg-[#e9dfff]", solido: "bg-[#5b2fbf] text-white" },
   suporte: { claro: "border-[#b7c8f0] bg-[#e9effc] text-[#0040ce] hover:bg-[#dbe5fb]", solido: "bg-[#0040ce] text-white" },
   professor: { claro: "border-[#a8dcbc] bg-[#e8f6ee] text-[#166b3b] hover:bg-[#d6efe0]", solido: "bg-[#1e8e4e] text-white" },
+  avaliador: { claro: "border-[#f0b8cf] bg-[#fdebf2] text-[#9a2a5a] hover:bg-[#fadbe8]", solido: "bg-[#9a2a5a] text-white" },
   monitor: { claro: "border-[#f3d27a] bg-[#fff6d9] text-[#7a5800] hover:bg-[#ffefc2]", solido: "bg-[#b45309] text-white" },
 };
 
@@ -160,7 +167,7 @@ export default function EquipeLista({ membros, onAtualizar }) {
     { id: "todos", rotulo: "Todos", total: membros.length },
     ...PERFIS_EQUIPE.filter((p) => membros.some((m) => m.perfil === p)).map((p) => ({
       id: p,
-      rotulo: p === "monitor" ? "Monitores" : p === "administrador" ? "Admin" : PERFIS[p],
+      rotulo: p === "monitor" ? "Monitores" : p === "avaliador" ? "Avaliadores" : p === "administrador" ? "Admin" : PERFIS[p],
       total: membros.filter((m) => m.perfil === p).length,
       Icone: ESTILO_PERFIL[p]?.Icone,
     })),

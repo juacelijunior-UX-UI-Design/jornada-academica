@@ -3,13 +3,14 @@ export const PERFIS = {
   administrador: "Administrador",
   suporte: "Suporte",
   professor: "Professor",
+  avaliador: "Avaliador",
   monitor: "Monitor de Frequência",
   aluno: "Aluno",
   participante: "Participante",
   visitante: "Sem perfil",
 };
 
-export const PERFIS_EQUIPE = ["administrador", "suporte", "professor", "monitor"];
+export const PERFIS_EQUIPE = ["administrador", "suporte", "professor", "avaliador", "monitor"];
 // Visão geral: só administração e suporte (o professor só avalia submissões; o monitor só faz presença).
 export const PERFIS_GESTAO = ["administrador", "suporte"];
 // Aba Inscrições: o professor entra, mas só na parte de Submissões (ver o trabalho, aprovar ou negar e marcar apresentação).
@@ -18,6 +19,10 @@ export const PERFIS_INSCRICAO = ["administrador", "suporte", "professor"];
 export const PERFIS_PARTICIPANTES = ["administrador", "suporte"];
 // Quem aprova ou nega as submissões.
 export const PERFIS_AVALIACAO = ["administrador", "suporte", "professor"];
+// Fichas de avaliação: professores e avaliadores (banca externa) preenchem; gestão acompanha.
+export const PERFIS_FICHAS = ["administrador", "suporte", "professor", "avaliador"];
+// Quem preenche fichas como avaliador (aparece no seletor da gestão).
+export const PERFIS_AVALIADORES = ["professor", "avaliador"];
 // Marcar que o trabalho foi apresentado (certificado de 20 h): administração, suporte e professor.
 // O professor não edita nem exclui inscrições.
 export const PERFIS_APRESENTACAO = ["administrador", "suporte", "professor"];
@@ -50,7 +55,7 @@ export const SECOES_PAINEL = [
     curto: "Fichas",
     to: "/painel/fichas",
     grupo: "evento",
-    perfis: PERFIS_AVALIACAO,
+    perfis: PERFIS_FICHAS,
     resumo: "Ficha de cada trabalho com notas de 0 a 10 por critério e total somado automaticamente.",
   },
   {
@@ -126,8 +131,11 @@ export function secaoDaRota(caminho) {
 }
 
 // Primeira seção liberada para o perfil (para onde ele vai ao abrir o painel).
-export const primeiraSecao = (perfil, permissoes = []) =>
-  SECOES_PAINEL.find((s) => podeAcessar(perfil, s.id, permissoes)) ?? null;
+// Professores e avaliadores caem direto nas Fichas de avaliação.
+export const primeiraSecao = (perfil, permissoes = []) => {
+  if (PERFIS_AVALIADORES.includes(perfil)) return SECOES_PAINEL.find((s) => s.id === "fichas") ?? null;
+  return SECOES_PAINEL.find((s) => podeAcessar(perfil, s.id, permissoes)) ?? null;
+};
 
 // Certificado de organização do evento (monitores que prestaram serviço).
 export const CARGA_HORARIA_ORGANIZACAO = 25;
