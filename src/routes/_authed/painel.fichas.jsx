@@ -37,8 +37,8 @@ function FichasPage() {
         titulo="Fichas de avaliação"
         descricao={
           aba === "ranking"
-            ? "Ranking dos trabalhos pela média das fichas de avaliação, para indicar quem pode ser premiado."
-            : "Uma ficha por trabalho, já com título e modalidade. Dê a nota de 0 a 10 em cada critério: o total é somado automaticamente e a ficha é salva sozinha."
+            ? "Classificação pela média das fichas, para indicar quem pode ser premiado."
+            : "Nota de 0 a 10 por critério, total somado e salvo automaticamente."
         }
       >
       {gestao && (
