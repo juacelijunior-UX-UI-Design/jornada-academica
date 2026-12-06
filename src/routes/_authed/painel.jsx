@@ -7,7 +7,7 @@ import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import { LOGO_JORNADA, LOGO_UNINASSAU } from "@/lib/evento";
 import { meuAcesso } from "@/lib/fn-equipe";
-import { PERFIS, ehEquipe, podeAcessar, primeiraSecao, secaoDaRota } from "@/lib/perfis";
+import { PERFIS, PERFIS_AVALIADORES, ehEquipe, podeAcessar, primeiraSecao, secaoDaRota } from "@/lib/perfis";
 import PainelNav from "@/components/painel/PainelNav";
 
 export const Route = createFileRoute("/_authed/painel")({
@@ -45,7 +45,9 @@ function PainelLayout() {
 
   // Ao abrir o painel numa seção que o perfil não tem (como a Visão geral, para o monitor),
   // vai direto para a primeira seção liberada.
-  if (bloqueada && secao === "visao" && inicio) return <Navigate to={inicio.to} replace />;
+  // Professores e avaliadores começam pelas Fichas de avaliação.
+  const vaiParaInicio = bloqueada || (liberado && PERFIS_AVALIADORES.includes(acesso.perfil));
+  if (vaiParaInicio && secao === "visao" && inicio) return <Navigate to={inicio.to} replace />;
 
   const nome = acesso.nome || acesso.email || "";
   const iniciais =
