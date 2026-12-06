@@ -16,8 +16,9 @@ const minusculo = (v) => String(v || "").trim().toLowerCase();
 const ehSubmissao = (p) => p && p.tipo !== "participante";
 const situacao = (a) => (a === "aprovado" || a === "negado" ? a : "pendente");
 const media = (lista) => (lista.length ? Math.round((lista.reduce((s, n) => s + n, 0) / lista.length) * 100) / 100 : null);
-// Quem aparece na lista de avaliadores das fichas. A equipe de suporte fica de fora.
-const PERFIS_AVALIADORES = ["professor", "administrador"];
+// Quem aparece na lista de avaliadores das fichas: apenas professores. Suporte e administração
+// ficam de fora (eles lançam a ficha em nome de um professor).
+const PERFIS_AVALIADORES = ["professor"];
 
 async function acesso(base44, user) {
   const a = await acessoDe(base44, user);
@@ -29,10 +30,12 @@ async function acesso(base44, user) {
 async function avaliadoresDisponiveis(base44, user, fichas) {
   const equipe = await todos(base44.entities.Equipe.list());
   const mapa = new Map();
-  // A equipe de suporte não entra na lista de avaliadores das fichas.
-  const suporte = new Set(equipe.filter((m) => m.perfil === "suporte").map((m) => minusculo(m.email)));
+  // Só professores avaliam: administração, suporte e monitores não entram na lista.
+  const foraDaLista = new Set(
+    equipe.filter((m) => !PERFIS_AVALIADORES.includes(m.perfil)).map((m) => minusculo(m.email)),
+  );
   const add = (chave, nome, perfil) => {
-    if (!chave || suporte.has(chave)) return;
+    if (!chave || foraDaLista.has(chave)) return;
     const atual = mapa.get(chave);
     if (!atual || (!atual.nome && nome)) mapa.set(chave, { chave, nome: nome || chave, perfil: perfil || atual?.perfil || "" });
   };
@@ -50,7 +53,8 @@ function avaliadorAlvo(a, user, data, lista = []) {
   const eu = { chave: minusculo(user.email), nome: a.nome || user.full_name || user.email };
   if (!a.gestao) return eu;
   const pedido = minusculo(data?.avaliador);
-  if (!pedido) return eu;
+  // Administração e suporte não são avaliadores: sem escolha, abrem as fichas do primeiro professor.
+  if (!pedido) return lista[0] || eu;
   const conhecido = lista.find((x) => x.chave === pedido);
   if (conhecido) return { chave: conhecido.chave, nome: conhecido.nome };
   if (pedido.startsWith("externo:")) {
