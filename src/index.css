@@ -279,3 +279,26 @@
     @apply text-[1.0625rem] leading-relaxed;
   }
 }
+/* Impressão da ficha de avaliação: só o documento, numa página. */
+@media print {
+  body:has(.ficha-doc) * {
+    visibility: hidden;
+  }
+  body:has(.ficha-doc) .ficha-doc,
+  body:has(.ficha-doc) .ficha-doc * {
+    visibility: visible;
+  }
+  body:has(.ficha-doc) .ficha-doc {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0;
+    box-shadow: none;
+    padding: 0 8mm;
+    font-size: 11px;
+  }
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+}
