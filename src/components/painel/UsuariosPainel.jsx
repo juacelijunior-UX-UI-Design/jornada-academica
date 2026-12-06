@@ -168,7 +168,7 @@ export default function UsuariosPainel() {
     return (c) => {
       const cats = [];
       if (c.perfil) cats.push("equipe");
-      if (c.perfil === "professor") cats.push("professor_equipe");
+      if (c.perfil === "professor" || c.perfil === "avaliador") cats.push("professor_equipe");
       if (c.perfil === "monitor") cats.push("monitor_equipe");
       for (const i of c.inscricoes || []) if (!cats.includes(i.tipo)) cats.push(i.tipo);
       return cats.length ? cats : ["nenhuma"];
