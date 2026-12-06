@@ -358,9 +358,9 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
       </div>
 
       {/* Documento: mesmo modelo da ficha em Word */}
-      <article className="ficha-doc rounded-xl border border-linea bg-white px-5 py-7 text-[#1b1f2a] shadow-sm sm:px-10 sm:py-9">
+      <article className="ficha-doc rounded-xl border border-linea bg-white px-5 py-7 text-[#1b1f2a] shadow-sm sm:px-10 sm:py-9 print:py-0">
         <header className="text-center">
-          <Image src={LOGO_JORNADA} alt="6ª Jornada Acadêmica" fittingType="fit" className="mx-auto h-[84px] w-auto sm:h-[96px]" />
+          <Image src={LOGO_JORNADA} alt="6ª Jornada Acadêmica" fittingType="fit" className="mx-auto h-[84px] w-auto sm:h-[96px] print:h-[72px]" />
           <h2 className="mt-4 font-sans text-[1.15rem] font-bold tracking-wide sm:text-[1.35rem]" style={{ color: AZUL_DOC }}>
             FICHA DE AVALIAÇÃO DE TRABALHOS CIENTÍFICOS
           </h2>
@@ -485,7 +485,7 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
           </div>
         </div>
 
-        <p className="mt-7 text-center text-[0.72rem] text-tinta-suave">Jornada Acadêmica UNINASSAU | Comissão Científica de Avaliação</p>
+        <p className="mt-7 text-center text-[0.72rem] text-tinta-suave print:mt-3">Jornada Acadêmica UNINASSAU | Comissão Científica de Avaliação</p>
       </article>
 
       {/* Barra de total e ações (presa no rodapé da tela) */}
