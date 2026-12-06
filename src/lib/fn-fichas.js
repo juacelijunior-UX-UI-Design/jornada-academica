@@ -7,48 +7,93 @@ import { PERFIS_AVALIACAO, PERFIS_GESTAO } from "@/lib/perfis";
 import { INSTITUICAO_ALUNO, cursoPadrao } from "@/lib/evento";
 import { CRITERIOS_FICHA, normalizarNota, notasCompletas, somaNotas } from "@/lib/ficha";
 
-// Fichas de avaliação: cada avaliador (administração, suporte ou professor) preenche a sua ficha
-// por trabalho, com nota de 0 a 10 em cada critério. O total é somado no servidor.
+// Fichas de avaliação: uma ficha por avaliador e trabalho, com nota de 0 a 10 em cada critério.
+// O total é somado no servidor. Administração e suporte podem lançar a ficha em nome de qualquer
+// avaliador (ex.: fichas preenchidas em papel), escolhendo-o na lista; o professor lança a sua.
+// A "chave" do avaliador é o e-mail; avaliador sem conta (banca externa) usa "externo:<nome>".
 
 const minusculo = (v) => String(v || "").trim().toLowerCase();
+const semAcento = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const ehSubmissao = (p) => p && p.tipo !== "participante";
 const situacao = (a) => (a === "aprovado" || a === "negado" ? a : "pendente");
-const media = (lista) => (lista.length ? Math.round((lista.reduce((s, n) => s + n, 0) / lista.length) * 10) / 10 : null);
+const media = (lista) => (lista.length ? Math.round((lista.reduce((s, n) => s + n, 0) / lista.length) * 100) / 100 : null);
+const chaveExterno = (nome) =>
+  `externo:${semAcento(nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80)}`;
+const PERFIS_AVALIADORES = ["professor", "suporte", "administrador"];
 
 async function acesso(base44, user) {
   const a = await acessoDe(base44, user);
   return { ...a, pode: permitido(a.perfil, PERFIS_AVALIACAO), gestao: permitido(a.perfil, PERFIS_GESTAO) };
 }
 
-// Lista de trabalhos com a situação da ficha de quem está logado.
+// Avaliadores que aparecem no seletor: equipe (professores, suporte, administração), quem já tem
+// ficha lançada (inclusive externos) e o próprio usuário.
+async function avaliadoresDisponiveis(base44, user, fichas) {
+  const equipe = await todos(base44.entities.Equipe.list());
+  const mapa = new Map();
+  const add = (chave, nome, perfil) => {
+    if (!chave) return;
+    const atual = mapa.get(chave);
+    if (!atual || (!atual.nome && nome)) mapa.set(chave, { chave, nome: nome || chave, perfil: perfil || atual?.perfil || "" });
+  };
+  for (const m of equipe) {
+    if (m.ativo === false || !PERFIS_AVALIADORES.includes(m.perfil)) continue;
+    add(minusculo(m.email), m.nome, m.perfil);
+  }
+  for (const f of fichas) add(minusculo(f.avaliador_email), f.avaliador_nome, f.avaliador_email?.startsWith("externo:") ? "externo" : "");
+  add(minusculo(user.email), user.full_name || "", "");
+  return [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+}
+
+// Resolve qual avaliador está sendo usado: o próprio usuário, ou (administração/suporte) o escolhido.
+function avaliadorAlvo(a, user, data, lista = []) {
+  const eu = { chave: minusculo(user.email), nome: a.nome || user.full_name || user.email };
+  if (!a.gestao) return eu;
+  const pedido = minusculo(data?.avaliador);
+  if (!pedido) return eu;
+  const conhecido = lista.find((x) => x.chave === pedido);
+  if (conhecido) return { chave: conhecido.chave, nome: conhecido.nome };
+  if (pedido.startsWith("externo:")) {
+    const nome = String(data?.avaliador_nome || "").trim().replace(/\s+/g, " ").slice(0, 120);
+    return nome ? { chave: chaveExterno(nome), nome } : eu;
+  }
+  return { chave: pedido, nome: String(data?.avaliador_nome || pedido).slice(0, 120) };
+}
+
+const notasDe = (f) => CRITERIOS_FICHA.map((_, k) => (typeof f?.notas?.[k] === "number" ? f.notas[k] : null));
+
+// Lista de trabalhos com a situação da ficha do avaliador em uso.
 export const listarFichas = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .handler(async ({ context }) => {
+  .validator((d) => ({ avaliador: String(d?.avaliador || "").slice(0, 160) }))
+  .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
     if (!a.pode) return { ok: false, erro: "Seu perfil não avalia trabalhos." };
-    const eu = minusculo(context.user.email);
 
     const [inscritos, fichas] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
       todos(base44.entities.FichaAvaliacao.list("-updated_date")),
     ]);
+    const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, fichas) : [];
+    const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
+
     const porTrabalho = new Map();
     for (const f of fichas) {
       const l = porTrabalho.get(f.participante_id) || [];
       l.push(f);
       porTrabalho.set(f.participante_id, l);
     }
-
     const trabalhos = inscritos.filter(ehSubmissao).map((p) => {
       const fs = porTrabalho.get(p.id) || [];
-      const minha = fs.find((f) => minusculo(f.avaliador_email) === eu);
+      const minha = fs.find((f) => minusculo(f.avaliador_email) === alvo.chave);
       const completas = fs.filter((f) => f.completa);
       return {
         id: p.id,
         titulo: p.titulo || "",
         nome: p.nome || "",
         curso: cursoPadrao(p.curso || ""),
+        disciplina: p.disciplina || "",
         formato: p.formato,
         avaliacao: situacao(p.avaliacao),
         minha: minha ? { total: minha.total ?? somaNotas(minha.notas), completa: Boolean(minha.completa) } : null,
@@ -56,13 +101,17 @@ export const listarFichas = createServerFn({ method: "GET" })
         media: a.gestao ? media(completas.map((f) => f.total ?? 0)) : undefined,
       };
     });
-    return { ok: true, gestao: a.gestao, nome: a.nome || context.user.full_name || eu, trabalhos };
+    return { ok: true, gestao: a.gestao, avaliador: alvo, avaliadores, trabalhos };
   });
 
-// Uma ficha: dados do trabalho + a ficha de quem está logado (+ as dos demais, para administração e suporte).
+// Uma ficha: dados do trabalho + a ficha do avaliador em uso (+ as dos demais, para administração e suporte).
 export const obterFicha = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .validator((d) => ({ id: String(d?.id || "").slice(0, 100) }))
+  .validator((d) => ({
+    id: String(d?.id || "").slice(0, 100),
+    avaliador: String(d?.avaliador || "").slice(0, 160),
+    avaliador_nome: String(d?.avaliador_nome || "").slice(0, 120),
+  }))
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
@@ -74,14 +123,14 @@ export const obterFicha = createServerFn({ method: "GET" })
       p = null;
     }
     if (!ehSubmissao(p)) return { ok: false, erro: "Trabalho não encontrado." };
-    const eu = minusculo(context.user.email);
     const fichas = await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id }));
-    const minha = fichas.find((f) => minusculo(f.avaliador_email) === eu) || null;
-    const vazio = CRITERIOS_FICHA.map(() => null);
+    const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, fichas) : [];
+    const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
+    const minha = fichas.find((f) => minusculo(f.avaliador_email) === alvo.chave) || null;
     return {
       ok: true,
       gestao: a.gestao,
-      avaliador: a.nome || context.user.full_name || eu,
+      avaliador: alvo,
       trabalho: {
         id: p.id,
         tipo: p.tipo,
@@ -103,13 +152,11 @@ export const obterFicha = createServerFn({ method: "GET" })
         criado_em: p.created_date || "",
         avaliacao: situacao(p.avaliacao),
       },
-      minha: minha
-        ? {
-            notas: CRITERIOS_FICHA.map((_, k) => (typeof minha.notas?.[k] === "number" ? minha.notas[k] : null)),
-            observacoes: minha.observacoes || "",
-            atualizado_em: minha.updated_date || minha.created_date,
-          }
-        : { notas: vazio, observacoes: "", atualizado_em: null },
+      minha: {
+        notas: notasDe(minha),
+        observacoes: minha?.observacoes || "",
+        atualizado_em: minha ? minha.updated_date || minha.created_date : null,
+      },
       outras: a.gestao
         ? fichas
             .filter((f) => f !== minha)
@@ -118,14 +165,13 @@ export const obterFicha = createServerFn({ method: "GET" })
               avaliador: f.avaliador_nome || f.avaliador_email,
               total: f.total ?? somaNotas(f.notas),
               completa: Boolean(f.completa),
-              notas: CRITERIOS_FICHA.map((_, k) => (typeof f.notas?.[k] === "number" ? f.notas[k] : null)),
-              observacoes: f.observacoes || "",
+              notas: notasDe(f),
             }))
         : [],
     };
   });
 
-// Salva (cria ou atualiza) a ficha de quem está logado.
+// Salva (cria ou atualiza) a ficha do avaliador em uso.
 export const salvarFicha = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ data, context }) => {
@@ -144,20 +190,62 @@ export const salvarFicha = createServerFn({ method: "POST" })
     const entrada = Array.isArray(data?.notas) ? data.notas : [];
     const notas = CRITERIOS_FICHA.map((_, k) => normalizarNota(entrada[k]));
     if (notas.some((n) => n === undefined)) return { ok: false, erro: "As notas devem estar entre 0 e 10." };
-    const observacoes = String(data?.observacoes || "").slice(0, 2000);
-    const eu = minusculo(context.user.email);
+
+    const existentes = await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id }));
+    const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, existentes) : [];
+    const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
     const registro = {
       participante_id: p.id,
-      avaliador_email: eu,
-      avaliador_nome: a.nome || context.user.full_name || eu,
+      avaliador_email: alvo.chave,
+      avaliador_nome: alvo.nome,
       notas,
       total: somaNotas(notas),
       completa: notasCompletas(notas),
-      observacoes,
+      observacoes: String(data?.observacoes || "").slice(0, 2000),
     };
-    const existentes = await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id }));
-    const minha = existentes.find((f) => minusculo(f.avaliador_email) === eu);
+    const minha = existentes.find((f) => minusculo(f.avaliador_email) === alvo.chave);
     if (minha) await base44.entities.FichaAvaliacao.update(minha.id, registro);
     else await base44.entities.FichaAvaliacao.create(registro);
-    return { ok: true, total: registro.total, completa: registro.completa, salvo_em: new Date().toISOString() };
+    return { ok: true, total: registro.total, completa: registro.completa, salvo_em: new Date().toISOString(), avaliador: alvo };
+  });
+
+// Ranking (administração e suporte): média das fichas completas de cada trabalho.
+// Desempate: maior número de fichas, depois maior nota mínima recebida.
+export const rankingFichas = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const a = await acesso(base44, context.user);
+    if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem o ranking." };
+    const [inscritos, fichas] = await Promise.all([
+      todos(base44.entities.Participante.list("-created_date")),
+      todos(base44.entities.FichaAvaliacao.list()),
+    ]);
+    const porTrabalho = new Map();
+    for (const f of fichas) {
+      if (!f.completa) continue;
+      const l = porTrabalho.get(f.participante_id) || [];
+      l.push(f.total ?? somaNotas(f.notas));
+      porTrabalho.set(f.participante_id, l);
+    }
+    const trabalhos = inscritos
+      .filter(ehSubmissao)
+      .filter((p) => situacao(p.avaliacao) !== "negado")
+      .map((p) => {
+        const totais = porTrabalho.get(p.id) || [];
+        return {
+          id: p.id,
+          titulo: p.titulo || "",
+          nome: p.nome || "",
+          coautores: Array.isArray(p.coautores) ? p.coautores.filter(Boolean) : [],
+          curso: cursoPadrao(p.curso || ""),
+          disciplina: p.disciplina || "Sem disciplina",
+          formato: p.formato,
+          fichas: totais.length,
+          media: media(totais),
+          minima: totais.length ? Math.min(...totais) : null,
+          maxima: totais.length ? Math.max(...totais) : null,
+        };
+      });
+    return { ok: true, atualizado_em: new Date().toISOString(), trabalhos };
   });
