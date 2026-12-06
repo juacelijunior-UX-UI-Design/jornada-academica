@@ -295,7 +295,7 @@
     border: 0;
     box-shadow: none;
     padding: 0 4mm;
-    zoom: 0.8;
+    zoom: 0.74;
   }
   html:has(.ficha-doc),
   body:has(.ficha-doc) {

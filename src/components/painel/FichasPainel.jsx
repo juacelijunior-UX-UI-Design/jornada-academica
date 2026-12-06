@@ -369,7 +369,7 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
           </p>
         </header>
 
-        <h3 className="mt-7 text-[1rem] font-bold" style={{ color: AZUL_DOC }}>
+        <h3 className="mt-7 text-[1rem] font-bold print:mt-4" style={{ color: AZUL_DOC }}>
           Identificação do trabalho
         </h3>
         <dl className="m-0 mt-2 space-y-2.5 text-[0.95rem]">
@@ -402,7 +402,7 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
           {t.disciplina ? ` · ${t.disciplina}` : ""} · Apresentador(a): {t.nome}
         </p>
 
-        <h3 className="mt-7 text-[1rem] font-bold" style={{ color: AZUL_DOC }}>
+        <h3 className="mt-7 text-[1rem] font-bold print:mt-4" style={{ color: AZUL_DOC }}>
           Critérios de avaliação
         </h3>
         <p className="mt-1 text-[0.9rem] leading-snug">
@@ -445,7 +445,7 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
           </table>
         </div>
 
-        <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1fr)_16rem] print:mt-4">
           <label className="block">
             <span className="text-[0.95rem] font-bold" style={{ color: AZUL_DOC }}>
               Observações
