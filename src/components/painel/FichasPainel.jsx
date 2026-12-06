@@ -128,7 +128,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
   const feitas = trabalhos.filter((t) => t.minha?.completa).length;
 
   return (
-    <section className="jr-card flex min-w-0 flex-col p-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)]">
+    <section className="jr-card flex min-w-0 flex-col p-4 xl:sticky xl:top-[5.75rem] xl:max-h-[calc(100vh-7rem)]">
       <div className="rounded-xl bg-fundo px-3 py-2.5">
         <div className="flex items-baseline justify-between gap-2">
           <span className="min-w-0 truncate text-[0.85rem] font-semibold text-tinta-suave">
@@ -371,11 +371,11 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
           </span>
         )}
         <div className="ml-auto flex flex-wrap gap-2">
-          <button type="button" onClick={() => setVendo(true)} className="jr-botao jr-botao-contorno !min-h-10 px-3">
+          <button type="button" onClick={() => setVendo(true)} className="jr-botao jr-botao-contorno !min-h-9 bg-white px-3 text-[0.88rem]">
             <Eye className="h-4 w-4" aria-hidden="true" />
             Ver trabalho
           </button>
-          <button type="button" onClick={() => window.print()} className="jr-botao jr-botao-contorno !min-h-10 px-3">
+          <button type="button" onClick={() => window.print()} className="jr-botao jr-botao-contorno !min-h-9 bg-white px-3 text-[0.88rem]">
             <Printer className="h-4 w-4" aria-hidden="true" />
             Imprimir ficha
           </button>
@@ -638,7 +638,7 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
   const proximo = pos >= 0 ? ordem[pos + 1] : null;
 
   return (
-    <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[22rem_minmax(0,1fr)]">
+    <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[21rem_minmax(0,1fr)] 2xl:grid-cols-[23rem_minmax(0,1fr)]">
       <div className={`min-w-0 print:hidden ${trabalho ? "max-xl:hidden" : ""}`}>
         <ListaTrabalhos
           trabalhos={data.trabalhos}
@@ -658,6 +658,8 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
             gestao={data.gestao}
             onTrocarAvaliador={onTrocarAvaliador}
             temProximo={Boolean(proximo)}
+            posicao={pos + 1}
+            totalTrabalhos={ordem.length}
             onProximo={() => {
               onSelecionar(proximo.id);
               window.scrollTo({ top: 0, behavior: "smooth" });
