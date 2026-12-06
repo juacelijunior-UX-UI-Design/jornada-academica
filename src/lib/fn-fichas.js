@@ -62,7 +62,7 @@ export const listarFichas = createServerFn({ method: "GET" })
 // Uma ficha: dados do trabalho + a ficha de quem está logado (+ as dos demais, para administração e suporte).
 export const obterFicha = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .inputValidator((d) => ({ id: String(d?.id || "") }))
+  .validator((d) => ({ id: String(d?.id || "").slice(0, 100) }))
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
