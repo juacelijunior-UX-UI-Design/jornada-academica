@@ -40,29 +40,30 @@ function FichasPage() {
             ? "Ranking dos trabalhos pela média das fichas de avaliação, para indicar quem pode ser premiado."
             : "Uma ficha por trabalho, já com título e modalidade. Dê a nota de 0 a 10 em cada critério: o total é somado automaticamente e a ficha é salva sozinha."
         }
-      />
+      >
       {gestao && (
-        <div className="mb-5 inline-flex rounded-xl border border-linea bg-white p-1 print:hidden" role="tablist" aria-label="Fichas ou ranking">
-          {[
-            { id: "fichas", rotulo: "Fichas", Icone: ListChecks },
-            { id: "ranking", rotulo: "Ranking", Icone: Trophy },
-          ].map(({ id, rotulo, Icone }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={aba === id}
-              onClick={() => ir({ aba: id === "ranking" ? "ranking" : undefined })}
-              className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-[0.92rem] font-bold transition-colors ${
-                aba === id ? "bg-navy text-white" : "text-tinta-suave hover:text-navy"
-              }`}
-            >
-              <Icone className="h-4 w-4" aria-hidden="true" />
-              {rotulo}
-            </button>
-          ))}
-        </div>
-      )}
+          <div className="inline-flex rounded-xl border border-linea bg-white p-1 shadow-sm print:hidden" role="tablist" aria-label="Fichas ou ranking">
+            {[
+              { id: "fichas", rotulo: "Fichas", Icone: ListChecks },
+              { id: "ranking", rotulo: "Ranking", Icone: Trophy },
+            ].map(({ id, rotulo, Icone }) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={aba === id}
+                onClick={() => ir({ aba: id === "ranking" ? "ranking" : undefined })}
+                className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-[0.92rem] font-bold transition-colors ${
+                  aba === id ? "bg-navy text-white" : "text-tinta-suave hover:text-navy"
+                }`}
+              >
+                <Icone className="h-4 w-4" aria-hidden="true" />
+                {rotulo}
+              </button>
+            ))}
+          </div>
+        )}
+      </PainelCabecalho>
       {aba === "ranking" ? (
         <RankingFichas />
       ) : (
