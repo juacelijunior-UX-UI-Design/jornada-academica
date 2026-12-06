@@ -128,7 +128,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
   const feitas = trabalhos.filter((t) => t.minha?.completa).length;
 
   return (
-    <section className="jr-card flex min-w-0 flex-col p-4 xl:sticky xl:top-[5.75rem] xl:max-h-[calc(100vh-7rem)]">
+    <section className="jr-card flex min-w-0 flex-col p-4 xl:max-h-[calc(100vh-7rem)]">
       <div className="rounded-xl bg-fundo px-3 py-2.5">
         <div className="flex items-baseline justify-between gap-2">
           <span className="min-w-0 truncate text-[0.85rem] font-semibold text-tinta-suave">
@@ -639,7 +639,7 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
 
   return (
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[21rem_minmax(0,1fr)] 2xl:grid-cols-[23rem_minmax(0,1fr)]">
-      <div className={`min-w-0 print:hidden ${trabalho ? "max-xl:hidden" : ""}`}>
+      <div className={`min-w-0 print:hidden xl:sticky xl:top-[5.75rem] ${trabalho ? "max-xl:hidden" : ""}`}>
         <ListaTrabalhos
           trabalhos={data.trabalhos}
           selecionado={trabalho}
