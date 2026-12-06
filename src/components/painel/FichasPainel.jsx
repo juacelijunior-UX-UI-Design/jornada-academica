@@ -159,14 +159,14 @@ function CampoNota({ valor, onMudar, rotulo }) {
   const invalido = texto.trim() !== "" && normalizarNota(texto) === undefined;
   return (
     <div className="flex flex-col items-stretch gap-2 sm:items-end">
-      <div className="flex flex-wrap gap-1" role="group" aria-label={`Nota de ${rotulo}`}>
+      <div className="grid grid-cols-11 gap-1 sm:flex" role="group" aria-label={`Nota de ${rotulo}`}>
         {Array.from({ length: 11 }, (_, n) => (
           <button
             key={n}
             type="button"
             onClick={() => onMudar(valor === n ? null : n)}
             aria-pressed={valor === n}
-            className={`grid h-8 w-8 place-items-center rounded-md border text-[0.85rem] font-bold transition-colors ${
+            className={`grid h-9 w-full place-items-center rounded-md border text-[0.85rem] font-bold transition-colors sm:h-8 sm:w-8 ${
               valor === n ? "border-navy bg-navy text-white" : "border-linea bg-white text-tinta hover:border-royal hover:text-royal"
             }`}
           >
@@ -382,28 +382,36 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
 
       {/* Total (fica preso no rodapé da tela) */}
       <div className="sticky bottom-3 z-10">
-        <div className="jr-card flex flex-wrap items-center gap-x-5 gap-y-3 border-2 border-navy p-4 shadow-[0_10px_30px_rgba(1,28,99,0.18)]">
-          <div className="min-w-[9rem]">
-            <span className="block text-[0.75rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Total</span>
-            <span className="font-heading text-[1.9rem] font-extrabold leading-none text-navy">
+        <div className="jr-card flex items-center gap-3 border-2 border-navy p-3 shadow-[0_10px_30px_rgba(1,28,99,0.18)] sm:gap-5 sm:p-4">
+          <div className="min-w-0 flex-none">
+            <span className="block text-[0.7rem] font-bold uppercase tracking-[0.12em] text-tinta-suave">Total</span>
+            <span className="font-heading text-[1.5rem] font-extrabold leading-none text-navy sm:text-[1.9rem]" aria-live="polite">
               {formatarNota(total)}
-              <span className="text-[1rem] text-tinta-suave"> / {NOTA_MAXIMA_FICHA}</span>
+              <span className="text-[0.9rem] text-tinta-suave sm:text-[1rem]"> / {NOTA_MAXIMA_FICHA}</span>
             </span>
           </div>
-          <div className="min-w-[10rem] flex-1">
-            <div className="h-2 overflow-hidden rounded-full bg-[#e3e8f4]" aria-hidden="true">
+          <div className="min-w-0 flex-1">
+            <div className="h-2 overflow-hidden rounded-full bg-[#e3e8f4] max-sm:hidden" aria-hidden="true">
               <div className="h-full rounded-full bg-royal transition-[width] duration-300" style={{ width: `${(total / NOTA_MAXIMA_FICHA) * 100}%` }} />
             </div>
-            <span className={`mt-1.5 flex items-center gap-1.5 text-[0.8rem] ${completa ? "font-semibold text-[#146c3a]" : "text-tinta-suave"}`}>
-              {completa && <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
-              {preenchidas} de {CRITERIOS_FICHA.length} critérios ·{" "}
-              {estado.salvando ? "salvando…" : estado.sujo ? "alterações não salvas" : estado.salvoEm ? `salvo às ${hora(estado.salvoEm)}` : "ainda não salva"}
+            <span className={`flex items-start gap-1.5 text-[0.76rem] leading-tight sm:mt-1.5 sm:text-[0.8rem] ${completa ? "font-semibold text-[#146c3a]" : "text-tinta-suave"}`}>
+              {completa && <CheckCircle2 className="h-4 w-4 flex-none" aria-hidden="true" />}
+              <span>
+                {preenchidas}/{CRITERIOS_FICHA.length} critérios ·{" "}
+                {estado.salvando ? "salvando…" : estado.sujo ? "não salvo" : estado.salvoEm ? `salvo às ${hora(estado.salvoEm)}` : "ainda não salva"}
+              </span>
             </span>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => gravar()} disabled={estado.salvando} className="jr-botao jr-botao-contorno px-3">
+          <div className="flex flex-none gap-2">
+            <button
+              type="button"
+              onClick={() => gravar()}
+              disabled={estado.salvando}
+              aria-label="Salvar ficha"
+              className="jr-botao jr-botao-contorno px-3"
+            >
               {estado.salvando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
-              Salvar
+              <span className="max-sm:hidden">Salvar</span>
             </button>
             {temProximo && (
               <button
@@ -412,9 +420,11 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
                   if (await gravar()) onProximo();
                 }}
                 disabled={estado.salvando}
+                aria-label="Salvar e ir para o próximo trabalho"
                 className="jr-botao jr-botao-primario px-3"
               >
-                Salvar e próximo
+                <span className="max-sm:hidden">Salvar e próximo</span>
+                <span className="sm:hidden">Próximo</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
@@ -430,16 +440,16 @@ function Ficha({ id, onProximo, onVoltar, temProximo }) {
             Fichas de outros avaliadores
           </h2>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[40rem] border-collapse text-[0.85rem]">
+            <table className="w-full min-w-[32rem] border-collapse text-[0.82rem]">
               <thead>
                 <tr className="bg-navy text-white">
-                  <th className="px-2 py-1.5 text-left">Avaliador(a)</th>
+                  <th className="w-full px-2 py-1.5 text-left">Avaliador(a)</th>
                   {CRITERIOS_FICHA.map((_, k) => (
                     <th key={k} className="px-1 py-1.5 text-center">
                       {k + 1}
                     </th>
                   ))}
-                  <th className="px-2 py-1.5 text-right">Total</th>
+                  <th className="whitespace-nowrap px-2 py-1.5 text-right">Total</th>
                 </tr>
               </thead>
               <tbody>
