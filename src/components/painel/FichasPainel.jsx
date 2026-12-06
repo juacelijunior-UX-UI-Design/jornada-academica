@@ -451,44 +451,54 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
           </table>
         </div>
 
-        <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,1fr)_16rem] print:mt-4">
-          <label className="block">
-            <span className="text-[0.95rem] font-bold" style={{ color: AZUL_DOC }}>
+        <div className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_17.5rem] print:mt-4 print:gap-3">
+          <section className="flex min-w-0 flex-col overflow-hidden rounded-md border border-[#9aa3b8]">
+            <p
+              className="m-0 border-b border-[#9aa3b8] bg-[#eef2f9] px-3 py-1.5 text-[0.85rem] font-bold"
+              style={{ color: AZUL_DOC }}
+            >
               Observações
-            </span>
+            </p>
             <textarea
               value={obs}
               maxLength={2000}
-              rows={4}
               onChange={(e) => {
                 setObs(e.target.value);
                 agendar(notas, e.target.value);
               }}
-              className="mt-1 block w-full rounded-md border border-[#9aa3b8] px-3 py-2 text-[0.9rem] focus:border-royal focus:outline-none"
+              className="min-h-[8.5rem] w-full flex-1 resize-y border-0 bg-white px-3 py-2 text-[0.9rem] leading-relaxed focus:outline-none focus:ring-2 focus:ring-inset focus:ring-royal"
               placeholder="Comentários sobre o trabalho (opcional)"
             />
-          </label>
-          <div>
-            <p className="m-0 text-center text-[0.95rem] font-bold" style={{ color: AZUL_DOC }}>
-              Referência para atribuição de notas
+          </section>
+
+          <aside className="min-w-0 self-start overflow-hidden rounded-md border border-[#9aa3b8]">
+            <p
+              className="m-0 border-b border-[#9aa3b8] bg-[#eef2f9] px-3 py-1.5 text-[0.85rem] font-bold"
+              style={{ color: AZUL_DOC }}
+            >
+              Referência de notas
             </p>
-            <table className="mx-auto mt-1 w-full border-collapse border border-[#9aa3b8] text-[0.78rem]">
+            <table className="w-full border-collapse text-[0.78rem]">
               <thead>
                 <tr className="text-white" style={{ background: "#1F3864" }}>
-                  <th className="px-2 py-1 text-left">Nota</th>
-                  <th className="px-2 py-1 text-left">Interpretação</th>
+                  <th scope="col" className="w-[3.6rem] px-2 py-1 text-center font-bold">
+                    Nota
+                  </th>
+                  <th scope="col" className="px-2 py-1 text-left font-bold">
+                    Interpretação
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {REFERENCIA_NOTAS.map((r) => (
-                  <tr key={r.nota} className="border-t border-[#c9d1e4]">
-                    <td className="px-2 py-0.5 font-bold">{r.nota}</td>
-                    <td className="px-2 py-0.5">{r.texto}</td>
+                  <tr key={r.nota} className="border-t border-[#c9d1e4] odd:bg-white even:bg-[#f6f8fc]">
+                    <td className="px-2 py-1 text-center font-bold tabular-nums text-navy">{r.nota}</td>
+                    <td className="px-2 py-1 leading-snug">{r.texto}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </aside>
         </div>
 
         <p className="mt-7 text-center text-[0.72rem] text-tinta-suave print:mt-3">Jornada Acadêmica UNINASSAU | Comissão Científica de Avaliação</p>
