@@ -16,20 +16,23 @@ const minusculo = (v) => String(v || "").trim().toLowerCase();
 const ehSubmissao = (p) => p && p.tipo !== "participante";
 const situacao = (a) => (a === "aprovado" || a === "negado" ? a : "pendente");
 const media = (lista) => (lista.length ? Math.round((lista.reduce((s, n) => s + n, 0) / lista.length) * 100) / 100 : null);
-const PERFIS_AVALIADORES = ["professor", "suporte", "administrador"];
+// Quem aparece na lista de avaliadores das fichas. A equipe de suporte fica de fora.
+const PERFIS_AVALIADORES = ["professor", "administrador"];
 
 async function acesso(base44, user) {
   const a = await acessoDe(base44, user);
   return { ...a, pode: permitido(a.perfil, PERFIS_AVALIACAO), gestao: permitido(a.perfil, PERFIS_GESTAO) };
 }
 
-// Avaliadores que aparecem no seletor: equipe (professores, suporte, administração), quem já tem
-// ficha lançada (inclusive externos) e o próprio usuário.
+// Avaliadores que aparecem no seletor: professores e administração, quem já tem ficha lançada
+// (inclusive externos) e o próprio usuário. A equipe de suporte não entra na lista.
 async function avaliadoresDisponiveis(base44, user, fichas) {
   const equipe = await todos(base44.entities.Equipe.list());
   const mapa = new Map();
+  // A equipe de suporte não entra na lista de avaliadores das fichas.
+  const suporte = new Set(equipe.filter((m) => m.perfil === "suporte").map((m) => minusculo(m.email)));
   const add = (chave, nome, perfil) => {
-    if (!chave) return;
+    if (!chave || suporte.has(chave)) return;
     const atual = mapa.get(chave);
     if (!atual || (!atual.nome && nome)) mapa.set(chave, { chave, nome: nome || chave, perfil: perfil || atual?.perfil || "" });
   };
