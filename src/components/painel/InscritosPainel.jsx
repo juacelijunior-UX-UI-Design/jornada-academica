@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Eye, FileText, Filter, Loader2, Pencil, Presentation, Search, Send, Trash2, UserPlus, X } from "lucide-react";
+import { Check, Eye, FileSpreadsheet, FileText, Filter, Loader2, Pencil, Presentation, Search, Send, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { avaliarSubmissao, idsPorCpf, listarInscritos, marcarApresentacao } from "@/lib/fn-equipe";
 import AvaliacaoSubmissao, { SITUACOES_AVALIACAO, SeloAvaliacao as SeloAvaliacaoLeitura } from "@/components/painel/AvaliacaoSubmissao";
@@ -60,6 +61,21 @@ function BotaoApresentou({ i, ocupado, onAlternar }) {
       )}
       {i.apresentou ? "Apresentou" : "Marcar apresentação"}
     </button>
+  );
+}
+
+// Abre a ficha de avaliação deste trabalho na aba "Fichas de avaliação".
+function BotaoFicha({ i }) {
+  return (
+    <Link
+      to="/painel/fichas"
+      search={{ trabalho: i.id }}
+      aria-label={`Ficha de avaliação de ${i.nome}`}
+      className="jr-botao jr-botao-contorno w-full justify-center px-3 no-underline"
+    >
+      <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+      Ficha de avaliação
+    </Link>
   );
 }
 
@@ -366,6 +382,7 @@ export default function InscritosPainel() {
                     <BotaoAcao destaque onClick={() => setVendo(i)} Icone={Eye} rotulo={`Ver trabalho de ${i.nome}`}>
                       Ver trabalho
                     </BotaoAcao>
+                    {podeAvaliar && <BotaoFicha i={i} />}
                     {podeMarcar && <BotaoApresentou i={i} ocupado={marcando === i.id} onAlternar={alternarApresentacao} />}
                   </div>
                   {podeEditar && (
@@ -443,6 +460,7 @@ export default function InscritosPainel() {
                           <BotaoAcao destaque onClick={() => setVendo(i)} Icone={Eye} rotulo={`Ver trabalho de ${i.nome}`}>
                             Ver trabalho
                           </BotaoAcao>
+                          {podeAvaliar && <BotaoFicha i={i} />}
                           {podeMarcar && (
                             <BotaoApresentou i={i} ocupado={marcando === i.id} onAlternar={alternarApresentacao} />
                           )}
