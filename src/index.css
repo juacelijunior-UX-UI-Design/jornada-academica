@@ -294,8 +294,12 @@
     width: 100%;
     border: 0;
     box-shadow: none;
-    padding: 0 8mm;
-    font-size: 11px;
+    padding: 0 4mm;
+    zoom: 0.8;
+  }
+  html:has(.ficha-doc),
+  body:has(.ficha-doc) {
+    background: #fff !important;
   }
   @page {
     size: A4;
