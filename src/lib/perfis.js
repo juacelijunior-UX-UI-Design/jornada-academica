@@ -45,6 +45,15 @@ export const SECOES_PAINEL = [
     resumo: "Submissões, avaliação dos trabalhos, apresentações e participantes.",
   },
   {
+    id: "fichas",
+    titulo: "Fichas de avaliação",
+    curto: "Fichas",
+    to: "/painel/fichas",
+    grupo: "evento",
+    perfis: PERFIS_AVALIACAO,
+    resumo: "Ficha de cada trabalho com notas de 0 a 10 por critério e total somado automaticamente.",
+  },
+  {
     id: "checkin",
     titulo: "Check-in por QR",
     curto: "Check-in",
