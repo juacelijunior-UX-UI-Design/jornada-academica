@@ -143,7 +143,7 @@ export default function RankingFichas() {
           return (
             <section key={g.nome} className="jr-card min-w-0 overflow-hidden">
               <header className="flex items-center justify-between gap-3 border-b-4 border-amarelo bg-navy px-4 py-3 text-white">
-                <h2 className="m-0 flex min-w-0 items-center gap-2 font-heading text-[1.05rem] font-extrabold">
+                <h2 className="m-0 flex min-w-0 items-center gap-2 font-heading text-[1.05rem] font-extrabold !text-white">
                   <Trophy className="h-5 w-5 flex-none text-amarelo" aria-hidden="true" />
                   <span className="truncate">{g.nome}</span>
                 </h2>
