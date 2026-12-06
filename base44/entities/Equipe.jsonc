@@ -24,12 +24,14 @@
         "administrador",
         "suporte",
         "professor",
+        "avaliador",
         "monitor"
       ],
       "enumColors": [
         "purple",
         "blue",
         "green",
+        "pink",
         "yellow"
       ],
       "type": "string"
