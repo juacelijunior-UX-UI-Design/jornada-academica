@@ -103,7 +103,7 @@ export default function EnviarVideoProfessores({ className = "" }) {
         Enviar vídeo tutorial aos professores
       </h2>
       <p className="jr-legenda mt-1">
-        O vídeo vai por e-mail (com o link para assistir, o prazo de 07/12 e o endereço do painel) para os{" "}
+        O vídeo vai por e-mail (com o link para assistir, o prazo de 08/12 e o endereço do painel) para os{" "}
         <strong>{professores.length}</strong> professor(es) cadastrados na Equipe.
       </p>
 
