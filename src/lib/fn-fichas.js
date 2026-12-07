@@ -58,7 +58,7 @@ async function avaliadoresDisponiveis(base44, user, fichas) {
 
 // Resolve qual avaliador está sendo usado: o próprio usuário, ou (administração/suporte) o escolhido.
 function avaliadorAlvo(a, user, data, lista = []) {
-  const eu = { chave: minusculo(user.email), nome: a.nome || user.full_name || user.email };
+  const eu = { chave: minusculo(user.email), nome: a.nome || user.full_name || user.email, perfil: a.perfil };
   if (!a.gestao) return eu;
   const pedido = minusculo(data?.avaliador);
   // Administração e suporte não são avaliadores: sem escolha, abrem as fichas do primeiro professor.
