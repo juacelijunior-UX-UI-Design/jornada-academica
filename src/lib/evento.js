@@ -187,6 +187,14 @@ export const EDITAL = "/assets/edital-vi-jornada-academica-2026.pdf";
 // Prazo final para os professores avaliarem os trabalhos (até 23:59, horário de Brasília).
 export const PRAZO_AVALIACAO = "2026-12-08";
 
+// Dias em que professores e avaliadores podem abrir as fichas de avaliação (horário de Brasília).
+// Administração e suporte abrem as fichas em qualquer dia.
+export const DIAS_FICHAS = ["2026-12-09", "2026-12-10"];
+export const DIAS_FICHAS_TEXTO = "09 e 10/12/2026";
+export const hojeEmBrasilia = (agora = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+export const fichasAbertasHoje = (agora = new Date()) => DIAS_FICHAS.includes(hojeEmBrasilia(agora));
+
 // Inscrições para a equipe de monitores (página "Seja monitor"). false = encerradas.
 export const MONITORES_ABERTAS = false;
 
