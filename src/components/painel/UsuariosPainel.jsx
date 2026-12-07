@@ -187,7 +187,7 @@ export default function UsuariosPainel() {
     const termo = semAcento(busca.trim());
     let lista = data?.pessoas || [];
     if (filtro !== "todas") lista = lista.filter((c) => categoriasDe(c).includes(filtro));
-    if (termo) lista = lista.filter((c) => semAcento(`${c.nome} ${c.email}`).includes(termo));
+    if (termo) lista = lista.filter((c) => semAcento(`${c.nome} ${c.nome_conta || ""} ${c.email}`).includes(termo));
     // Ordem alfabética pelo nome (quem está sem nome no fim, pelo e-mail).
     return [...lista].sort((a, b) => {
       if (!a.nome !== !b.nome) return a.nome ? -1 : 1;
