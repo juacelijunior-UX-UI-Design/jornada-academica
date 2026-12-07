@@ -365,6 +365,11 @@ export default function UsuariosPainel() {
                         <span className="block truncate text-[0.85rem] text-tinta-suave" title={c.email}>
                           {c.email}
                         </span>
+                        {c.nome_conta && (
+                          <span className="mt-0.5 block text-[0.76rem] text-[#8a5a00]" title="Nome digitado ao criar a conta no site">
+                            Nome na conta do site: {c.nome_conta}
+                          </span>
+                        )}
                       </span>
                     </div>
                     {/* Selos e Remover do mesmo tamanho: duas colunas iguais no celular, lado a lado no computador. */}
