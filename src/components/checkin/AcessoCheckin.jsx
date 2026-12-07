@@ -9,8 +9,56 @@ import { useAuth } from "@/lib/AuthContext";
 import { signInWithProvider } from "@/lib/authMfaFlow";
 import { minhaSituacaoCheckin } from "@/lib/fn-checkin";
 import { MONITORES_ABERTAS } from "@/lib/evento";
+import { PERFIS } from "@/lib/perfis";
 
 const VOLTA = "/checkin";
+
+function primeiroNome(nome, email) {
+  const n = String(nome || "").trim().split(/\s+/)[0];
+  return n || String(email || "").split("@")[0];
+}
+function iniciais(nome, email) {
+  const partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
+  if (partes.length >= 2) return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+  return String(partes[0] || email || "?").slice(0, 2).toUpperCase();
+}
+
+// Quem tem acesso: saudação com o nome (como no painel), perfil e e-mail, e o botão de sair.
+function ContaLiberada({ data, onSair }) {
+  return (
+    <div className="jr-card mb-5 flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5">
+      <span
+        aria-hidden="true"
+        className="grid h-12 w-12 flex-none place-items-center rounded-full bg-amarelo font-heading text-[1.05rem] font-extrabold text-navy"
+      >
+        {iniciais(data.nome, data.email)}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="m-0 font-heading text-[1.2rem] font-extrabold leading-tight text-navy sm:text-[1.3rem]">
+          Olá, {primeiroNome(data.nome, data.email)}!
+        </p>
+        <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.85rem] text-tinta-suave">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#e3f5ea] px-2.5 py-0.5 text-[0.78rem] font-bold text-[#146c3a]">
+            <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
+            Check-in liberado
+          </span>
+          {PERFIS[data.perfil] && <span className="font-semibold text-navy">{PERFIS[data.perfil]}</span>}
+          <span className="min-w-0 truncate" title={data.email}>
+            {data.email}
+          </span>
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onSair}
+        className="jr-botao jr-botao-contorno !min-h-10 flex-none px-3 text-[0.88rem] max-sm:w-full max-sm:justify-center"
+      >
+        <LogOut className="h-4 w-4" aria-hidden="true" />
+        Sair
+      </button>
+    </div>
+  );
+}
 
 function Cartao({ children, className = "" }) {
   return <div className={`jr-card mx-auto max-w-xl p-6 sm:p-8 ${className}`}>{children}</div>;
@@ -223,10 +271,7 @@ export default function AcessoCheckin() {
   if (data.liberado) {
     return (
       <div>
-        <div className="mb-5 flex items-center gap-2 text-[0.95rem] font-semibold text-[#166b3b]">
-          <ScanLine className="h-5 w-5" aria-hidden="true" />
-          Acesso liberado · {data.email}
-        </div>
+        <ContaLiberada data={data} onSair={() => logout()} />
         <CheckinPainel />
       </div>
     );

@@ -27,14 +27,16 @@ export const minhaSituacaoCheckin = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44().asServiceRole;
-    const { perfil } = await acessoDe(base44, context.user);
+    const acesso = await acessoDe(base44, context.user);
+    const { perfil } = acesso;
     const email = emailDe(context.user);
     const pedido = await pedidoDe(base44, email);
     return {
       liberado: permitido(perfil, PERFIS_CHAMADA),
       perfil,
       email,
-      nome: context.user.full_name || "",
+      // Nome do cadastro da equipe (o mesmo do painel); sem cadastro, o nome da conta.
+      nome: acesso.nome || context.user.full_name || "",
       pedido: pedido
         ? {
             status: pedido.status,
