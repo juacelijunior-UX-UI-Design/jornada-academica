@@ -104,6 +104,35 @@ export function SeletorAvaliador({ avaliadores, atual, onTrocar, compacto = fals
   );
 }
 
+// Professor/avaliador: identificado automaticamente pela conta com que entrou (não dá para trocar).
+const ROTULO_PERFIL = { professor: "Professor(a)", avaliador: "Avaliador(a)", suporte: "Suporte", administrador: "Administração" };
+export function AvaliadorIdentificado({ atual, compacto = false }) {
+  return (
+    <span
+      className={`relative max-w-full items-center gap-2 rounded-lg border-2 border-royal bg-[#eef3ff] py-1.5 pl-2.5 pr-3 font-bold text-navy ${
+        compacto ? "flex w-full" : "inline-flex align-middle"
+      }`}
+      title="Identificado automaticamente pela sua conta"
+    >
+      <UserRound className="h-4 w-4 flex-none text-royal" aria-hidden="true" />
+      <span className="min-w-0 truncate">
+        {atual.nome}
+        {ROTULO_PERFIL[atual.perfil] ? ` (${ROTULO_PERFIL[atual.perfil]})` : ""}
+      </span>
+      <CheckCircle2 className="ml-auto h-4 w-4 flex-none text-[#1f9d55]" aria-label="Identificado pela sua conta" />
+    </span>
+  );
+}
+
+// Gestão escolhe o avaliador; professor/avaliador aparece identificado.
+function CampoAvaliador({ gestao, avaliadores, atual, onTrocar, compacto = false }) {
+  return gestao ? (
+    <SeletorAvaliador avaliadores={avaliadores} atual={atual} onTrocar={onTrocar} compacto={compacto} />
+  ) : (
+    <AvaliadorIdentificado atual={atual} compacto={compacto} />
+  );
+}
+
 // ---------------------------------------------------------------- lista
 function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliador, seletor }) {
   const [busca, setBusca] = useState("");
@@ -669,12 +698,10 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
 
   return (
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[21rem_minmax(0,1fr)] 2xl:grid-cols-[23rem_minmax(0,1fr)]">
-      {data.gestao && (
-        <div className="jr-card hidden flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 print:hidden xl:col-span-2 xl:flex">
-          <span className="text-[0.85rem] font-semibold text-tinta-suave">Lançando fichas como:</span>
-          <SeletorAvaliador avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
-        </div>
-      )}
+      <div className="jr-card hidden flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 print:hidden xl:col-span-2 xl:flex">
+        <span className="text-[0.85rem] font-semibold text-tinta-suave">Lançando fichas como:</span>
+        <CampoAvaliador gestao={data.gestao} avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
+      </div>
       <div className={`min-w-0 print:hidden xl:sticky xl:top-[5.75rem] ${trabalho ? "max-xl:hidden" : ""}`}>
         <ListaTrabalhos
           trabalhos={data.trabalhos}
@@ -686,12 +713,10 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
           gestao={data.gestao}
           avaliador={avaliador}
           seletor={
-            data.gestao ? (
-              <div className="space-y-1">
-                <span className="block text-[0.75rem] font-semibold text-tinta-suave">Lançando fichas como:</span>
-                <SeletorAvaliador avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} compacto />
-              </div>
-            ) : null
+            <div className="space-y-1">
+              <span className="block text-[0.75rem] font-semibold text-tinta-suave">Lançando fichas como:</span>
+              <CampoAvaliador gestao={data.gestao} avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} compacto />
+            </div>
           }
         />
       </div>
@@ -718,12 +743,10 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
             <div>
               <p className="m-0 font-heading text-[1.15rem] font-extrabold text-navy">Escolha um trabalho na lista</p>
               <p className="mt-1 text-tinta-suave">A ficha abre aqui, já com o título e a modalidade do trabalho.</p>
-              {data.gestao && (
-                <div className="mt-4 flex flex-col items-center gap-1.5">
-                  <span className="text-[0.85rem] text-tinta-suave">Lançando fichas como:</span>
-                  <SeletorAvaliador avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
-                </div>
-              )}
+              <div className="mt-4 flex flex-col items-center gap-1.5">
+                <span className="text-[0.85rem] text-tinta-suave">Lançando fichas como:</span>
+                <CampoAvaliador gestao={data.gestao} avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
+              </div>
             </div>
           </div>
         )}
