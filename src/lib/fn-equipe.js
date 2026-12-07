@@ -134,7 +134,7 @@ export const convidarProfessoresSemConta = createServerFn({ method: "POST" })
       <li>Pronto: você entra direto na aba <strong>Inscrições</strong>, com os trabalhos para avaliar.</li>
     </ol>
     <p style="margin:0 0 20px;text-align:center"><a href="${cadastro}" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:10px;font-size:16px">Criar minha conta</a></p>
-    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Prazo final para avaliar os trabalhos:</strong> 07/12/2026, até as 23:59.</p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Prazo final para avaliar os trabalhos:</strong> 08/12/2026, até as 23:59.</p>
     <p style="margin:0 0 6px;font-size:14px">Se o botão não abrir, copie no navegador: <a href="https://6jornadaacaduninassau.com/register" style="color:#0040ce">6jornadaacaduninassau.com/register</a></p>
     <p style="margin:0 0 18px;font-size:14px">Esqueceu a senha depois? Use “Esqueceu a senha?” na tela de entrada.</p>
     <p style="margin:0;font-size:13px;color:#5b6480">Obrigado pela colaboração! — Organização da 6ª Jornada Acadêmica da UNINASSAU Teresina</p>
@@ -183,7 +183,7 @@ export const enviarVideoProfessores = createServerFn({ method: "POST" })
     <p style="margin:0 0 14px;font-size:16px">Olá, ${primeiro}!</p>
     <p style="margin:0 0 14px;font-size:15px;line-height:1.55">Preparamos um vídeo curto mostrando, passo a passo, como entrar no painel, abrir cada trabalho e <strong>aprovar ou negar</strong> as submissões da 6ª Jornada Acadêmica.</p>
     <p style="margin:0 0 20px;text-align:center"><a href="${escapar(url)}" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:14px 26px;border-radius:10px;font-size:16px">Assistir ao vídeo tutorial</a></p>
-    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Prazo final para avaliar:</strong> 07/12/2026, até as 23:59.</p>
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.55;background:#fff8db;border-left:4px solid #ffcb0c;padding:10px 12px"><strong>Prazo final para avaliar:</strong> 08/12/2026, até as 23:59.</p>
     <p style="margin:0 0 6px;font-size:15px">Para avaliar, entre com este e-mail (<strong>${escapar(p.email)}</strong>) em:</p>
     <p style="margin:0 0 18px"><a href="${painel}" style="color:#0040ce;font-weight:bold">${painel}</a></p>
     <p style="margin:0;font-size:13px;color:#5b6480">Obrigado pela colaboração! — Organização da 6ª Jornada Acadêmica da UNINASSAU Teresina</p>
@@ -193,7 +193,7 @@ export const enviarVideoProfessores = createServerFn({ method: "POST" })
       try {
         enviado = await enviarPorGmail(base44, {
           para: String(p.email).trim(),
-          assunto: "6ª Jornada Acadêmica: vídeo de como avaliar os trabalhos (prazo 07/12)",
+          assunto: "6ª Jornada Acadêmica: vídeo de como avaliar os trabalhos (prazo 08/12)",
           html,
         });
       } catch {
