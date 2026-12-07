@@ -75,7 +75,7 @@ export function SeletorAvaliador({ avaliadores, atual, onTrocar, compacto = fals
   }
 
   return (
-    <label className={`relative inline-flex max-w-full items-center ${compacto ? "" : "align-middle"}`}>
+    <label className={`relative max-w-full items-center ${compacto ? "flex w-full" : "inline-flex align-middle"}`}>
       <span className="sr-only">Selecionar avaliador</span>
       <UserRound className="pointer-events-none absolute left-2.5 h-4 w-4 text-royal" aria-hidden="true" />
       <select
@@ -85,7 +85,9 @@ export function SeletorAvaliador({ avaliadores, atual, onTrocar, compacto = fals
           const a = lista.find((x) => x.chave === e.target.value);
           if (a) onTrocar(a);
         }}
-        className="max-w-full cursor-pointer appearance-none rounded-lg border-2 border-royal bg-[#eef3ff] py-1.5 pl-8 pr-8 font-bold text-navy hover:bg-[#e2eaff] focus:outline-none focus:ring-2 focus:ring-royal/40"
+        className={`cursor-pointer appearance-none truncate rounded-lg border-2 border-royal bg-[#eef3ff] py-1.5 pl-8 pr-8 font-bold text-navy hover:bg-[#e2eaff] focus:outline-none focus:ring-2 focus:ring-royal/40 ${
+          compacto ? "w-full" : "max-w-full"
+        }`}
       >
         {lista.map((a) => (
           <option key={a.chave} value={a.chave}>
@@ -103,7 +105,7 @@ export function SeletorAvaliador({ avaliadores, atual, onTrocar, compacto = fals
 }
 
 // ---------------------------------------------------------------- lista
-function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliador }) {
+function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliador, seletor }) {
   const [busca, setBusca] = useState("");
   const [curso, setCurso] = useState("");
   const [modalidade, setModalidade] = useState("");
@@ -128,10 +130,10 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
   const feitas = trabalhos.filter((t) => t.minha?.completa).length;
 
   return (
-    <section className="jr-card flex min-w-0 flex-col p-4 xl:max-h-[calc(100vh-7rem)]">
-      <div className="rounded-xl bg-fundo px-3 py-2.5">
+    <section className="jr-card flex min-w-0 flex-col p-3 sm:p-4 xl:max-h-[calc(100vh-7rem)]">
+      <div className="rounded-xl bg-fundo px-2.5 py-2 sm:px-3 sm:py-2.5">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="min-w-0 truncate text-[0.85rem] font-semibold text-tinta-suave">
+          <span className="min-w-0 truncate text-[0.8rem] font-semibold text-tinta-suave sm:text-[0.85rem]">
             {gestao ? `Fichas de ${avaliador.nome.split(" ")[0]}` : "Suas fichas concluídas"}
           </span>
           <strong className="font-heading text-[1.1rem] text-navy">
@@ -141,6 +143,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#dfe5f2]" aria-hidden="true">
           <div className="h-full rounded-full bg-[#1f9d55]" style={{ width: `${trabalhos.length ? (feitas / trabalhos.length) * 100 : 0}%` }} />
         </div>
+        {seletor && <div className="mt-2 xl:hidden">{seletor}</div>}
       </div>
 
       <label className="relative mt-3 block">
@@ -189,7 +192,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
         {filtrados.length} trabalho{filtrados.length === 1 ? "" : "s"}
       </p>
 
-      <ul className="m-0 mt-2 min-h-0 flex-1 list-none space-y-1.5 overflow-y-auto p-0 pr-1 max-xl:max-h-[60vh]">
+      <ul className="m-0 mt-2 min-w-0 flex-1 list-none space-y-1.5 p-0 pr-1 xl:min-h-0 xl:overflow-y-auto">
         {filtrados.map((t) => {
           const s = statusFicha(t);
           const ativo = t.id === selecionado;
@@ -628,7 +631,7 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
   return (
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[21rem_minmax(0,1fr)] 2xl:grid-cols-[23rem_minmax(0,1fr)]">
       {data.gestao && (
-        <div className="jr-card flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 print:hidden xl:col-span-2">
+        <div className="jr-card hidden flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 print:hidden xl:col-span-2 xl:flex">
           <span className="text-[0.85rem] font-semibold text-tinta-suave">Lançando fichas como:</span>
           <SeletorAvaliador avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} />
         </div>
@@ -637,9 +640,20 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
         <ListaTrabalhos
           trabalhos={data.trabalhos}
           selecionado={trabalho}
-          onSelecionar={onSelecionar}
+          onSelecionar={(id) => {
+            onSelecionar(id);
+            if (window.innerWidth < 1280) window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
           gestao={data.gestao}
           avaliador={avaliador}
+          seletor={
+            data.gestao ? (
+              <div className="space-y-1">
+                <span className="block text-[0.75rem] font-semibold text-tinta-suave">Lançando fichas como:</span>
+                <SeletorAvaliador avaliadores={data.avaliadores} atual={avaliador} onTrocar={onTrocarAvaliador} compacto />
+              </div>
+            ) : null
+          }
         />
       </div>
       <div className={`min-w-0 ${trabalho ? "" : "max-xl:hidden"}`}>
