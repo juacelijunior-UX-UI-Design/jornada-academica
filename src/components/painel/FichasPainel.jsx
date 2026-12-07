@@ -39,7 +39,7 @@ function statusFicha(t) {
 export function SeletorAvaliador({ avaliadores, atual, onTrocar, compacto = false }) {
   const [novo, setNovo] = useState(false);
   const [nome, setNome] = useState("");
-  const lista = avaliadores.some((a) => a.chave === atual.chave) ? avaliadores : [...avaliadores, atual];
+  const lista = !atual || avaliadores.some((a) => a.chave === atual.chave) ? avaliadores : [...avaliadores, atual];
   const ROTULO = { professor: "Professor(a)", suporte: "Suporte", administrador: "Administração", externo: "Sem conta" };
 
   if (novo) {
@@ -79,16 +79,21 @@ export function SeletorAvaliador({ avaliadores, atual, onTrocar, compacto = fals
       <span className="sr-only">Selecionar avaliador</span>
       <UserRound className="pointer-events-none absolute left-2.5 h-4 w-4 text-royal" aria-hidden="true" />
       <select
-        value={atual.chave}
+        value={atual?.chave || ""}
         onChange={(e) => {
           if (e.target.value === "__novo") return setNovo(true);
           const a = lista.find((x) => x.chave === e.target.value);
           if (a) onTrocar(a);
         }}
-        className={`cursor-pointer appearance-none truncate rounded-lg border-2 border-royal bg-[#eef3ff] py-1.5 pl-8 pr-8 font-bold text-navy hover:bg-[#e2eaff] focus:outline-none focus:ring-2 focus:ring-royal/40 ${
-          compacto ? "w-full" : "max-w-full"
-        }`}
+        className={`cursor-pointer appearance-none truncate rounded-lg border-2 border-royal py-1.5 pl-8 pr-8 font-bold hover:bg-[#e2eaff] focus:outline-none focus:ring-2 focus:ring-royal/40 ${
+          atual ? "bg-[#eef3ff] text-navy" : "bg-white text-tinta-suave"
+        } ${compacto ? "w-full" : "max-w-full"}`}
       >
+        {!atual && (
+          <option value="" disabled>
+            Selecionar avaliador…
+          </option>
+        )}
         {lista.map((a) => (
           <option key={a.chave} value={a.chave}>
             {a.nome}
@@ -163,7 +168,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
       <div className="rounded-xl bg-fundo px-2.5 py-2 sm:px-3 sm:py-2.5">
         <div className="flex items-baseline justify-between gap-2">
           <span className="min-w-0 truncate text-[0.8rem] font-semibold text-tinta-suave sm:text-[0.85rem]">
-            {gestao ? `Fichas de ${avaliador.nome.split(" ")[0]}` : "Suas fichas concluídas"}
+            {gestao ? (avaliador ? `Fichas de ${avaliador.nome.split(" ")[0]}` : "Fichas do avaliador") : "Suas fichas concluídas"}
           </span>
           <strong className="font-heading text-[1.1rem] text-navy">
             {feitas}/{trabalhos.length}
@@ -689,7 +694,7 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
 
   // Avaliador sem conta recém-digitado ainda não está na lista do servidor.
   const avaliador =
-    avaliadorChave && avaliadorChave.startsWith("externo:") && avaliadorNome && data.avaliador.chave !== avaliadorChave
+    avaliadorChave && avaliadorChave.startsWith("externo:") && avaliadorNome && data.avaliador?.chave !== avaliadorChave
       ? { chave: avaliadorChave, nome: avaliadorNome }
       : data.avaliador;
   const ordem = [...data.trabalhos].sort(ordemTrabalhos);
@@ -721,7 +726,18 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
         />
       </div>
       <div className={`min-w-0 ${trabalho ? "" : "max-xl:hidden"}`}>
-        {trabalho ? (
+        {trabalho && !avaliador ? (
+          <div className="jr-card grid min-h-[20rem] place-items-center p-8 text-center">
+            <div>
+              <p className="m-0 font-heading text-[1.15rem] font-extrabold text-navy">Selecione o avaliador</p>
+              <p className="mt-1 text-tinta-suave">Escolha em nome de qual professor a ficha deste trabalho será lançada.</p>
+              <div className="mt-4 flex flex-col items-center gap-1.5">
+                <span className="text-[0.85rem] text-tinta-suave">Lançando fichas como:</span>
+                <SeletorAvaliador avaliadores={data.avaliadores} atual={null} onTrocar={onTrocarAvaliador} />
+              </div>
+            </div>
+          </div>
+        ) : trabalho ? (
           <Ficha
             key={`${trabalho}-${avaliador.chave}`}
             id={trabalho}
