@@ -4,7 +4,7 @@ import { mascararCpf } from "@/lib/validacao";
 import { todos } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_AVALIADORES, PERFIS_FICHAS, PERFIS_GESTAO } from "@/lib/perfis";
-import { INSTITUICAO_ALUNO, cursoPadrao } from "@/lib/evento";
+import { DIAS_FICHAS, DIAS_FICHAS_TEXTO, INSTITUICAO_ALUNO, cursoPadrao, fichasAbertasHoje } from "@/lib/evento";
 import { CRITERIOS_FICHA, chaveExterno, normalizarNota, notasCompletas, somaNotas } from "@/lib/ficha";
 
 // Fichas de avaliação: uma ficha por avaliador e trabalho, com nota de 0 a 10 em cada critério.
@@ -23,6 +23,15 @@ async function acesso(base44, user) {
   const a = await acessoDe(base44, user);
   return { ...a, pode: permitido(a.perfil, PERFIS_FICHAS), gestao: permitido(a.perfil, PERFIS_GESTAO) };
 }
+
+// Professores e avaliadores só abrem as fichas nos dias do evento; administração e suporte, sempre.
+const FECHADO = {
+  ok: false,
+  fechado: true,
+  dias: DIAS_FICHAS,
+  erro: `As fichas de avaliação abrem somente nos dias do evento: ${DIAS_FICHAS_TEXTO}.`,
+};
+const bloqueado = (a) => !a.gestao && !fichasAbertasHoje();
 
 // Avaliadores que aparecem no seletor: professores e administração, quem já tem ficha lançada
 // (inclusive externos) e o próprio usuário. A equipe de suporte não entra na lista.
@@ -76,6 +85,7 @@ export const listarFichas = createServerFn({ method: "GET" })
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
     if (!a.pode) return { ok: false, erro: "Seu perfil não avalia trabalhos." };
+    if (bloqueado(a)) return FECHADO;
 
     const [inscritos, fichas] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
@@ -122,6 +132,7 @@ export const obterFicha = createServerFn({ method: "GET" })
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
     if (!a.pode) return { ok: false, erro: "Seu perfil não avalia trabalhos." };
+    if (bloqueado(a)) return FECHADO;
     let p = null;
     try {
       p = await base44.entities.Participante.get(data.id);
@@ -184,6 +195,7 @@ export const salvarFicha = createServerFn({ method: "POST" })
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
     if (!a.pode) return { ok: false, erro: "Seu perfil não avalia trabalhos." };
+    if (bloqueado(a)) return FECHADO;
     const id = String(data?.id || "");
     let p = null;
     try {
