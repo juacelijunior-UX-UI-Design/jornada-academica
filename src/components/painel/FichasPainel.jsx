@@ -115,7 +115,7 @@ export function AvaliadorIdentificado({ atual, compacto = false }) {
       title="Identificado automaticamente pela sua conta"
     >
       <UserRound className="h-4 w-4 flex-none text-royal" aria-hidden="true" />
-      <span className="min-w-0 truncate">
+      <span className={`min-w-0 ${compacto ? "leading-snug" : "truncate"}`}>
         {atual.nome}
         {ROTULO_PERFIL[atual.perfil] ? ` (${ROTULO_PERFIL[atual.perfil]})` : ""}
       </span>
