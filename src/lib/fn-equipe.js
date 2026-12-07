@@ -18,7 +18,18 @@ const lista = (res) => (Array.isArray(res) ? res : (res?.items ?? []));
 
 export const meuAcesso = createServerFn({ method: "GET" })
   .middleware([requireUser])
-  .handler(async ({ context }) => acessoDe(context.getBase44().asServiceRole, context.user));
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const acesso = await acessoDe(base44, context.user);
+    if (PERFIS_EQUIPE.includes(acesso.perfil)) return { ...acesso, tem_inscricao: true };
+    // Conta criada sem inscrição (ex.: entrou pelo botão "Entrar"): o site mostra um aviso para se inscrever.
+    const email = String(context.user.email || "").trim().toLowerCase();
+    const [inscricoes, pedidos] = await Promise.all([
+      todos(base44.entities.Participante.filter({ email }, "-created_date", 1)).catch(() => []),
+      todos(base44.entities.SolicitacaoCheckin.filter({ email }, "-created_date", 1)).catch(() => []),
+    ]);
+    return { ...acesso, tem_inscricao: inscricoes.length > 0 || pedidos.length > 0 };
+  });
 
 export const resumoPainel = createServerFn({ method: "GET" })
   .middleware([requireUser])
