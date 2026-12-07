@@ -337,7 +337,14 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     }
     for (const m of membros) {
       const p = pessoa(m.email, m.nome);
-      if (p) p.perfil = m.perfil;
+      if (!p) continue;
+      p.perfil = m.perfil;
+      // Quem é da equipe aparece com o nome do cadastro da equipe; o nome da conta fica guardado se for diferente.
+      const nomeEquipe = String(m.nome || "").trim();
+      if (nomeEquipe && nomeEquipe !== p.nome) {
+        if (p.conta_id && p.nome) p.nome_conta = p.nome;
+        p.nome = nomeEquipe;
+      }
     }
     for (const i of inscritos) {
       anotar(pessoa(i.email, i.nome), {
