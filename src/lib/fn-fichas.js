@@ -61,8 +61,8 @@ function avaliadorAlvo(a, user, data, lista = []) {
   const eu = { chave: minusculo(user.email), nome: a.nome || user.full_name || user.email, perfil: a.perfil };
   if (!a.gestao) return eu;
   const pedido = minusculo(data?.avaliador);
-  // Administração e suporte não são avaliadores: sem escolha, abrem as fichas do primeiro professor.
-  if (!pedido) return lista[0] || eu;
+  // Administração e suporte não são avaliadores: sem escolha, nenhum avaliador fica selecionado.
+  if (!pedido) return null;
   const conhecido = lista.find((x) => x.chave === pedido);
   if (conhecido) return { chave: conhecido.chave, nome: conhecido.nome };
   if (pedido.startsWith("externo:")) {
@@ -102,7 +102,7 @@ export const listarFichas = createServerFn({ method: "GET" })
     }
     const trabalhos = inscritos.filter(ehSubmissao).map((p) => {
       const fs = porTrabalho.get(p.id) || [];
-      const minha = fs.find((f) => minusculo(f.avaliador_email) === alvo.chave);
+      const minha = alvo ? fs.find((f) => minusculo(f.avaliador_email) === alvo.chave) : null;
       const completas = fs.filter((f) => f.completa);
       return {
         id: p.id,
@@ -143,7 +143,7 @@ export const obterFicha = createServerFn({ method: "GET" })
     const fichas = await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id }));
     const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, fichas) : [];
     const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
-    const minha = fichas.find((f) => minusculo(f.avaliador_email) === alvo.chave) || null;
+    const minha = alvo ? fichas.find((f) => minusculo(f.avaliador_email) === alvo.chave) || null : null;
     return {
       ok: true,
       gestao: a.gestao,
@@ -212,6 +212,7 @@ export const salvarFicha = createServerFn({ method: "POST" })
     const existentes = await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id }));
     const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, existentes) : [];
     const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
+    if (!alvo) return { ok: false, erro: "Selecione o avaliador antes de lançar a ficha." };
     const registro = {
       participante_id: p.id,
       avaliador_email: alvo.chave,
