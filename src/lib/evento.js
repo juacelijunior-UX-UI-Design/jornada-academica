@@ -185,7 +185,7 @@ export const EQUIPES = [
 export const EDITAL = "/assets/edital-vi-jornada-academica-2026.pdf";
 
 // Prazo final para os professores avaliarem os trabalhos (até 23:59, horário de Brasília).
-export const PRAZO_AVALIACAO = "2026-12-07";
+export const PRAZO_AVALIACAO = "2026-12-08";
 
 // Inscrições para a equipe de monitores (página "Seja monitor"). false = encerradas.
 export const MONITORES_ABERTAS = false;
