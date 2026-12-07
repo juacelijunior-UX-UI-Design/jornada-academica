@@ -300,8 +300,9 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
       const r = await salvar({ data: { id, notas: n, observacoes: o, avaliador: avaliador.chave, avaliador_nome: avaliador.nome } });
       if (!r?.ok) throw new Error(r?.erro || "Não foi possível salvar.");
       if (ultimo.current === chave) setEstado({ salvando: false, salvoEm: r.salvo_em, sujo: false });
-      qc.setQueryData(["fichas", avaliador.chave], (d) =>
-        d?.ok
+      // Atualiza a lista desse avaliador (a do professor fica guardada sem a chave, por isso busca por "fichas").
+      qc.setQueriesData({ queryKey: ["fichas"] }, (d) =>
+        d?.ok && d.avaliador?.chave === avaliador.chave
           ? { ...d, trabalhos: d.trabalhos.map((t) => (t.id === id ? { ...t, minha: { total: r.total, completa: r.completa } } : t)) }
           : d,
       );
