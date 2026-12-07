@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, CheckCircle2, Eye, Filter, Loader2, Printer, Save, Search, UserRound, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, Eye, Filter, Loader2, Lock, Printer, Save, Search, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
 import { listarFichas, obterFicha, salvarFicha } from "@/lib/fn-fichas";
 import {
@@ -14,7 +14,7 @@ import {
   notasCompletas,
   somaNotas,
 } from "@/lib/ficha";
-import { LOGO_JORNADA } from "@/lib/evento";
+import { DIAS_FICHAS, LOGO_JORNADA } from "@/lib/evento";
 import { Image } from "@/components/ui/image";
 import TrabalhoDetalhes from "@/components/painel/TrabalhoDetalhes";
 
@@ -601,6 +601,43 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
   );
 }
 
+// ---------------------------------------------------------------- fichas fechadas (fora dos dias do evento)
+const SEMANA = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+function FichasFechadas() {
+  return (
+    <section className="jr-card mx-auto max-w-2xl px-5 py-8 text-center sm:px-8" role="status">
+      <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-navy text-amarelo shadow-sm">
+        <Lock className="h-8 w-8" aria-hidden="true" />
+      </span>
+      <h2 className="mt-4 font-heading text-[1.4rem] font-extrabold leading-snug text-navy sm:text-[1.6rem]">
+        As fichas abrem nos dias do evento
+      </h2>
+      <p className="mx-auto mt-2 max-w-md text-[0.98rem] text-tinta">
+        A avaliação pela ficha acontece durante as apresentações da 6ª Jornada Acadêmica. Volte aqui em um destes dias:
+      </p>
+      <ul className="mt-5 flex flex-wrap justify-center gap-3" aria-label="Dias em que as fichas ficam abertas">
+        {DIAS_FICHAS.map((d) => {
+          const [a, m, dia] = d.split("-").map(Number);
+          const sem = SEMANA[new Date(Date.UTC(a, m - 1, dia)).getUTCDay()];
+          return (
+            <li key={d} className="flex overflow-hidden rounded-xl border-2 border-navy bg-white shadow-sm">
+              <span className="grid place-items-center bg-[#e40822] px-2 text-[0.72rem] font-extrabold tracking-wider text-white [writing-mode:vertical-rl] rotate-180">{sem}</span>
+              <span className="px-4 py-2 leading-none">
+                <span className="block font-heading text-[2rem] font-extrabold text-navy">{String(dia).padStart(2, "0")}</span>
+                <span className="block text-[0.72rem] font-bold uppercase tracking-[0.18em] text-royal">dezembro</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-5 inline-flex items-center gap-2 text-[0.9rem] text-[#5b6480]">
+        <CalendarDays className="h-4 w-4" aria-hidden="true" />
+        Horário de Brasília, o dia inteiro.
+      </p>
+    </section>
+  );
+}
+
 // ---------------------------------------------------------------- página de fichas
 export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, onSelecionar, onTrocarAvaliador }) {
   const listar = useServerFn(listarFichas);
@@ -618,6 +655,7 @@ export default function FichasPainel({ trabalho, avaliadorChave, avaliadorNome, 
       </div>
     );
   }
+  if (data?.fechado) return <FichasFechadas />;
   if (!data?.ok) return <div className="jr-alerta jr-alerta-erro">{data?.erro || "Não foi possível carregar as fichas."}</div>;
 
   // Avaliador sem conta recém-digitado ainda não está na lista do servidor.
