@@ -15,5 +15,11 @@ export function useAcesso() {
     staleTime: 60_000,
   });
   const perfil = data?.perfil ?? null;
-  return { perfil, daEquipe: ehEquipe(perfil), carregando: !isLoadingAuth && Boolean(user) && !data };
+  return {
+    perfil,
+    daEquipe: ehEquipe(perfil),
+    // Logado, fora da equipe e sem nenhuma inscrição na Jornada.
+    semInscricao: Boolean(data) && !ehEquipe(perfil) && data.tem_inscricao === false,
+    carregando: !isLoadingAuth && Boolean(user) && !data,
+  };
 }
