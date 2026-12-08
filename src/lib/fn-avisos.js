@@ -9,7 +9,8 @@ import { REDES } from "@/lib/evento";
 // Cada envio fica registrado (AvisoEnviado) para não repetir e para continuar depois, se o Gmail
 // atingir o limite diário. O painel chama em lotes até não restar ninguém.
 const CAMPANHA = "apresentacao-instagram-2026";
-const LOTE = 25;
+// Lotes pequenos e espaçados: disparo rápido em sequência é um dos sinais que levam ao spam.
+const LOTE = 15;
 const MODALIDADE = { banner: "Banner", comunicacao_oral: "Comunicação Oral" };
 const ASSUNTO = "6ª Jornada Acadêmica UNINASSAU – Trabalho aprovado: confira a data e o horário da sua apresentação";
 
@@ -96,7 +97,7 @@ export const avisarAprovados = createServerFn({ method: "POST" })
         falhas.push(para);
         if (++errosSeguidos >= 3) break;
       }
-      await pausa(250);
+      await pausa(1500);
     }
     return {
       ok: true,
