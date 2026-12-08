@@ -5,6 +5,7 @@ import { FileSpreadsheet, ListChecks, Trophy } from "lucide-react";
 import PainelCabecalho from "@/components/painel/PainelCabecalho";
 import FichasPainel from "@/components/painel/FichasPainel";
 import RankingFichas from "@/components/painel/RankingFichas";
+import FichasIndicador from "@/components/painel/FichasIndicador";
 import { meuAcesso } from "@/lib/fn-equipe";
 import { PERFIS_GESTAO } from "@/lib/perfis";
 
@@ -73,6 +74,8 @@ function FichasPage() {
       </PainelCabecalho>
 
       {aba === "ranking" && <RankingFichas />}
+
+      {aba === "fichas" && gestao && !busca.trabalho && <FichasIndicador />}
 
       {aba === "fichas" && (
         <FichasPainel
