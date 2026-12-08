@@ -14,7 +14,8 @@ import {
   notasCompletas,
   somaNotas,
 } from "@/lib/ficha";
-import { DIAS_FICHAS, LOGO_JORNADA } from "@/lib/evento";
+import { DIAS_FICHAS, LOGO_JORNADA, hojeEmBrasilia } from "@/lib/evento";
+import { DIAS_CRONOGRAMA } from "@/lib/cronograma";
 import { Image } from "@/components/ui/image";
 import TrabalhoDetalhes from "@/components/painel/TrabalhoDetalhes";
 
@@ -23,7 +24,12 @@ const AZUL_DOC = "#1F4E79";
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const hora = (iso) =>
   iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "";
+const DIA_CURTO = Object.fromEntries(DIAS_CRONOGRAMA.map((d) => [d.dia, d.curto]));
+const rotuloApresentacao = (ap) => (ap ? [DIA_CURTO[ap.dia], ap.horario, ap.local].filter(Boolean).join(" · ") : "");
+// Ordem do cronograma oficial (dia e posição no documento); quem não está no cronograma vai para o fim.
 export const ordemTrabalhos = (a, b) =>
+  (a.apresentacao?.dia || "9").localeCompare(b.apresentacao?.dia || "9") ||
+  (a.apresentacao?.ordem ?? 1e6) - (b.apresentacao?.ordem ?? 1e6) ||
   (a.curso || "").localeCompare(b.curso || "", "pt-BR") ||
   (a.formato === b.formato ? 0 : a.formato === "banner" ? -1 : 1) ||
   a.titulo.localeCompare(b.titulo, "pt-BR");
@@ -144,22 +150,33 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
   const [curso, setCurso] = useState("");
   const [modalidade, setModalidade] = useState("");
   const [status, setStatus] = useState("");
+  const [dia, setDia] = useState(() => {
+    const hoje = hojeEmBrasilia();
+    return DIAS_CRONOGRAMA.some((d) => d.dia === hoje) ? hoje : DIAS_CRONOGRAMA[0].dia;
+  });
+  const doDia = useMemo(() => trabalhos.filter((t) => (t.apresentacao?.dia || "") === dia), [trabalhos, dia]);
+  const semDia = useMemo(() => trabalhos.filter((t) => !t.apresentacao), [trabalhos]);
+  const porDia = useMemo(() => {
+    const m = {};
+    for (const t of trabalhos) if (t.apresentacao) m[t.apresentacao.dia] = (m[t.apresentacao.dia] || 0) + 1;
+    return m;
+  }, [trabalhos]);
 
   const cursos = useMemo(() => {
     const m = new Map();
-    for (const t of trabalhos) m.set(t.curso || "Sem curso", (m.get(t.curso || "Sem curso") || 0) + 1);
+    for (const t of doDia) m.set(t.curso || "Sem curso", (m.get(t.curso || "Sem curso") || 0) + 1);
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
-  }, [trabalhos]);
+  }, [doDia]);
 
   const filtrados = useMemo(() => {
     const q = norm(busca.trim());
-    return trabalhos
+    return (dia === "sem" ? semDia : doDia)
       .filter((t) => !curso || (t.curso || "Sem curso") === curso)
       .filter((t) => !modalidade || t.formato === modalidade)
       .filter((t) => !status || statusFicha(t).chave === status)
-      .filter((t) => !q || norm(`${t.titulo} ${t.nome} ${t.curso}`).includes(q))
+      .filter((t) => !q || norm(`${t.titulo} ${t.nome} ${t.curso} ${t.apresentacao?.local || ""}`).includes(q))
       .sort(ordemTrabalhos);
-  }, [trabalhos, busca, curso, modalidade, status]);
+  }, [doDia, semDia, dia, busca, curso, modalidade, status]);
 
   const feitas = trabalhos.filter((t) => t.minha?.completa).length;
 
@@ -180,6 +197,40 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
         {seletor && <div className="mt-2 xl:hidden">{seletor}</div>}
       </div>
 
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-fundo p-1" role="tablist" aria-label="Dia da apresentação">
+        {DIAS_CRONOGRAMA.map((d) => {
+          const ativo = dia === d.dia;
+          return (
+            <button
+              key={d.dia}
+              type="button"
+              role="tab"
+              aria-selected={ativo}
+              onClick={() => {
+                setDia(d.dia);
+                setCurso("");
+              }}
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[0.85rem] font-bold transition-colors ${
+                ativo ? "bg-navy text-white shadow-sm" : "text-navy hover:bg-white"
+              }`}
+            >
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              {d.curto}
+              <span className={`rounded-full px-1.5 text-[0.72rem] ${ativo ? "bg-white/20" : "bg-white text-tinta-suave"}`}>{porDia[d.dia] || 0}</span>
+            </button>
+          );
+        })}
+      </div>
+      {semDia.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setDia(dia === "sem" ? DIAS_CRONOGRAMA[0].dia : "sem")}
+          className="mt-1.5 text-left text-[0.78rem] font-semibold text-royal underline-offset-2 hover:underline"
+        >
+          {dia === "sem" ? "← Voltar ao cronograma" : `${semDia.length} trabalho(s) fora do cronograma`}
+        </button>
+      )}
+
       <label className="relative mt-3 block">
         <span className="sr-only">Buscar trabalho</span>
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tinta-suave" aria-hidden="true" />
@@ -195,7 +246,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
         <label className="col-span-2">
           <span className="sr-only">Curso</span>
           <select className="jr-input !min-h-10" value={curso} onChange={(e) => setCurso(e.target.value)}>
-            <option value="">Todos os cursos ({trabalhos.length})</option>
+            <option value="">Todos os cursos ({dia === "sem" ? semDia.length : doDia.length})</option>
             {cursos.map(([c, n]) => (
               <option key={c} value={c}>
                 {c} ({n})
@@ -224,6 +275,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
       <p className="mt-2 flex items-center gap-1.5 text-[0.8rem] text-tinta-suave">
         <Filter className="h-3.5 w-3.5" aria-hidden="true" />
         {filtrados.length} trabalho{filtrados.length === 1 ? "" : "s"}
+        {dia !== "sem" && <> · ordem do cronograma de {DIAS_CRONOGRAMA.find((d) => d.dia === dia)?.longo}</>}
       </p>
 
       <ul className="m-0 mt-2 min-w-0 flex-1 list-none space-y-1.5 p-0 pr-1 xl:min-h-0 xl:overflow-y-auto">
@@ -240,6 +292,13 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
                   ativo ? "border-royal bg-[#eef3ff]" : "border-linea bg-white hover:border-[#b8c4e3]"
                 }`}
               >
+                {t.apresentacao && (
+                  <span className="mb-1 flex flex-wrap items-center gap-1.5 text-[0.72rem] font-bold">
+                    <span className="rounded bg-navy px-1.5 py-0.5 tabular-nums text-white">{String(t.apresentacao.ordem).padStart(3, "0")}</span>
+                    {t.apresentacao.horario && <span className="rounded bg-[#fff4cc] px-1.5 py-0.5 tabular-nums text-[#7a5a00]">{t.apresentacao.horario}</span>}
+                    <span className="rounded bg-[#eef3ff] px-1.5 py-0.5 text-royal">{t.apresentacao.local}</span>
+                  </span>
+                )}
                 <span className="line-clamp-2 text-[0.88rem] font-semibold leading-snug text-navy">{t.titulo || "Sem título"}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] text-tinta-suave">
                   <span className="truncate">{t.curso || "Sem curso"}</span>
@@ -425,6 +484,12 @@ function Ficha({ id, avaliador, avaliadores, gestao, onTrocarAvaliador, onProxim
             <dt className="flex-none">Modalidade:</dt>
             <dd className="m-0 min-w-0 flex-1 font-bold text-navy">{MODALIDADE[t.formato] || "Não informada"}</dd>
           </div>
+          {t.apresentacao && (
+            <div className="flex flex-wrap items-baseline gap-x-2 border-b border-[#9aa3b8] pb-1">
+              <dt className="flex-none">Apresentação:</dt>
+              <dd className="m-0 min-w-0 flex-1 font-bold text-navy">{rotuloApresentacao(t.apresentacao)}</dd>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#9aa3b8] pb-1">
             <dt className="flex-none">Avaliador(a):</dt>
             <dd className="m-0 min-w-0 flex-1">
