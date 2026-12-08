@@ -237,10 +237,14 @@ export const resumoFichas = createServerFn({ method: "GET" })
     const a = await acesso(base44, context.user);
     if (!a.gestao) return { ok: false, erro: "Seu perfil não acessa este resumo." };
 
-    const [inscritos, fichas] = await Promise.all([
+    const [inscritos, fichas, equipe] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
       todos(base44.entities.FichaAvaliacao.list("-updated_date")),
+      todos(base44.entities.Equipe.list()).catch(() => []),
     ]);
+    // Nome do cadastro da equipe tem preferência sobre o nome gravado na ficha.
+    const nomeEquipe = new Map(equipe.map((m) => [minusculo(m.email), String(m.nome || "").trim()]));
+    const nomeDe = (f) => nomeEquipe.get(minusculo(f.avaliador_email)) || f.avaliador_nome || f.avaliador_email;
     // Trabalhos que vão à apresentação: submissões que não foram negadas.
     const trabalhos = inscritos.filter((p) => ehSubmissao(p) && p.avaliacao !== "negado");
     const porId = new Map(trabalhos.map((p) => [p.id, p]));
@@ -262,7 +266,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
     const professores = new Map();
     for (const f of doTrabalho) {
       const chave = minusculo(f.avaliador_email);
-      const x = professores.get(chave) || { nome: f.avaliador_nome || f.avaliador_email, completas: 0, incompletas: 0, ultima: null };
+      const x = professores.get(chave) || { nome: nomeDe(f), completas: 0, incompletas: 0, ultima: null };
       if (f.completa) x.completas++;
       else x.incompletas++;
       const quando = f.updated_date || f.created_date;
@@ -277,7 +281,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
         const p = porId.get(f.participante_id);
         return {
           id: f.id,
-          avaliador: f.avaliador_nome || f.avaliador_email,
+          avaliador: nomeDe(f),
           trabalho: p?.titulo || "Sem título",
           curso: cursoPadrao(p?.curso || ""),
           formato: p?.formato,
