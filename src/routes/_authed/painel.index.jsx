@@ -17,6 +17,7 @@ import { ICONES_SECAO } from "@/components/painel/PainelNav";
 import PainelCabecalho from "@/components/painel/PainelCabecalho";
 import AvaliacaoIndicador from "@/components/painel/AvaliacaoIndicador";
 import EnviarVideoProfessores from "@/components/painel/EnviarVideoProfessores";
+import AvisarAprovados from "@/components/painel/AvisarAprovados";
 
 export const Route = createFileRoute("/_authed/painel/")({
   loader: () => resumoPainel(),
@@ -209,6 +210,7 @@ function VisaoGeral() {
           </section>
 
           {/* Envio do vídeo tutorial aos professores, logo abaixo das pendências */}
+          <AvisarAprovados />
           <EnviarVideoProfessores className="xl:flex-1" />
         </div>
 
