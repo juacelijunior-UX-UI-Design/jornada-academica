@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Instagram, Loader2, Mail, Send, TriangleAlert } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, Megaphone, Send, TriangleAlert } from "lucide-react";
 import { avisarAprovados } from "@/lib/fn-avisos";
 
 // Comunicado aos trabalhos aprovados (datas e horários no Instagram). Envia em lotes, mostra o
@@ -72,7 +72,7 @@ export default function AvisarAprovados({ className = "" }) {
   return (
     <section className={`jr-card p-5 ${className}`}>
       <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
-        <Instagram className="h-5 w-5 text-royal" aria-hidden="true" />
+        <Megaphone className="h-5 w-5 text-royal" aria-hidden="true" />
         Aviso aos trabalhos aprovados
       </h2>
       <p className="jr-legenda mt-1">
