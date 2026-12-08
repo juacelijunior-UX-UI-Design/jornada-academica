@@ -16,6 +16,7 @@ import { PERFIS, SECOES_PAINEL, podeAcessar } from "@/lib/perfis";
 import { ICONES_SECAO } from "@/components/painel/PainelNav";
 import PainelCabecalho from "@/components/painel/PainelCabecalho";
 import AvaliacaoIndicador from "@/components/painel/AvaliacaoIndicador";
+import FichasIndicador from "@/components/painel/FichasIndicador";
 import EnviarVideoProfessores from "@/components/painel/EnviarVideoProfessores";
 import AvisarAprovados from "@/components/painel/AvisarAprovados";
 
@@ -162,6 +163,7 @@ function VisaoGeral() {
         </span>
       </PainelCabecalho>
 
+      <FichasIndicador />
       <AvaliacaoIndicador inicial={{ total: n.submissoes ?? 0, aprovados: n.aprovados ?? 0, negados: n.negados ?? 0 }} />
 
       <section aria-label="Números do evento" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
