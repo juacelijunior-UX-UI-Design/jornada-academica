@@ -25,13 +25,11 @@ const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const hora = (iso) =>
   iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "";
 const DIA_CURTO = Object.fromEntries(DIAS_CRONOGRAMA.map((d) => [d.dia, d.curto]));
-const rotuloApresentacao = (ap) => (ap ? [DIA_CURTO[ap.dia], ap.horario, ap.local].filter(Boolean).join(" · ") : "");
-// Ordem do cronograma oficial (dia e posição no documento); quem não está no cronograma vai para o fim.
+const rotuloApresentacao = (ap) => (ap ? [DIA_CURTO[ap.dia], ap.local].filter(Boolean).join(" · ") : "");
+// Dia do cronograma oficial e, dentro do dia, ordem alfabética pelo nome do apresentador.
 export const ordemTrabalhos = (a, b) =>
   (a.apresentacao?.dia || "9").localeCompare(b.apresentacao?.dia || "9") ||
-  (a.apresentacao?.ordem ?? 1e6) - (b.apresentacao?.ordem ?? 1e6) ||
-  (a.curso || "").localeCompare(b.curso || "", "pt-BR") ||
-  (a.formato === b.formato ? 0 : a.formato === "banner" ? -1 : 1) ||
+  (a.nome || "").trim().localeCompare((b.nome || "").trim(), "pt-BR", { sensitivity: "base" }) ||
   a.titulo.localeCompare(b.titulo, "pt-BR");
 
 function statusFicha(t) {
@@ -238,7 +236,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
           type="search"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          placeholder="Título, apresentador ou curso"
+          placeholder="Apresentador, título ou curso"
           className="jr-input !min-h-10 pl-9"
         />
       </label>
@@ -275,7 +273,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
       <p className="mt-2 flex items-center gap-1.5 text-[0.8rem] text-tinta-suave">
         <Filter className="h-3.5 w-3.5" aria-hidden="true" />
         {filtrados.length} trabalho{filtrados.length === 1 ? "" : "s"}
-        {dia !== "sem" && <> · ordem do cronograma de {DIAS_CRONOGRAMA.find((d) => d.dia === dia)?.longo}</>}
+        {dia !== "sem" && <> · {DIAS_CRONOGRAMA.find((d) => d.dia === dia)?.longo} · A–Z pelo apresentador</>}
       </p>
 
       <ul className="m-0 mt-2 min-w-0 flex-1 list-none space-y-1.5 p-0 pr-1 xl:min-h-0 xl:overflow-y-auto">
@@ -292,13 +290,13 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
                   ativo ? "border-royal bg-[#eef3ff]" : "border-linea bg-white hover:border-[#b8c4e3]"
                 }`}
               >
-                {t.apresentacao && (
-                  <span className="mb-1 flex flex-wrap items-center gap-1.5 text-[0.72rem] font-bold">
-                    <span className="rounded bg-navy px-1.5 py-0.5 tabular-nums text-white">{String(t.apresentacao.ordem).padStart(3, "0")}</span>
-                    {t.apresentacao.horario && <span className="rounded bg-[#fff4cc] px-1.5 py-0.5 tabular-nums text-[#7a5a00]">{t.apresentacao.horario}</span>}
-                    <span className="rounded bg-[#eef3ff] px-1.5 py-0.5 text-royal">{t.apresentacao.local}</span>
-                  </span>
-                )}
+                <span className="mb-1 flex items-center gap-1.5">
+                  <UserRound className="h-3.5 w-3.5 flex-none text-royal" aria-hidden="true" />
+                  <span className="min-w-0 truncate text-[0.8rem] font-bold text-royal">{t.nome || "Apresentador não informado"}</span>
+                  {t.apresentacao?.local && (
+                    <span className="ml-auto flex-none rounded bg-[#eef3ff] px-1.5 py-0.5 text-[0.7rem] font-bold text-royal">{t.apresentacao.local}</span>
+                  )}
+                </span>
                 <span className="line-clamp-2 text-[0.88rem] font-semibold leading-snug text-navy">{t.titulo || "Sem título"}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem] text-tinta-suave">
                   <span className="truncate">{t.curso || "Sem curso"}</span>
