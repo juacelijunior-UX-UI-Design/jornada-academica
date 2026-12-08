@@ -13,6 +13,8 @@ import { CRITERIOS_FICHA, chaveExterno, normalizarNota, notasCompletas, somaNota
 // avaliador (ex.: fichas preenchidas em papel), escolhendo-o na lista; o professor lança a sua.
 // A "chave" do avaliador é o e-mail; avaliador sem conta (banca externa) usa "externo:<nome>".
 
+// As fichas mostram só o dia e o local da apresentação (sem horário).
+const semHorario = (ap) => (ap ? { dia: ap.dia, local: ap.local } : null);
 const minusculo = (v) => String(v || "").trim().toLowerCase();
 const ehSubmissao = (p) => p && p.tipo !== "participante";
 const situacao = (a) => (a === "aprovado" || a === "negado" ? a : "pendente");
@@ -112,7 +114,7 @@ export const listarFichas = createServerFn({ method: "GET" })
         curso: cursoPadrao(p.curso || ""),
         disciplina: p.disciplina || "",
         formato: p.formato,
-        apresentacao: apresentacaoDe(p.id),
+        apresentacao: semHorario(apresentacaoDe(p.id)),
         avaliacao: situacao(p.avaliacao),
         minha: minha ? { total: minha.total ?? somaNotas(minha.notas), completa: Boolean(minha.completa) } : null,
         fichas: a.gestao ? completas.length : undefined,
@@ -161,7 +163,7 @@ export const obterFicha = createServerFn({ method: "GET" })
         curso: cursoPadrao(p.curso || ""),
         disciplina: p.disciplina || "",
         formato: p.formato,
-        apresentacao: apresentacaoDe(p.id),
+        apresentacao: semHorario(apresentacaoDe(p.id)),
         titulo: p.titulo || "",
         resumo: p.resumo || "",
         coautores: Array.isArray(p.coautores) ? p.coautores : [],
