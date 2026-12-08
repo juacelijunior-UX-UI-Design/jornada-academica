@@ -228,6 +228,80 @@ export const salvarFicha = createServerFn({ method: "POST" })
     return { ok: true, total: registro.total, completa: registro.completa, salvo_em: new Date().toISOString(), avaliador: alvo };
   });
 
+// Andamento das fichas (administração e suporte), atualizado a cada ficha salva: quantos trabalhos
+// já têm ficha, as últimas fichas lançadas (quem avaliou, qual trabalho, nota e horário) e o total por professor.
+export const resumoFichas = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const a = await acesso(base44, context.user);
+    if (!a.gestao) return { ok: false, erro: "Seu perfil não acessa este resumo." };
+
+    const [inscritos, fichas] = await Promise.all([
+      todos(base44.entities.Participante.list("-created_date")),
+      todos(base44.entities.FichaAvaliacao.list("-updated_date")),
+    ]);
+    // Trabalhos que vão à apresentação: submissões que não foram negadas.
+    const trabalhos = inscritos.filter((p) => ehSubmissao(p) && p.avaliacao !== "negado");
+    const porId = new Map(trabalhos.map((p) => [p.id, p]));
+    const doTrabalho = fichas.filter((f) => porId.has(f.participante_id));
+
+    let comFicha = 0;
+    let andamento = 0;
+    const porTrabalho = new Map();
+    for (const f of doTrabalho) {
+      const l = porTrabalho.get(f.participante_id) || [];
+      l.push(f);
+      porTrabalho.set(f.participante_id, l);
+    }
+    for (const l of porTrabalho.values()) {
+      if (l.some((f) => f.completa)) comFicha++;
+      else andamento++;
+    }
+
+    const professores = new Map();
+    for (const f of doTrabalho) {
+      const chave = minusculo(f.avaliador_email);
+      const x = professores.get(chave) || { nome: f.avaliador_nome || f.avaliador_email, completas: 0, incompletas: 0, ultima: null };
+      if (f.completa) x.completas++;
+      else x.incompletas++;
+      const quando = f.updated_date || f.created_date;
+      if (!x.ultima || quando > x.ultima) x.ultima = quando;
+      professores.set(chave, x);
+    }
+
+    const ultimas = doTrabalho
+      .filter((f) => f.completa || (Array.isArray(f.notas) && f.notas.some((n) => typeof n === "number")))
+      .slice(0, 60)
+      .map((f) => {
+        const p = porId.get(f.participante_id);
+        return {
+          id: f.id,
+          avaliador: f.avaliador_nome || f.avaliador_email,
+          trabalho: p?.titulo || "Sem título",
+          curso: cursoPadrao(p?.curso || ""),
+          formato: p?.formato,
+          total: f.total ?? somaNotas(f.notas),
+          completa: Boolean(f.completa),
+          em: f.updated_date || f.created_date,
+        };
+      });
+
+    return {
+      ok: true,
+      atualizado_em: new Date().toISOString(),
+      totais: {
+        total: trabalhos.length,
+        com_ficha: comFicha,
+        andamento,
+        sem_ficha: trabalhos.length - comFicha - andamento,
+        fichas: doTrabalho.filter((f) => f.completa).length,
+      },
+      ultimas,
+      professores: [...professores.values()].sort((x, y) => y.completas - x.completas || x.nome.localeCompare(y.nome, "pt-BR")),
+    };
+  });
+
 // Ranking (administração e suporte): média das fichas completas de cada trabalho.
 // Desempate: maior número de fichas, depois maior nota mínima recebida.
 export const rankingFichas = createServerFn({ method: "GET" })
