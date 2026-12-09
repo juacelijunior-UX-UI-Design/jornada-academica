@@ -5,7 +5,7 @@ import { todos } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_AVALIADORES, PERFIS_FICHAS, PERFIS_GESTAO } from "@/lib/perfis";
 import { DIAS_FICHAS, DIAS_FICHAS_TEXTO, FORMATOS, INSTITUICAO_ALUNO, cursoPadrao, fichasAbertasHoje } from "@/lib/evento";
-import { apresentacaoDe } from "@/lib/cronograma";
+import { apresentacaoDe, DIAS_CRONOGRAMA } from "@/lib/cronograma";
 import { CRITERIOS_FICHA, chaveExterno, normalizarNota, notasCompletas, somaNotas } from "@/lib/ficha";
 
 // Fichas de avaliação: uma ficha por avaliador e trabalho, com nota de 0 a 10 em cada critério.
@@ -312,6 +312,22 @@ export const resumoFichas = createServerFn({ method: "GET" })
       else m.sem_ficha++;
     }
 
+    // Por dia de apresentação (cronograma): total de trabalhos do dia e quantos já têm ficha.
+    const vazio = (chave, rotulo) => ({ chave, rotulo, total: 0, com_ficha: 0, andamento: 0, sem_ficha: 0, fichas: 0 });
+    const dias = new Map(DIAS_CRONOGRAMA.map((d) => [d.dia, vazio(d.dia, d.longo)]));
+    for (const p of trabalhos) {
+      const dia = apresentacaoDe(p.id)?.dia;
+      const chave = dias.has(dia) ? dia : "fora";
+      if (!dias.has(chave)) dias.set(chave, vazio("fora", "Fora do cronograma"));
+      const d = dias.get(chave);
+      const l = porTrabalho.get(p.id) || [];
+      d.total++;
+      d.fichas += l.filter((f) => f.completa).length;
+      if (l.some((f) => f.completa)) d.com_ficha++;
+      else if (l.length) d.andamento++;
+      else d.sem_ficha++;
+    }
+
     const professores = new Map();
     for (const f of doTrabalho) {
       const chave = minusculo(f.avaliador_email);
@@ -352,6 +368,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
         fichas: doTrabalho.filter((f) => f.completa).length,
       },
       por_modalidade: [...modalidades.values()].filter((m) => m.total),
+      por_dia: [...dias.values()].filter((d) => d.total),
       ultimas,
       professores: [...professores.values()].sort((x, y) => y.completas - x.completas || x.nome.localeCompare(y.nome, "pt-BR")),
     };
