@@ -14,16 +14,16 @@ const MEDALHAS = [
   { fundo: "#b4690e", texto: "#ffffff", nome: "3º lugar" },
 ];
 
-// Posição só pela média: o número de avaliadores não desempata. Médias iguais = mesma posição.
-const comparar = (a, b) => b.media - a.media;
-// Dentro do empate, ordem alfabética pelo título (só para a lista ficar estável).
-const ordenar = (a, b) => comparar(a, b) || a.titulo.localeCompare(b.titulo, "pt-BR");
+// Posição pela média; médias iguais desempatam pela ordem alfabética do título.
+// O número de avaliadores não conta.
+const ordenar = (a, b) =>
+  b.media - a.media || a.titulo.localeCompare(b.titulo, "pt-BR", { sensitivity: "base" });
 
-// Posição com empate ("1, 1, 1, 4"): empata quem tem a mesma média.
+// Cada trabalho tem a sua posição (1, 2, 3...); só títulos idênticos com a mesma média dividem a posição.
 function comPosicao(lista) {
   let pos = 0;
   return lista.map((t, i) => {
-    if (i === 0 || comparar(lista[i - 1], t) !== 0) pos = i + 1;
+    if (i === 0 || ordenar(lista[i - 1], t) !== 0) pos = i + 1;
     return { ...t, posicao: pos };
   });
 }
@@ -132,8 +132,8 @@ export default function RankingFichas() {
         <p className="mt-3 flex items-start gap-2 text-[0.82rem] text-tinta-suave">
           <Info className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
           <span>
-            Nota de cada trabalho = <strong className="text-tinta">média das fichas completas</strong> (0 a {NOTA_MAXIMA_FICHA}). Médias iguais ficam
-            empatadas na mesma posição, sem contar o número de avaliadores. Trabalhos negados ficam fora. {totalRanqueados} de {totalTrabalhos} trabalhos já
+            Nota de cada trabalho = <strong className="text-tinta">média das fichas completas</strong> (0 a {NOTA_MAXIMA_FICHA}). Médias iguais
+            desempatam pela ordem alfabética do título (o número de avaliadores não conta). Trabalhos negados ficam fora. {totalRanqueados} de {totalTrabalhos} trabalhos já
             têm nota.
           </span>
         </p>
