@@ -21,12 +21,22 @@ export async function resolverPerfil(base44, user) {
 // Permissões extras, além do perfil (ex.: a professora que valida o serviço dos monitores).
 // O administrador tem todas.
 export async function permissoesDe(base44, user, perfil) {
-  if (perfil === "administrador") return ["valida_monitores"];
+  if (perfil === "administrador") return ["valida_monitores", "checkin"];
   if (!user?.email) return [];
   const email = String(user.email).toLowerCase();
   const membros = await todos(base44.entities.Equipe.filter({ email }));
   const ativo = membros.find((m) => m.ativo !== false);
-  return ativo?.valida_monitores ? ["valida_monitores"] : [];
+  const lista = [];
+  if (ativo?.valida_monitores) lista.push("valida_monitores");
+  if (ativo?.faz_checkin) lista.push("checkin");
+  return lista;
+}
+
+// Check-in por QR: perfis de chamada ou quem tem a permissão extra "checkin" (ex.: um professor).
+export async function exigirCheckin(base44, user, perfisChamada) {
+  const { perfil, permissoes } = await acessoDe(base44, user);
+  if (permitido(perfil, perfisChamada) || permissoes.includes("checkin")) return perfil;
+  throw Object.assign(new Error("Seu perfil não tem acesso a este recurso."), { status: 403 });
 }
 
 export async function acessoDe(base44, user) {
