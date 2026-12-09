@@ -313,6 +313,14 @@ export default function ConsultaCertificado() {
             />
           )}
 
+          {resultado.status === "aguardando_ficha" && (
+            <Caixa
+              tipo="info"
+              titulo={`Olá, ${resultado.primeiro_nome}. Seu certificado de apresentação ainda não foi liberado.`}
+              texto="O certificado de quem apresentou trabalho é liberado assim que os professores registrarem a ficha de avaliação do seu trabalho. Volte a consultar em breve."
+            />
+          )}
+
           {resultado.status === "organizacao_pendente" && (
             <Caixa
               tipo="info"
