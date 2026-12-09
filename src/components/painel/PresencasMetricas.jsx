@@ -60,7 +60,7 @@ function Chegadas({ dia }) {
   const faixas = dia?.faixas || [];
   const pico = faixas.reduce((m, f) => (f.presencas > (m?.presencas || 0) ? f : m), null);
   return (
-    <section className="jr-card min-w-0 p-5">
+    <section className="jr-card flex min-w-0 flex-col p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Chegadas por horário</h3>
@@ -120,7 +120,7 @@ function Chegadas({ dia }) {
 function TiposRegistro({ metodos, total }) {
   const tipos = TIPOS.filter((t) => metodos[t.chave]);
   return (
-    <section className="jr-card min-w-0 p-5">
+    <section className="jr-card flex min-w-0 flex-col p-5">
       <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Como a presença foi registrada</h3>
       <p className="jr-legenda mt-0.5">{num(total)} registros no total.</p>
       <div className="mt-4 flex h-3 w-full gap-[2px] overflow-hidden rounded-full bg-[#edf1fa]" aria-hidden="true">
@@ -128,7 +128,7 @@ function TiposRegistro({ metodos, total }) {
           <span key={t.chave || "nd"} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${pct(metodos[t.chave], total)}%`, background: t.cor }} />
         ))}
       </div>
-      <ul className="m-0 mt-4 list-none space-y-2 p-0">
+      <ul className="m-0 mt-4 flex list-none flex-1 flex-col justify-center gap-2.5 p-0">
         {tipos.map((t) => (
           <li key={t.chave || "nd"} className="flex items-center justify-between gap-3 text-[0.88rem]">
             <span className="flex min-w-0 items-center gap-2 text-tinta">
@@ -149,10 +149,10 @@ function TiposRegistro({ metodos, total }) {
 function Atividades({ atividades }) {
   const maior = Math.max(1, ...atividades.map((a) => a.pessoas));
   return (
-    <section className="jr-card min-w-0 p-5">
+    <section className="jr-card flex min-w-0 flex-col p-5">
       <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Presentes por atividade</h3>
       <p className="jr-legenda mt-0.5">Pessoas diferentes com presença em cada atividade.</p>
-      <ul className="m-0 mt-3.5 list-none space-y-3 p-0">
+      <ul className="m-0 mt-3.5 flex list-none flex-1 flex-col justify-center gap-3 p-0">
         {atividades.map((a) => (
           <li key={a.id} className="min-w-0">
             <div className="flex items-baseline justify-between gap-3">
@@ -173,13 +173,13 @@ function Atividades({ atividades }) {
 
 function Monitores({ monitores }) {
   return (
-    <section className="jr-card min-w-0 p-5">
+    <section className="jr-card flex min-w-0 flex-col p-5">
       <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Quem mais registrou</h3>
       <p className="jr-legenda mt-0.5">Monitores e equipe, com o total e quantos foram hoje.</p>
       {monitores.length === 0 ? (
         <p className="mt-3 text-[0.9rem] text-tinta-suave">Ninguém registrou presença ainda.</p>
       ) : (
-        <ol className="m-0 mt-3 list-none space-y-1.5 p-0">
+        <ol className="m-0 mt-3 flex list-none flex-1 flex-col justify-center gap-1.5 p-0">
           {monitores.map((m, i) => (
             <li key={`${m.nome}-${i}`} className="flex items-center gap-3 rounded-lg px-2 py-1.5 odd:bg-[#f6f8fd]">
               <span className="w-5 flex-none text-right font-heading text-[0.8rem] font-extrabold text-tinta-suave">{i + 1}</span>
@@ -258,12 +258,12 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
         <Kpi Icone={Ear} rotulo="Ouvintes presentes" valor={num(p.ouvintes)} detalhe={`e ${num(p.apresentadores)} apresentadores no total`} />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <Chegadas key={dia?.dia} dia={dia} />
         <TiposRegistro metodos={p.metodos} total={p.total_registros} />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 lg:grid-cols-2">
         <Atividades atividades={p.atividades} />
         <Monitores monitores={p.monitores} />
       </div>

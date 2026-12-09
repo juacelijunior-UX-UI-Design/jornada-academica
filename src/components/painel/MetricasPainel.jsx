@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CalendarDays, CheckCircle2, ClipboardCheck, Clock, FileText, Loader2, Table2, UserCheck, Users, Wifi, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardCheck, Clock, FileText, Loader2, Table2, UserCheck, Users, XCircle } from "lucide-react";
 import { metricasPainel } from "@/lib/fn-metricas";
 import TrabalhosPorArea from "@/components/painel/TrabalhosPorArea";
 import PresencasMetricas from "@/components/painel/PresencasMetricas";
@@ -186,15 +186,14 @@ export default function MetricasPainel() {
         titulo="Avaliação dos trabalhos"
         descricao="Situação de cada submissão e o ritmo dos professores avaliadores."
       >
-        <section aria-label="Indicadores de avaliação" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        <section aria-label="Indicadores de avaliação" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Kpi Icone={ClipboardCheck} rotulo="Trabalhos avaliados" valor={`${num(t.avaliados)}/${num(t.submissoes)}`} detalhe={`${t.submissoes ? Math.round((t.avaliados / t.submissoes) * 100) : 0}% concluído`} destaque />
           <Kpi Icone={CheckCircle2} rotulo="Aprovados" valor={num(situacao.aprovados)} detalhe="liberados para apresentar" />
           <Kpi Icone={Clock} rotulo="Aguardando" valor={num(situacao.aguardando)} detalhe="ainda sem avaliação" />
           <Kpi Icone={XCircle} rotulo="Negados" valor={num(situacao.negados)} detalhe="não aprovados" />
-          <Kpi Icone={Wifi} rotulo="Professores online" valor={num(t.online)} detalhe="com o painel aberto agora" />
         </section>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-stretch">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5">
         {/* Professores em tempo real */}
         <section className="jr-card min-w-0 p-5">
           <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
@@ -207,7 +206,7 @@ export default function MetricasPainel() {
           <p className="jr-legenda mt-0.5">
             <strong className="text-navy">{online.length}</strong> online agora (painel aberto nos últimos 2 minutos). Avaliações feitas por cada um, hoje e no total.
           </p>
-          <ul className="m-0 mt-3 list-none space-y-2 p-0">
+          <ul className="m-0 mt-3 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-2">
             {data.professores.map((p) => (
               <li key={p.id} className={`flex items-center gap-3 rounded-xl border p-3 ${p.online ? "border-[#1f9d55] bg-[#f1faf4]" : "border-linea"}`}>
                 <span className="relative flex-none">
