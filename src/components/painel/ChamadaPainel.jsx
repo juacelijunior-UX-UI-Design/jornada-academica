@@ -98,6 +98,7 @@ function Indicador({ Icone, rotulo, valor, cor, extra }) {
 import { toast } from "sonner";
 import { buscarPorCpf, carregarChamada, registrarPresencas } from "@/lib/fn-painel";
 import ChamadaModalidades from "@/components/painel/ChamadaModalidades";
+import { sessaoDoTurno } from "@/lib/turno";
 
 const norm = (s) =>
   String(s ?? "")
@@ -130,7 +131,8 @@ export default function ChamadaPainel() {
   const sessoes = data?.sessoes ?? [];
   const participantes = useMemo(() => data?.participantes ?? [], [data]);
 
-  const padrao = sessoes.find((s) => s.data === hoje()) || sessoes[0];
+  // Já abre na atividade do turno atual (manhã/noite, horário de Brasília).
+  const padrao = sessaoDoTurno(sessoes) || sessoes.find((s) => s.data === hoje()) || sessoes[0];
   const sessaoId = sessaoEscolhida || padrao?.id || "";
   const sessao = sessoes.find((s) => s.id === sessaoId);
 
@@ -287,6 +289,7 @@ export default function ChamadaPainel() {
                 <option key={s.id} value={s.id}>
                   {s.titulo}
                   {s.data ? ` · ${fmtData(s.data)}` : ""}
+                  {s.id === padrao?.id ? " · turno atual" : ""}
                 </option>
               ))}
             </select>
