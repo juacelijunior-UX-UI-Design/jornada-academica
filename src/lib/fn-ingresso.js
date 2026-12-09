@@ -107,5 +107,16 @@ export const registrarCheckin = createServerFn({ method: "POST" })
 
     const r = await registrarPresencaUnica(base44, context.user, participante, sessaoId, metodo);
     if (r.erro) return { ok: false, erro: r.erro };
-    return { ok: true, novo: r.novo, nome: participante.nome, hora: r.hora };
+    // Quem submeteu trabalho (aprovado) é orientado a ir para a sala da apresentação.
+    const ehApresentador = participante.tipo !== "participante" && participante.avaliacao !== "negado";
+    const ap = ehApresentador ? apresentacaoDe(participante.id) : null;
+    return {
+      ok: true,
+      novo: r.novo,
+      nome: participante.nome,
+      hora: r.hora,
+      apresentador: ehApresentador
+        ? { titulo: participante.titulo || "", local: ap?.local || "", dia: ap?.dia || "" }
+        : null,
+    };
   });
