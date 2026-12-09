@@ -287,7 +287,6 @@ export default function ChamadaPainel() {
                 <option key={s.id} value={s.id}>
                   {s.titulo}
                   {s.data ? ` · ${fmtData(s.data)}` : ""}
-                  {s.hora_inicio && s.hora_fim ? ` (${s.hora_inicio} às ${s.hora_fim})` : ""}
                 </option>
               ))}
             </select>
