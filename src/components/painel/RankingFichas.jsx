@@ -183,8 +183,7 @@ export default function RankingFichas() {
                         <div className="flex-none text-right leading-tight">
                           <span className="block font-heading text-[1.3rem] font-extrabold text-navy">{formatarNota(t.media)}</span>
                           <span className="block text-[0.72rem] text-tinta-suave">
-                            {t.fichas} ficha{t.fichas === 1 ? "" : "s"}
-                            {t.fichas > 1 ? ` · ${formatarNota(t.minima)}–${formatarNota(t.maxima)}` : ""}
+                            {t.fichas > 1 ? `média de ${t.fichas} avaliadores · ${formatarNota(t.minima)}–${formatarNota(t.maxima)}` : "1 avaliador"}
                           </span>
                         </div>
                       </li>
