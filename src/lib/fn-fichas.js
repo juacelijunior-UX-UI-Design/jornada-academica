@@ -291,9 +291,16 @@ export const resumoFichas = createServerFn({ method: "GET" })
       l.push(f);
       porTrabalho.set(f.participante_id, l);
     }
+    // Trabalhos avaliados por mais de um professor (explica fichas concluídas > trabalhos com ficha).
+    const completasDe = (l) => l.filter((f) => f.completa).length;
+    let multi = 0;
+    let maxAval = 0;
     for (const l of porTrabalho.values()) {
       if (l.some((f) => f.completa)) comFicha++;
       else andamento++;
+      const c = completasDe(l);
+      if (c > 1) multi++;
+      if (c > maxAval) maxAval = c;
     }
 
     // Mesmos números separados por modalidade (banner x comunicação oral).
@@ -306,7 +313,8 @@ export const resumoFichas = createServerFn({ method: "GET" })
       const m = modalidades.get(chave);
       const l = porTrabalho.get(p.id) || [];
       m.total++;
-      m.fichas += l.filter((f) => f.completa).length;
+      m.fichas += completasDe(l);
+      if (completasDe(l) > 1) m.multi = (m.multi || 0) + 1;
       if (l.some((f) => f.completa)) m.com_ficha++;
       else if (l.length) m.andamento++;
       else m.sem_ficha++;
@@ -322,7 +330,8 @@ export const resumoFichas = createServerFn({ method: "GET" })
       const d = dias.get(chave);
       const l = porTrabalho.get(p.id) || [];
       d.total++;
-      d.fichas += l.filter((f) => f.completa).length;
+      d.fichas += completasDe(l);
+      if (completasDe(l) > 1) d.multi = (d.multi || 0) + 1;
       if (l.some((f) => f.completa)) d.com_ficha++;
       else if (l.length) d.andamento++;
       else d.sem_ficha++;
@@ -366,6 +375,8 @@ export const resumoFichas = createServerFn({ method: "GET" })
         andamento,
         sem_ficha: trabalhos.length - comFicha - andamento,
         fichas: doTrabalho.filter((f) => f.completa).length,
+        multi,
+        max_avaliadores: maxAval,
       },
       por_modalidade: [...modalidades.values()].filter((m) => m.total),
       por_dia: [...dias.values()].filter((d) => d.total),
