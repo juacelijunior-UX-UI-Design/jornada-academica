@@ -11,11 +11,7 @@ export const Route = createFileRoute("/_authed/painel/metricas")({
 function MetricasPage() {
   return (
     <>
-      <PainelCabecalho
-        Icone={BarChart3}
-        titulo="Métricas"
-        descricao="Em três partes: presenças do evento, inscrições por dia e avaliação dos trabalhos."
-      />
+      <PainelCabecalho Icone={BarChart3} titulo="Métricas" />
       <MetricasPainel />
     </>
   );

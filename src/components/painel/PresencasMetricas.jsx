@@ -239,7 +239,7 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
         )
       }
     >
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Kpi
           Icone={UserRoundCheck}
           rotulo="Pessoas presentes"
@@ -258,10 +258,12 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
         <Kpi Icone={Ear} rotulo="Ouvintes presentes" valor={num(p.ouvintes)} detalhe={`e ${num(p.apresentadores)} apresentadores no total`} />
       </div>
 
-      <Chegadas key={dia?.dia} dia={dia} />
-
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <Chegadas key={dia?.dia} dia={dia} />
         <TiposRegistro metodos={p.metodos} total={p.total_registros} />
+      </div>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
         <Atividades atividades={p.atividades} />
         <Monitores monitores={p.monitores} />
       </div>
