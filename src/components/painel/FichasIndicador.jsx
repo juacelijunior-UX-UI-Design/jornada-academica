@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, ChevronRight, CircleDashed, FileCheck2, FileSpreadsheet, Image, Mic, PencilLine, RefreshCw, Shapes } from "lucide-react";
+import { ArrowRight, CalendarDays, CalendarX, ChevronRight, CircleDashed, FileCheck2, FileSpreadsheet, Image, Mic, PencilLine, RefreshCw, Shapes } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { resumoFichas } from "@/lib/fn-fichas";
 import { FUSO, formatarHora, instante } from "@/lib/datahora";
@@ -39,10 +39,11 @@ function Barra({ com_ficha, andamento, total, alta = "h-3" }) {
 }
 
 const ICONE_MODALIDADE = { banner: Image, comunicacao_oral: Mic };
+const iconeGrupo = (chave) => ICONE_MODALIDADE[chave] || (chave === "fora" ? CalendarX : /^\d{4}-/.test(chave) ? CalendarDays : Shapes);
 
-// Andamento de uma modalidade (banner ou comunicação oral): X/Total, barra e contagens.
+// Andamento de um grupo (modalidade ou dia de apresentação): trabalhos avaliados/total, barra e contagens.
 function LinhaModalidade({ m }) {
-  const Icone = ICONE_MODALIDADE[m.chave] || Shapes;
+  const Icone = iconeGrupo(m.chave);
   return (
     <li className="min-w-0 rounded-xl border border-linea px-3.5 py-3">
       <div className="flex items-center justify-between gap-3">
@@ -115,6 +116,7 @@ export default function FichasIndicador() {
   const ultimas = data?.ultimas ?? [];
   const professores = data?.professores ?? [];
   const modalidades = data?.por_modalidade ?? [];
+  const dias = data?.por_dia ?? [];
 
   return (
     <>
@@ -150,6 +152,18 @@ export default function FichasIndicador() {
             <span className="w-14 flex-none text-right text-[0.9rem] font-bold text-navy">{pct(t.com_ficha, t.total).toLocaleString("pt-BR")}%</span>
           </div>
         </button>
+
+        {dias.length > 0 && (
+          <div className="mt-4 border-t border-linea pt-3">
+            <h3 className="m-0 text-[0.82rem] font-bold uppercase tracking-wide text-tinta-suave">Por dia de apresentação</h3>
+            <p className="m-0 mt-0.5 text-[0.76rem] text-tinta-suave">Trabalhos avaliados / total de trabalhos do dia, pelo cronograma.</p>
+            <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
+              {dias.map((d) => (
+                <LinhaModalidade key={d.chave} m={d} />
+              ))}
+            </ul>
+          </div>
+        )}
 
         {modalidades.length > 0 && (
           <div className="mt-4 border-t border-linea pt-3">
@@ -204,6 +218,17 @@ export default function FichasIndicador() {
               {pct(t.com_ficha, t.total).toLocaleString("pt-BR")}%
             </span>
           </div>
+
+          {dias.length > 0 && (
+            <section className="min-w-0">
+              <h3 className="m-0 font-heading text-[1.05rem] font-extrabold text-navy">Por dia de apresentação</h3>
+              <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
+                {dias.map((d) => (
+                  <LinhaModalidade key={d.chave} m={d} />
+                ))}
+              </ul>
+            </section>
+          )}
 
           {modalidades.length > 0 && (
             <section className="min-w-0">
