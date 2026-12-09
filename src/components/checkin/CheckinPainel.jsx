@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, CameraOff, Loader2, ScanLine, UserCheck } from "lucide-react";
+import { Camera, CameraOff, Loader2, MapPin, Presentation, ScanLine, UserCheck } from "lucide-react";
+import { DIAS_CRONOGRAMA } from "@/lib/cronograma";
 import CartaoFaixa, { SeloFaixa } from "@/components/painel/CartaoFaixa";
 import { carregarCheckin, registrarCheckin } from "@/lib/fn-ingresso";
 import { mascaraCpf } from "@/lib/validacao";
@@ -21,6 +22,41 @@ function bipe(ok) {
   } catch {
     /* sem áudio */
   }
+}
+
+// Alerta para quem submeteu trabalho: ir para a sala da sua apresentação.
+function AlertaApresentador({ nome, titulo, local, dia }) {
+  const diaTexto = DIAS_CRONOGRAMA.find((d) => d.dia === dia)?.longo;
+  return (
+    <div
+      role="alert"
+      className="mt-3 overflow-hidden rounded-xl border-2 border-amarelo bg-[#fff8db] shadow-[0_6px_18px_rgba(255,203,12,0.25)]"
+    >
+      <div className="flex items-start gap-3 p-4 sm:p-5">
+        <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-amarelo text-navy">
+          <Presentation className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="m-0 font-heading text-[1.15rem] font-extrabold uppercase leading-tight text-navy sm:text-[1.3rem]">
+            Apresentador(a) de trabalho
+          </p>
+          <p className="m-0 mt-1 text-[1rem] font-semibold text-navy">
+            {nome?.split(" ")[0]}, dirija-se à sua sala de apresentação.
+          </p>
+          {local ? (
+            <p className="m-0 mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg bg-navy px-3 py-2 font-heading text-[1.1rem] font-extrabold text-white sm:text-[1.25rem]">
+              <MapPin className="h-5 w-5 text-amarelo" aria-hidden="true" />
+              {local}
+              {diaTexto && <span className="text-[0.85rem] font-bold text-amarelo">· {diaTexto}</span>}
+            </p>
+          ) : (
+            <p className="m-0 mt-1 text-[0.9rem] text-[#7a5a00]">Confira a sala no cronograma divulgado no Instagram da Jornada.</p>
+          )}
+          {titulo && <p className="m-0 mt-2 line-clamp-2 text-[0.85rem] text-tinta-suave">Trabalho: {titulo}</p>}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function CheckinPainel() {
@@ -64,6 +100,8 @@ export default function CheckinPainel() {
           texto: r.novo
             ? `Presença confirmada: ${r.nome} às ${formatarHora(r.hora)}.`
             : `${r.nome} já estava presente nesta atividade.`,
+          apresentador: r.apresentador || null,
+          nome: r.nome,
         });
         bipe(r.novo);
         if (entrada.cpf) setCpf("");
@@ -174,6 +212,7 @@ export default function CheckinPainel() {
             {aviso.texto}
           </div>
         )}
+        {aviso?.apresentador && <AlertaApresentador nome={aviso.nome} {...aviso.apresentador} />}
       </CartaoFaixa>
 
       <section>
