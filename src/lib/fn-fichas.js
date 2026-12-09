@@ -4,7 +4,7 @@ import { mascararCpf } from "@/lib/validacao";
 import { todos } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_AVALIADORES, PERFIS_FICHAS, PERFIS_GESTAO } from "@/lib/perfis";
-import { DIAS_FICHAS, DIAS_FICHAS_TEXTO, INSTITUICAO_ALUNO, cursoPadrao, fichasAbertasHoje } from "@/lib/evento";
+import { DIAS_FICHAS, DIAS_FICHAS_TEXTO, FORMATOS, INSTITUICAO_ALUNO, cursoPadrao, fichasAbertasHoje } from "@/lib/evento";
 import { apresentacaoDe } from "@/lib/cronograma";
 import { CRITERIOS_FICHA, chaveExterno, normalizarNota, notasCompletas, somaNotas } from "@/lib/ficha";
 
