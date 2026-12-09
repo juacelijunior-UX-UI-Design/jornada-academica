@@ -2,11 +2,12 @@
   "name": "Presenca",
   "properties": {
     "metodo": {
-      "description": "Como a presen\u00e7a foi registrada: QR Code lido, CPF digitado ou chamada pela lista de nomes.",
+      "description": "Como a presen\u00e7a foi registrada: QR Code lido, CPF digitado, chamada pela lista de nomes, ou checkin (QR ou CPF, registrado antes de o tipo ser gravado).",
       "enum": [
         "qr",
         "cpf",
-        "chamada"
+        "chamada",
+        "checkin"
       ],
       "type": "string"
     },
