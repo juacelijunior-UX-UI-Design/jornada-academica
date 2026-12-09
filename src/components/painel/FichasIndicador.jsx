@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, ChevronRight, CircleDashed, FileCheck2, FileSpreadsheet, PencilLine, RefreshCw, UserRound } from "lucide-react";
+import { ArrowRight, ChevronRight, CircleDashed, FileCheck2, FileSpreadsheet, Image, Mic, PencilLine, RefreshCw, Shapes, UserRound } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { resumoFichas } from "@/lib/fn-fichas";
 
@@ -38,6 +38,34 @@ function Barra({ com_ficha, andamento, total, alta = "h-3" }) {
   );
 }
 
+const ICONE_MODALIDADE = { banner: Image, comunicacao_oral: Mic };
+
+// Andamento de uma modalidade (banner ou comunicação oral): X/Total, barra e contagens.
+function LinhaModalidade({ m }) {
+  const Icone = ICONE_MODALIDADE[m.chave] || Shapes;
+  return (
+    <li className="min-w-0 rounded-xl border border-linea px-3.5 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2 text-[0.92rem] font-bold text-navy">
+          <Icone className="h-4 w-4 flex-none text-royal" aria-hidden="true" />
+          <span className="truncate">{m.rotulo}</span>
+        </span>
+        <span className="flex-none font-heading text-[1.15rem] font-extrabold leading-none text-navy">
+          {num(m.com_ficha)}
+          <span className="text-[0.85rem] text-tinta-suave">/{num(m.total)}</span>
+        </span>
+      </div>
+      <div className="mt-2 flex items-center gap-2.5">
+        <Barra {...m} alta="h-2" />
+        <span className="w-12 flex-none text-right text-[0.8rem] font-bold text-navy">{pct(m.com_ficha, m.total).toLocaleString("pt-BR")}%</span>
+      </div>
+      <p className="m-0 mt-1.5 text-[0.76rem] text-tinta-suave">
+        {num(m.fichas)} ficha(s) concluída(s) · {num(m.andamento)} em andamento · {num(m.sem_ficha)} sem ficha
+      </p>
+    </li>
+  );
+}
+
 // Uma ficha lançada: quem avaliou, qual trabalho, nota e horário.
 function ItemFicha({ f, compacto = false }) {
   return (
@@ -48,6 +76,11 @@ function ItemFicha({ f, compacto = false }) {
       <div className="min-w-0 flex-1 leading-tight">
         <span className="block truncate text-[0.88rem] font-bold text-navy">{f.avaliador}</span>
         <span className="block truncate text-[0.8rem] text-tinta-suave" title={f.trabalho}>
+          {f.modalidade && (
+            <span className="mr-1.5 inline-block rounded bg-[#eef1f7] px-1.5 py-px text-[0.7rem] font-bold uppercase tracking-wide text-tinta">
+              {f.modalidade}
+            </span>
+          )}
           {f.trabalho}
           {!compacto && f.curso ? ` · ${f.curso}` : ""}
         </span>
@@ -81,6 +114,7 @@ export default function FichasIndicador() {
   const t = data?.totais ?? { total: 0, com_ficha: 0, andamento: 0, sem_ficha: 0, fichas: 0 };
   const ultimas = data?.ultimas ?? [];
   const professores = data?.professores ?? [];
+  const modalidades = data?.por_modalidade ?? [];
 
   return (
     <>
@@ -117,6 +151,17 @@ export default function FichasIndicador() {
           </div>
         </button>
 
+        {modalidades.length > 0 && (
+          <div className="mt-4 border-t border-linea pt-3">
+            <h3 className="m-0 text-[0.82rem] font-bold uppercase tracking-wide text-tinta-suave">Por modalidade</h3>
+            <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
+              {modalidades.map((m) => (
+                <LinhaModalidade key={m.chave} m={m} />
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="mt-4 border-t border-linea pt-3">
           <h3 className="m-0 text-[0.82rem] font-bold uppercase tracking-wide text-tinta-suave">Últimas avaliações</h3>
           {ultimas.length ? (
@@ -152,6 +197,17 @@ export default function FichasIndicador() {
               {num(t.com_ficha)} de {num(t.total)} trabalhos já têm ficha concluída ({pct(t.com_ficha, t.total).toLocaleString("pt-BR")}%).
             </DialogDescription>
           </DialogHeader>
+
+          {modalidades.length > 0 && (
+            <>
+              <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Por modalidade</h3>
+              <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+                {modalidades.map((m) => (
+                  <LinhaModalidade key={m.chave} m={m} />
+                ))}
+              </ul>
+            </>
+          )}
 
           <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Por professor</h3>
           {professores.length ? (
