@@ -65,6 +65,7 @@ export const SECOES_PAINEL = [
     to: "/painel/checkin",
     grupo: "evento",
     perfis: PERFIS_CHAMADA,
+    permissao: "checkin",
     resumo: "Leia o QR Code do ingresso e registre a presença.",
   },
   {
