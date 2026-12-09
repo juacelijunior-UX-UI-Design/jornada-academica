@@ -99,7 +99,7 @@ export default function CheckinPainel() {
         <select id="sessao" className="jr-input" value={sessaoId} onChange={(e) => setSessaoId(e.target.value)}>
           {dados.sessoes.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.titulo} · {String(s.data).split("-").reverse().join("/")} {s.hora_inicio}
+              {s.titulo} · {String(s.data).split("-").reverse().join("/")}
             </option>
           ))}
         </select>
