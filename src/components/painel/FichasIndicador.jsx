@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, ChevronRight, CircleDashed, FileCheck2, FileSpreadsheet, Image, Mic, PencilLine, RefreshCw, Shapes, UserRound } from "lucide-react";
+import { ArrowRight, ChevronRight, CircleDashed, FileCheck2, FileSpreadsheet, Image, Mic, PencilLine, RefreshCw, Shapes } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { resumoFichas } from "@/lib/fn-fichas";
 
@@ -190,7 +190,7 @@ export default function FichasIndicador() {
       </section>
 
       <Dialog open={aberto} onOpenChange={(v) => { setAberto(v); if (v) refetch(); }}>
-        <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] w-[calc(100vw-1.5rem)] max-w-2xl overflow-x-hidden overflow-y-auto p-5 sm:p-6">
           <DialogHeader>
             <DialogTitle className="font-heading text-[1.25rem] text-navy">Fichas de avaliação</DialogTitle>
             <DialogDescription>
@@ -198,48 +198,70 @@ export default function FichasIndicador() {
             </DialogDescription>
           </DialogHeader>
 
+          <div className="flex items-center gap-3">
+            <Barra {...t} />
+            <span className="w-14 flex-none text-right text-[0.9rem] font-bold text-navy">
+              {pct(t.com_ficha, t.total).toLocaleString("pt-BR")}%
+            </span>
+          </div>
+
           {modalidades.length > 0 && (
-            <>
-              <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Por modalidade</h3>
-              <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+            <section className="min-w-0">
+              <h3 className="m-0 font-heading text-[1.05rem] font-extrabold text-navy">Por modalidade</h3>
+              <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
                 {modalidades.map((m) => (
                   <LinhaModalidade key={m.chave} m={m} />
                 ))}
               </ul>
-            </>
+            </section>
           )}
 
-          <h3 className="font-heading text-[1.05rem] font-extrabold text-navy">Por professor</h3>
-          {professores.length ? (
-            <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
-              {professores.map((p) => (
-                <li key={p.nome} className="flex items-center gap-3 rounded-xl border border-linea px-3 py-2.5">
-                  <UserRound className="h-4 w-4 flex-none text-royal" aria-hidden="true" />
-                  <div className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate text-[0.9rem] font-bold text-navy">{p.nome}</span>
-                    <span className="block text-[0.78rem] text-tinta-suave">Última às {quando(p.ultima)}</span>
-                  </div>
-                  <span className="flex-none text-right text-[0.82rem] font-semibold leading-tight">
-                    <span className="block text-[#0040ce]">{num(p.completas)} concluída(s)</span>
-                    {p.incompletas > 0 && <span className="block text-[#7a5800]">{num(p.incompletas)} em andamento</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-tinta-suave">Nenhum professor lançou ficha ainda.</p>
-          )}
+          <section className="min-w-0">
+            <h3 className="m-0 font-heading text-[1.05rem] font-extrabold text-navy">Por professor</h3>
+            <p className="jr-legenda m-0 mt-0.5">Quem já lançou fichas e quando foi a última.</p>
+            {professores.length ? (
+              <ul className="m-0 mt-2 list-none divide-y divide-linea p-0">
+                {professores.map((p) => (
+                  <li key={p.nome} className="flex min-w-0 items-center gap-3 py-2.5">
+                    <span
+                      className="grid h-9 w-9 flex-none place-items-center rounded-full bg-navy font-heading text-[0.72rem] font-extrabold text-amarelo"
+                      aria-hidden="true"
+                    >
+                      {iniciais(p.nome)}
+                    </span>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <span className="block truncate text-[0.9rem] font-bold text-navy" title={p.nome}>
+                        {p.nome}
+                      </span>
+                      <span className="block text-[0.76rem] text-tinta-suave">
+                        {p.ultima ? `Última às ${quando(p.ultima)}` : "Nenhuma ficha ainda"}
+                      </span>
+                    </div>
+                    <div className="flex-none text-right text-[0.78rem] font-semibold leading-tight">
+                      <span className="block text-[#0040ce]">{num(p.completas)} concluída(s)</span>
+                      {p.incompletas > 0 && <span className="block text-[#7a5800]">{num(p.incompletas)} em andamento</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-tinta-suave">Nenhum professor lançou ficha ainda.</p>
+            )}
+          </section>
 
-          <h3 className="mt-2 font-heading text-[1.05rem] font-extrabold text-navy">Histórico (mais recentes primeiro)</h3>
-          {ultimas.length ? (
-            <ul className="m-0 list-none divide-y divide-linea p-0">
-              {ultimas.map((f) => (
-                <ItemFicha key={f.id} f={f} />
-              ))}
-            </ul>
-          ) : (
-            <p className="text-tinta-suave">Nenhuma ficha lançada ainda.</p>
-          )}
+          <section className="min-w-0">
+            <h3 className="m-0 font-heading text-[1.05rem] font-extrabold text-navy">Histórico</h3>
+            <p className="jr-legenda m-0 mt-0.5">Fichas lançadas, das mais recentes para as mais antigas.</p>
+            {ultimas.length ? (
+              <ul className="m-0 mt-2 list-none divide-y divide-linea p-0">
+                {ultimas.map((f) => (
+                  <ItemFicha key={f.id} f={f} />
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-tinta-suave">Nenhuma ficha lançada ainda.</p>
+            )}
+          </section>
 
           <Link to="/painel/fichas" className="mt-1 inline-flex items-center gap-1.5 self-start font-semibold text-royal no-underline hover:underline">
             Abrir as fichas
