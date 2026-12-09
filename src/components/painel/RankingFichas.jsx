@@ -14,12 +14,12 @@ const MEDALHAS = [
   { fundo: "#b4690e", texto: "#ffffff", nome: "3º lugar" },
 ];
 
-// Posição pela média; médias iguais desempatam pela ordem alfabética do título.
+// Posição pela média; médias iguais desempatam pela ordem alfabética do nome do apresentador.
 // O número de avaliadores não conta.
 const ordenar = (a, b) =>
-  b.media - a.media || a.titulo.localeCompare(b.titulo, "pt-BR", { sensitivity: "base" });
+  b.media - a.media || String(a.nome).trim().localeCompare(String(b.nome).trim(), "pt-BR", { sensitivity: "base" });
 
-// Cada trabalho tem a sua posição (1, 2, 3...); só títulos idênticos com a mesma média dividem a posição.
+// Cada trabalho tem a sua posição (1, 2, 3...); só nomes idênticos com a mesma média dividem a posição.
 function comPosicao(lista) {
   let pos = 0;
   return lista.map((t, i) => {
@@ -133,7 +133,7 @@ export default function RankingFichas() {
           <Info className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
           <span>
             Nota de cada trabalho = <strong className="text-tinta">média das fichas completas</strong> (0 a {NOTA_MAXIMA_FICHA}). Médias iguais
-            desempatam pela ordem alfabética do título (o número de avaliadores não conta). Trabalhos negados ficam fora. {totalRanqueados} de {totalTrabalhos} trabalhos já
+            desempatam pela ordem alfabética do nome do apresentador (o número de avaliadores não conta). Trabalhos negados ficam fora. {totalRanqueados} de {totalTrabalhos} trabalhos já
             têm nota.
           </span>
         </p>
