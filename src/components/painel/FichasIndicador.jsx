@@ -5,18 +5,18 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, ChevronRight, CircleDashed, FileCheck2, FileSpreadsheet, Image, Mic, PencilLine, RefreshCw, Shapes } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { resumoFichas } from "@/lib/fn-fichas";
+import { FUSO, formatarHora, instante } from "@/lib/datahora";
 
 const num = (v) => Number(v || 0).toLocaleString("pt-BR");
 const pct = (parte, total) => (total ? Math.round((parte / total) * 1000) / 10 : 0);
 const nota = (v) => Number(v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
-const TZ = { timeZone: "America/Sao_Paulo" };
-const hora = (iso, seg = false) =>
-  iso ? new Date(iso).toLocaleTimeString("pt-BR", { ...TZ, hour: "2-digit", minute: "2-digit", ...(seg ? { second: "2-digit" } : {}) }) : "";
-const dia = (iso) => (iso ? new Date(iso).toLocaleDateString("pt-BR", { ...TZ, day: "2-digit", month: "2-digit" }) : "");
+const TZ = { timeZone: FUSO };
+const hora = (iso, seg = false) => formatarHora(iso, seg ? { second: "2-digit" } : {});
+const dia = (iso) => (instante(iso) ? instante(iso).toLocaleDateString("pt-BR", { ...TZ, day: "2-digit", month: "2-digit" }) : "");
 const quando = (iso) => {
-  if (!iso) return "";
+  if (!instante(iso)) return "";
   const hoje = new Intl.DateTimeFormat("en-CA", TZ).format(new Date());
-  const d = new Intl.DateTimeFormat("en-CA", TZ).format(new Date(iso));
+  const d = new Intl.DateTimeFormat("en-CA", TZ).format(instante(iso));
   return d === hoje ? hora(iso) : `${dia(iso)} ${hora(iso)}`;
 };
 const iniciais = (nome) =>

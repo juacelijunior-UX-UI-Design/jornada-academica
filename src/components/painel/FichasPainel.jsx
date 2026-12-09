@@ -15,6 +15,7 @@ import {
   somaNotas,
 } from "@/lib/ficha";
 import { DIAS_FICHAS, LOGO_JORNADA, hojeEmBrasilia } from "@/lib/evento";
+import { formatarHora } from "@/lib/datahora";
 import { DIAS_CRONOGRAMA } from "@/lib/cronograma";
 import { Image } from "@/components/ui/image";
 import TrabalhoDetalhes from "@/components/painel/TrabalhoDetalhes";
@@ -22,8 +23,7 @@ import TrabalhoDetalhes from "@/components/painel/TrabalhoDetalhes";
 const MODALIDADE = { banner: "Banner", comunicacao_oral: "Comunicação Oral" };
 const AZUL_DOC = "#1F4E79";
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const hora = (iso) =>
-  iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "";
+const hora = (iso) => formatarHora(iso);
 const DIA_CURTO = Object.fromEntries(DIAS_CRONOGRAMA.map((d) => [d.dia, d.curto]));
 const rotuloApresentacao = (ap) => (ap ? [DIA_CURTO[ap.dia], ap.local].filter(Boolean).join(" · ") : "");
 // Dia do cronograma oficial e, dentro do dia, ordem alfabética pelo nome do apresentador.

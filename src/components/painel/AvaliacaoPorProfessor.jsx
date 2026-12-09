@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Crown, GraduationCap, Headset, Loader2, Search, UserRound } from "lucide-react";
 import { resumoPorAvaliador } from "@/lib/fn-fichas";
 import { NOTA_MAXIMA_FICHA, formatarNota } from "@/lib/ficha";
+import { formatarDataHora } from "@/lib/datahora";
 
 const ROTULO = { professor: "Professor(a)", suporte: "Suporte", administrador: "Administração", externo: "Sem conta" };
 
@@ -28,16 +29,7 @@ const semAcento = (t) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-const quando = (iso) =>
-  iso
-    ? new Date(iso).toLocaleString("pt-BR", {
-        day: "2-digit",
-        month: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "America/Sao_Paulo",
-      })
-    : "";
+const quando = (iso) => formatarDataHora(iso);
 
 function CartaoAvaliador({ avaliador: a, total, onAbrir }) {
   const estilo = ESTILOS[a.perfil] || ESTILOS.externo;
