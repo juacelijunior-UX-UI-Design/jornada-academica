@@ -29,7 +29,7 @@ function comPosicao(lista) {
 }
 
 function baixarCsv(grupos, campoGrupo) {
-  const linhas = [[campoGrupo, "Posição", "Título", "Apresentador(a)", "Coautores", "Curso", "Disciplina", "Modalidade", "Média", "Fichas", "Menor nota", "Maior nota"]];
+  const linhas = [[campoGrupo, "Posição", "Título", "Apresentador(a)", "Coautores", "Curso", "Disciplina", "Modalidade", "Média", "Avaliadores", "Menor nota", "Maior nota"]];
   for (const g of grupos)
     for (const t of g.ranqueados)
       linhas.push([g.nome, `${t.posicao}º`, t.titulo, t.nome, t.coautores.join("; "), t.curso, t.disciplina, MODALIDADE[t.formato] || "", formatarNota(t.media), t.fichas, formatarNota(t.minima), formatarNota(t.maxima)]);
