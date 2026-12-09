@@ -14,7 +14,7 @@ function MetricasPage() {
       <PainelCabecalho
         Icone={BarChart3}
         titulo="Métricas"
-        descricao="Inscrições por dia, trabalhos por área e professores avaliando em tempo real."
+        descricao="Em três partes: presenças do evento, inscrições por dia e avaliação dos trabalhos."
       />
       <MetricasPainel />
     </>

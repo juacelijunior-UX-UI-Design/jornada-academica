@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CalendarCheck, Ear, Presentation, Table2, UserRoundCheck } from "lucide-react";
+import SecaoMetricas from "@/components/painel/SecaoMetricas";
 
 // Cores validadas para daltonismo, nesta ordem (vizinhas na barra segmentada).
 const TIPOS = [
@@ -204,19 +205,22 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
   const recente = p.ultima_ha_min != null && p.ultima_ha_min < 5;
 
   return (
-    <section aria-labelledby="titulo-presencas" className="min-w-0 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="titulo-presencas" className="flex items-center gap-2 font-heading text-[1.25rem] font-extrabold text-navy">
-            <span className="relative flex h-3 w-3" aria-hidden="true">
-              {recente && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1f9d55] opacity-60" />}
-              <span className={`relative inline-flex h-3 w-3 rounded-full ${recente ? "bg-[#1f9d55]" : "bg-[#9aa3b8]"}`} />
-            </span>
-            Presenças
-          </h2>
-          <p className="jr-legenda mt-0.5">Último registro {haQuanto(p.ultima_ha_min)}.</p>
-        </div>
-        {dias.length > 1 && (
+    <SecaoMetricas
+      id="presencas"
+      numero="1"
+      Icone={UserRoundCheck}
+      titulo="Presenças"
+      descricao={
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+            {recente && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1f9d55] opacity-60" />}
+            <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${recente ? "bg-[#1f9d55]" : "bg-[#9aa3b8]"}`} />
+          </span>
+          Último registro {haQuanto(p.ultima_ha_min)} · quem já chegou, por horário, atividade e tipo de registro.
+        </span>
+      }
+      extra={
+        dias.length > 1 && (
           <div role="tablist" aria-label="Dia do evento" className="inline-flex rounded-xl border border-linea bg-white p-1">
             {dias.map((d) => (
               <button
@@ -232,9 +236,9 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
               </button>
             ))}
           </div>
-        )}
-      </div>
-
+        )
+      }
+    >
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi
           Icone={UserRoundCheck}
@@ -261,6 +265,6 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
         <Atividades atividades={p.atividades} />
         <Monitores monitores={p.monitores} />
       </div>
-    </section>
+    </SecaoMetricas>
   );
 }

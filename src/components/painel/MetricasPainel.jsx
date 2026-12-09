@@ -11,10 +11,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CalendarDays, ClipboardCheck, FileText, Loader2, RefreshCw, Table2, UserCheck, Users, Wifi } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardCheck, Clock, FileText, Loader2, Table2, UserCheck, Users, Wifi, XCircle } from "lucide-react";
 import { metricasPainel } from "@/lib/fn-metricas";
 import TrabalhosPorArea from "@/components/painel/TrabalhosPorArea";
 import PresencasMetricas from "@/components/painel/PresencasMetricas";
+import SecaoMetricas from "@/components/painel/SecaoMetricas";
+import MetricasNav from "@/components/painel/MetricasNav";
 
 // Cores (validadas para daltonismo): submissões x participantes; e situação da avaliação.
 const COR = { submissoes: "#0040ce", participantes: "#e0a100", aprovados: "#1f9d55", aguardando: "#9aa3b8", negados: "#d92d20" };
@@ -79,6 +81,19 @@ export default function MetricasPainel() {
 
   const porDia = useMemo(() => data?.por_dia || [], [data]);
   const areas = data?.areas || [];
+  // Situação das submissões somada de todas as áreas (aprovadas, aguardando, negadas).
+  const situacao = useMemo(
+    () =>
+      areas.reduce(
+        (s, a) => ({
+          aprovados: s.aprovados + (a.aprovados || 0),
+          aguardando: s.aguardando + (a.aguardando || 0),
+          negados: s.negados + (a.negados || 0),
+        }),
+        { aprovados: 0, aguardando: 0, negados: 0 },
+      ),
+    [areas],
+  );
 
   if (isLoading) {
     return (
@@ -93,28 +108,26 @@ export default function MetricasPainel() {
   const online = data.professores.filter((p) => p.online);
 
   return (
-    <div className="min-w-0 space-y-5">
-      <p className="m-0 flex items-center gap-2 text-[0.82rem] text-tinta-suave">
-        <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? "animate-spin text-royal" : ""}`} aria-hidden="true" />
-        Atualiza sozinho a cada 15 segundos · última às{" "}
-        {new Date(data.atualizado_em).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })}
-      </p>
+    <div className="min-w-0 space-y-7">
+      <MetricasNav atualizadoEm={data.atualizado_em} atualizando={isFetching} />
 
       {data.presencas && <PresencasMetricas presencas={data.presencas} hoje={data.hoje} />}
 
-      <h2 className="border-t border-linea pt-5 font-heading text-[1.25rem] font-extrabold text-navy">Inscrições e avaliação</h2>
+      <SecaoMetricas
+        id="inscricoes"
+        numero="2"
+        Icone={Users}
+        titulo="Inscrições"
+        descricao="Quantas pessoas se inscreveram, de que tipo e em que dias."
+      >
+        <section aria-label="Indicadores de inscrições" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Kpi Icone={Users} rotulo="Inscrições" valor={num(t.inscritos)} detalhe="submissões + participantes" />
+          <Kpi Icone={FileText} rotulo="Submissões" valor={num(t.submissoes)} detalhe="trabalhos enviados" />
+          <Kpi Icone={UserCheck} rotulo="Participantes" valor={num(t.participantes)} detalhe="ouvintes" />
+          <Kpi Icone={CalendarDays} rotulo="Inscrições hoje" valor={num(t.hoje)} detalhe={ddmm(data.hoje)} />
+        </section>
 
-      {/* Indicadores */}
-      <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        <Kpi Icone={Users} rotulo="Inscrições" valor={num(t.inscritos)} detalhe="submissões + participantes" />
-        <Kpi Icone={FileText} rotulo="Submissões" valor={num(t.submissoes)} detalhe="trabalhos enviados" />
-        <Kpi Icone={UserCheck} rotulo="Participantes" valor={num(t.participantes)} detalhe="ouvintes" />
-        <Kpi Icone={CalendarDays} rotulo="Inscrições hoje" valor={num(t.hoje)} detalhe={ddmm(data.hoje)} />
-        <Kpi Icone={ClipboardCheck} rotulo="Trabalhos avaliados" valor={`${num(t.avaliados)}/${num(t.submissoes)}`} detalhe={`${t.submissoes ? Math.round((t.avaliados / t.submissoes) * 100) : 0}% concluído`} destaque />
-        <Kpi Icone={Wifi} rotulo="Professores online" valor={num(t.online)} detalhe="com o painel aberto agora" />
-      </section>
-
-      {/* Inscrições por dia */}
+        {/* Inscrições por dia */}
       <section className="jr-card min-w-0 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -163,7 +176,23 @@ export default function MetricasPainel() {
             </ResponsiveContainer>
           </div>
         )}
-      </section>
+        </section>
+      </SecaoMetricas>
+
+      <SecaoMetricas
+        id="avaliacao"
+        numero="3"
+        Icone={ClipboardCheck}
+        titulo="Avaliação dos trabalhos"
+        descricao="Situação de cada submissão e o ritmo dos professores avaliadores."
+      >
+        <section aria-label="Indicadores de avaliação" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          <Kpi Icone={ClipboardCheck} rotulo="Trabalhos avaliados" valor={`${num(t.avaliados)}/${num(t.submissoes)}`} detalhe={`${t.submissoes ? Math.round((t.avaliados / t.submissoes) * 100) : 0}% concluído`} destaque />
+          <Kpi Icone={CheckCircle2} rotulo="Aprovados" valor={num(situacao.aprovados)} detalhe="liberados para apresentar" />
+          <Kpi Icone={Clock} rotulo="Aguardando" valor={num(situacao.aguardando)} detalhe="ainda sem avaliação" />
+          <Kpi Icone={XCircle} rotulo="Negados" valor={num(situacao.negados)} detalhe="não aprovados" />
+          <Kpi Icone={Wifi} rotulo="Professores online" valor={num(t.online)} detalhe="com o painel aberto agora" />
+        </section>
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-stretch">
         {/* Professores em tempo real */}
@@ -207,6 +236,7 @@ export default function MetricasPainel() {
         {/* Áreas */}
         <TrabalhosPorArea areas={areas} />
       </div>
+      </SecaoMetricas>
     </div>
   );
 }
