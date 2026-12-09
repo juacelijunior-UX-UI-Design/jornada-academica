@@ -59,7 +59,8 @@ export async function localizarPorQr(base44, texto) {
 }
 
 // Registra a presença uma única vez por participante e sessão.
-export async function registrarPresencaUnica(base44, user, participante, sessaoId) {
+// metodo: "qr" (QR Code lido) ou "cpf" (CPF digitado).
+export async function registrarPresencaUnica(base44, user, participante, sessaoId, metodo = "qr") {
   let sessao = null;
   try {
     sessao = await base44.entities.Sessao.get(sessaoId);
@@ -76,6 +77,7 @@ export async function registrarPresencaUnica(base44, user, participante, sessaoI
   const criada = await base44.entities.Presenca.create({
     participante_id: participante.id,
     sessao_id: sessaoId,
+    metodo,
     registrado_por: user.full_name || user.email,
     registrado_por_email: user.email,
   });
