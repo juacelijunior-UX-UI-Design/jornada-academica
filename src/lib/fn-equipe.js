@@ -514,6 +514,7 @@ export const listarInscritos = createServerFn({ method: "GET" })
         horas: a.horas_presentes,
         percentual: a.percentual,
         elegivel: a.elegivel,
+        aguardando_ficha: Boolean(a.aguardando_ficha),
         apresentou: a.apresentou === true,
         horas_certificado: a.horas_certificado,
         avaliacao: a.avaliacao === "aprovado" || a.avaliacao === "negado" ? a.avaliacao : "pendente",
