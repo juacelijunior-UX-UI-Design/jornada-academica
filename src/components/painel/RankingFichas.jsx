@@ -14,10 +14,12 @@ const MEDALHAS = [
   { fundo: "#b4690e", texto: "#ffffff", nome: "3º lugar" },
 ];
 
-// Desempate: média, depois mais fichas, depois maior nota mínima.
-const comparar = (a, b) => b.media - a.media || b.fichas - a.fichas || (b.minima ?? 0) - (a.minima ?? 0);
+// Posição só pela média: o número de avaliadores não desempata. Médias iguais = mesma posição.
+const comparar = (a, b) => b.media - a.media;
+// Dentro do empate, ordem alfabética pelo título (só para a lista ficar estável).
+const ordenar = (a, b) => comparar(a, b) || a.titulo.localeCompare(b.titulo, "pt-BR");
 
-// Posição com empate ("1, 2, 2, 4"): só empata quem tem média, fichas e mínima iguais.
+// Posição com empate ("1, 1, 1, 4"): empata quem tem a mesma média.
 function comPosicao(lista) {
   let pos = 0;
   return lista.map((t, i) => {
@@ -67,7 +69,7 @@ export default function RankingFichas() {
     };
     return [...mapa.values()]
       .map((g) => {
-        const ranqueados = comPosicao(g.todos.filter((t) => t.fichas > 0 && t.media !== null).sort(comparar));
+        const ranqueados = comPosicao(g.todos.filter((t) => t.fichas > 0 && t.media !== null).sort(ordenar));
         return { ...g, ranqueados, semNota: g.todos.length - ranqueados.length };
       })
       .sort((a, b) =>
@@ -130,8 +132,8 @@ export default function RankingFichas() {
         <p className="mt-3 flex items-start gap-2 text-[0.82rem] text-tinta-suave">
           <Info className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
           <span>
-            Nota de cada trabalho = <strong className="text-tinta">média das fichas completas</strong> (0 a {NOTA_MAXIMA_FICHA}). Empate: vence quem
-            tem mais fichas e, depois, a maior nota mínima. Trabalhos negados ficam fora. {totalRanqueados} de {totalTrabalhos} trabalhos já
+            Nota de cada trabalho = <strong className="text-tinta">média das fichas completas</strong> (0 a {NOTA_MAXIMA_FICHA}). Médias iguais ficam
+            empatadas na mesma posição, sem contar o número de avaliadores. Trabalhos negados ficam fora. {totalRanqueados} de {totalTrabalhos} trabalhos já
             têm nota.
           </span>
         </p>
