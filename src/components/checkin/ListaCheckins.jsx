@@ -1,4 +1,4 @@
-import { HelpCircle, Keyboard, ListChecks, QrCode } from "lucide-react";
+import { HelpCircle, Keyboard, ListChecks, QrCode, ScanLine } from "lucide-react";
 
 const utc = (d) => (/[zZ]|[+-]\d\d:?\d\d$/.test(d) ? d : `${d}Z`);
 const FUSO = "America/Fortaleza";
