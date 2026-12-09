@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { apenasDigitos, mascaraCpf } from "@/lib/validacao";
 import { EVENTO, apresentouTrabalho, cargaHorariaCertificado } from "@/lib/evento";
-import { CODIGO_VALIDO, garantirCertificado, garantirCertificadoOrganizacao } from "@/lib/certificado.server";
+import { CODIGO_VALIDO, garantirCertificado, garantirCertificadoOrganizacao, temFichaConcluida } from "@/lib/certificado.server";
 import { CARGA_HORARIA_ORGANIZACAO } from "@/lib/perfis";
 import {
   calcularResumo,
@@ -147,6 +147,12 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
 
   if (!resumo?.elegivel) {
     return { status: "nao_elegivel", primeiro_nome: primeiroNome, presenca, minimo };
+  }
+
+  // Quem apresentou só recebe o certificado depois que um professor concluir a ficha de avaliação
+  // do trabalho (qualquer nota).
+  if (apresentouTrabalho(aluno) && !(await temFichaConcluida(base44, aluno.id))) {
+    return { status: "aguardando_ficha", primeiro_nome: primeiroNome, titulo: String(aluno.titulo || "").trim() };
   }
 
   const codigo = await garantirCertificado(base44, resumo);
