@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Camera, CameraOff, Loader2, MapPin, Presentation, ScanLine, UserCheck } from "lucide-react";
 import { DIAS_CRONOGRAMA } from "@/lib/cronograma";
+import { sessaoDoTurno } from "@/lib/turno";
 import CartaoFaixa, { SeloFaixa } from "@/components/painel/CartaoFaixa";
 import { carregarCheckin, registrarCheckin } from "@/lib/fn-ingresso";
 import { mascaraCpf } from "@/lib/validacao";
@@ -70,12 +71,14 @@ export default function CheckinPainel() {
   const [aviso, setAviso] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const ocupado = useRef(false);
+  const escolhaManual = useRef(false);
 
   const recarregar = useCallback(async () => {
     try {
       const d = await carregar();
       setDados(d);
-      setSessaoId((atual) => atual || d.sessoes[0]?.id || "");
+      // Enquanto ninguém trocar a atividade à mão, ela acompanha o turno atual (manhã/noite).
+      setSessaoId((atual) => (escolhaManual.current && atual ? atual : sessaoDoTurno(d.sessoes)?.id || d.sessoes[0]?.id || ""));
     } catch {
       setErroCarga("Acesso restrito à equipe da Jornada ou falha ao carregar. Entre com uma conta autorizada.");
     }
@@ -123,6 +126,7 @@ export default function CheckinPainel() {
   if (!dados.sessoes.length) return <p>Nenhuma atividade cadastrada para o check-in.</p>;
 
   const registros = dados.registros.filter((r) => r.sessao_id === sessaoId);
+  const turnoAtual = sessaoDoTurno(dados.sessoes);
   const classeAviso = { sucesso: "jr-alerta-sucesso", info: "jr-alerta-info", erro: "jr-alerta-erro" };
 
   return (
@@ -134,10 +138,19 @@ export default function CheckinPainel() {
         extra={<SeloFaixa>{registros.length} presença(s) nesta atividade</SeloFaixa>}
       >
         <label htmlFor="sessao" className="jr-label">Atividade</label>
-        <select id="sessao" className="jr-input" value={sessaoId} onChange={(e) => setSessaoId(e.target.value)}>
+        <select
+          id="sessao"
+          className="jr-input"
+          value={sessaoId}
+          onChange={(e) => {
+            escolhaManual.current = true;
+            setSessaoId(e.target.value);
+          }}
+        >
           {dados.sessoes.map((s) => (
             <option key={s.id} value={s.id}>
               {s.titulo} · {String(s.data).split("-").reverse().join("/")}
+              {s.id === turnoAtual?.id ? " · turno atual" : ""}
             </option>
           ))}
         </select>
