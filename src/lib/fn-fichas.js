@@ -313,7 +313,8 @@ export const resumoFichas = createServerFn({ method: "GET" })
       const m = modalidades.get(chave);
       const l = porTrabalho.get(p.id) || [];
       m.total++;
-      m.fichas += completasDe(l);
+      // Uma ficha por trabalho: com 2 avaliadores, as duas contam como uma só (nota = média).
+      m.fichas += completasDe(l) ? 1 : 0;
       if (completasDe(l) > 1) m.multi = (m.multi || 0) + 1;
       if (l.some((f) => f.completa)) m.com_ficha++;
       else if (l.length) m.andamento++;
@@ -330,7 +331,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
       const d = dias.get(chave);
       const l = porTrabalho.get(p.id) || [];
       d.total++;
-      d.fichas += completasDe(l);
+      d.fichas += completasDe(l) ? 1 : 0;
       if (completasDe(l) > 1) d.multi = (d.multi || 0) + 1;
       if (l.some((f) => f.completa)) d.com_ficha++;
       else if (l.length) d.andamento++;
@@ -348,21 +349,39 @@ export const resumoFichas = createServerFn({ method: "GET" })
       professores.set(chave, x);
     }
 
-    const ultimas = doTrabalho
-      .filter((f) => f.completa || (Array.isArray(f.notas) && f.notas.some((n) => typeof n === "number")))
+    // Últimas avaliações: uma linha por trabalho. Com mais de um avaliador, as fichas aparecem juntas
+    // (nomes dos professores e nota = média das fichas completas). Nada é apagado no banco.
+    const lancadas = doTrabalho.filter((f) => f.completa || (Array.isArray(f.notas) && f.notas.some((n) => typeof n === "number")));
+    const grupos = new Map();
+    for (const f of lancadas) {
+      const g = grupos.get(f.participante_id) || [];
+      g.push(f);
+      grupos.set(f.participante_id, g);
+    }
+    const ultimas = [...grupos.values()]
+      .map((g) => {
+        const completasG = g.filter((x) => x.completa);
+        const base = completasG.length ? completasG : g;
+        const nomes = [...new Set(base.map(nomeDe))];
+        const em = g.map((x) => x.updated_date || x.created_date || "").sort().pop();
+        return { ...g[0], _nomes: nomes, _base: base, _em: em };
+      })
+      .sort((x, y) => (x._em < y._em ? 1 : -1))
       .slice(0, 60)
       .map((f) => {
         const p = porId.get(f.participante_id);
+        const totais = f._base.map((x) => x.total ?? somaNotas(x.notas));
         return {
-          id: f.id,
-          avaliador: nomeDe(f),
+          id: f.participante_id,
+          avaliador: f._nomes.length > 1 ? `${f._nomes.slice(0, -1).join(", ")} e ${f._nomes.at(-1)}` : f._nomes[0],
+          avaliadores: f._nomes.length,
           trabalho: p?.titulo || "Sem título",
           curso: cursoPadrao(p?.curso || ""),
           formato: p?.formato,
           modalidade: FORMATOS[p?.formato] || "",
-          total: f.total ?? somaNotas(f.notas),
-          completa: Boolean(f.completa),
-          em: f.updated_date || f.created_date,
+          total: totais.length > 1 ? media(totais) : totais[0],
+          completa: f._base.some((x) => x.completa),
+          em: f._em,
         };
       });
 
@@ -374,7 +393,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
         com_ficha: comFicha,
         andamento,
         sem_ficha: trabalhos.length - comFicha - andamento,
-        fichas: doTrabalho.filter((f) => f.completa).length,
+        fichas: comFicha,
         multi,
         max_avaliadores: maxAval,
       },
