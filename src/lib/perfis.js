@@ -46,7 +46,8 @@ export const SECOES_PAINEL = [
     titulo: "Inscrições",
     to: "/painel/inscricoes",
     grupo: "evento",
-    perfis: PERFIS_INSCRICAO,
+    // Durante o evento o professor vê só as Fichas de avaliação (a aba Inscrições fica com gestão).
+    perfis: PERFIS_GESTAO,
     resumo: "Submissões, avaliação dos trabalhos, apresentações e participantes.",
   },
   {
