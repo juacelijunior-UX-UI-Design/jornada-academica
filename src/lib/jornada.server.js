@@ -70,12 +70,12 @@ export function motivoInscricoesFechadas(config, hoje = hojeSaoPaulo()) {
   return null;
 }
 
-// Inscrição de participante (ouvinte): aberta até 09/12/2026 às 08:00 (horário de Brasília).
-export const PARTICIPACAO_ATE = "2026-12-09T08:00:00-03:00";
+// Inscrição de participante (ouvinte): reaberta durante o evento, até 10/12/2026 às 23:59 (horário de Brasília).
+export const PARTICIPACAO_ATE = "2026-12-11T00:00:00-03:00";
 export function motivoParticipacaoFechada(config, agora = new Date()) {
   if (config?.ignorar_datas) return null;
   if (agora.getTime() >= new Date(PARTICIPACAO_ATE).getTime()) {
-    return "As inscrições de participante foram encerradas em 09/12/2026, às 08:00.";
+    return "As inscrições de participante foram encerradas em 10/12/2026, às 23:59.";
   }
   return null;
 }

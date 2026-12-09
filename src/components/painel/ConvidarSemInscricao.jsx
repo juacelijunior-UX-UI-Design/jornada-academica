@@ -40,7 +40,7 @@ export default function ConvidarSemInscricao({ total = 0 }) {
           </strong>
           <p className="m-0 text-[0.88rem] leading-snug text-tinta">
             Envia um e-mail para quem criou conta e não se inscreveu, com o botão <strong>“Fazer minha inscrição”</strong>{" "}
-            (leva direto à inscrição de participante) e o prazo de <strong>09/12, às 08:00</strong>.
+            (leva direto à inscrição de participante) e o prazo de <strong>10/12, às 23:59</strong>.
           </p>
         </div>
         {!resultado && (

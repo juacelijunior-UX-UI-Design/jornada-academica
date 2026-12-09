@@ -2,10 +2,10 @@ import { Lock, Megaphone } from "lucide-react";
 
 // Prazos (horário de Brasília).
 const FIM_SUBMISSAO = "2026-12-03T00:00:00-03:00"; // 02/12/2026, 23:59
-const FIM_PARTICIPACAO = "2026-12-09T08:00:00-03:00"; // 09/12/2026, 08:00
+const FIM_PARTICIPACAO = "2026-12-11T00:00:00-03:00"; // 10/12/2026, 23:59
 
 // Aviso da situação das inscrições. Muda sozinho:
-// 1) prorrogadas (até 02/12) -> 2) trabalhos encerrados, participantes abertos (até 09/12, 8h) -> 3) tudo encerrado.
+// 1) prorrogadas (até 02/12) -> 2) trabalhos encerrados, participantes abertos (até 10/12, 23:59) -> 3) tudo encerrado.
 // `escuro` para fundo azul (hero), padrão para fundo claro.
 export default function AvisoProrrogacao({ escuro = false, className = "" }) {
   const agora = Date.now();
@@ -21,12 +21,12 @@ export default function AvisoProrrogacao({ escuro = false, className = "" }) {
   const linhas = submissaoAberta
     ? [
         ["Submissão de trabalhos", "até 02/12/2026, às 23:59"],
-        ["Participantes (ouvintes)", "até 09/12/2026, às 08:00"],
+        ["Participantes (ouvintes)", "até 10/12/2026, às 23:59"],
       ]
     : participacaoAberta
       ? [
           ["Submissão de trabalhos", "encerrada em 02/12/2026, às 23:59"],
-          ["Participantes (ouvintes)", "inscrições abertas até 09/12/2026, às 08:00"],
+          ["Participantes (ouvintes)", "inscrições abertas até 10/12/2026, às 23:59"],
         ]
       : [["Obrigado a todos que se inscreveram", "nos vemos na Jornada, em 09 e 10/12/2026!"]];
 
