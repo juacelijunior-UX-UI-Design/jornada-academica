@@ -40,9 +40,8 @@ function Barra({ com_ficha, andamento, total, alta = "h-3" }) {
 
 const ICONE_MODALIDADE = { banner: Image, comunicacao_oral: Mic };
 
-// "22 trabalhos com 2 avaliadores" — explica por que há mais fichas concluídas que trabalhos com ficha.
-const textoMulti = (n, max) =>
-  `${num(n)} ${n === 1 ? "trabalho" : "trabalhos"} com ${max > 2 ? "2 ou mais" : "2"} avaliadores`;
+// "22 com nota média de 2 avaliadores": trabalhos cujas fichas foram juntadas em uma só.
+const textoMulti = (n, max) => `${num(n)} com nota média de ${max > 2 ? "2 ou mais" : "2"} avaliadores`;
 const iconeGrupo = (chave) => ICONE_MODALIDADE[chave] || (chave === "fora" ? CalendarX : /^\d{4}-/.test(chave) ? CalendarDays : Shapes);
 
 // Andamento de um grupo (modalidade ou dia de apresentação): trabalhos avaliados/total, barra e contagens.
@@ -96,7 +95,7 @@ function ItemFicha({ f, compacto = false }) {
             f.completa ? "bg-[#e6eeff] text-[#0040ce]" : "bg-[#fff6d9] text-[#7a5800]"
           }`}
         >
-          {f.completa ? `${nota(f.total)}/100` : "Em andamento"}
+          {f.completa ? `${f.avaliadores > 1 ? "Média " : ""}${nota(f.total)}/100` : "Em andamento"}
         </span>
         <span className="mt-0.5 block text-[0.76rem] font-semibold text-tinta-suave">{quando(f.em)}</span>
       </div>
@@ -214,7 +213,7 @@ export default function FichasIndicador() {
             <DialogTitle className="font-heading text-[1.25rem] text-navy">Fichas de avaliação</DialogTitle>
             <DialogDescription>
               {num(t.com_ficha)} de {num(t.total)} trabalhos já têm ficha concluída ({pct(t.com_ficha, t.total).toLocaleString("pt-BR")}%).
-              {t.multi > 0 && ` São ${num(t.fichas)} fichas porque ${textoMulti(t.multi, t.max_avaliadores)}.`}
+              {t.multi > 0 && ` Uma ficha por trabalho: ${textoMulti(t.multi, t.max_avaliadores)}.`}
             </DialogDescription>
           </DialogHeader>
 
