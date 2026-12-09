@@ -118,11 +118,14 @@ export function descreverRegra(config) {
 // Presença acumulada e elegibilidade de todos os inscritos.
 export async function calcularResumo(base44, { participanteId } = {}) {
   const configuracao = await obterConfiguracao(base44);
-  const [sessoes, participantes, presencas] = await Promise.all([
+  const [sessoes, participantes, presencas, fichas] = await Promise.all([
     todos(base44.entities.Sessao.list("data")),
     todos(base44.entities.Participante.list("nome")),
     todos(base44.entities.Presenca.list("-created_date")),
+    todos(base44.entities.FichaAvaliacao.filter({ completa: true })),
   ]);
+  // Trabalhos com pelo menos uma ficha de avaliação concluída por um professor (qualquer nota).
+  const comFicha = new Set(fichas.filter((f) => f.completa).map((f) => f.participante_id));
 
   const cargaTotal = sessoes.reduce((soma, s) => soma + Number(s.carga_horaria || 0), 0);
   const horasPorSessao = new Map(sessoes.map((s) => [s.id, Number(s.carga_horaria || 0)]));
@@ -139,13 +142,16 @@ export async function calcularResumo(base44, { participanteId } = {}) {
     .filter((p) => !participanteId || p.id === participanteId)
     .map((p) => {
       const { horas, presencas: qtd } = porParticipante.get(p.id) || { horas: 0, presencas: 0 };
+      // Quem apresentou só recebe o certificado depois que a ficha de avaliação do trabalho for concluída.
+      const aguardandoFicha = apresentouTrabalho(p) && !comFicha.has(p.id);
       return {
         ...p,
         presencas: qtd,
         horas_presentes: arredondar2(horas),
         percentual: arredondar2(percentualDe(horas, cargaTotal)),
         // Quem a equipe marcou como "Apresentou" esteve no evento: fica apto mesmo sem check-in.
-        elegivel: apresentouTrabalho(p) || estaElegivel({ horas, presencas: qtd }, cargaTotal, configuracao),
+        elegivel: !aguardandoFicha && (apresentouTrabalho(p) || estaElegivel({ horas, presencas: qtd }, cargaTotal, configuracao)),
+        aguardando_ficha: aguardandoFicha,
         horas_certificado: cargaHorariaCertificado(p),
       };
     });
