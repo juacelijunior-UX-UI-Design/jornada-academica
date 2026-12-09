@@ -28,11 +28,11 @@ export const minhaSituacaoCheckin = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const base44 = context.getBase44().asServiceRole;
     const acesso = await acessoDe(base44, context.user);
-    const { perfil } = acesso;
+    const { perfil, permissoes } = acesso;
     const email = emailDe(context.user);
     const pedido = await pedidoDe(base44, email);
     return {
-      liberado: permitido(perfil, PERFIS_CHAMADA),
+      liberado: permitido(perfil, PERFIS_CHAMADA) || (permissoes || []).includes("checkin"),
       perfil,
       email,
       // Nome do cadastro da equipe (o mesmo do painel); sem cadastro, o nome da conta.
@@ -55,8 +55,8 @@ export const solicitarAcessoCheckin = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
-    const { perfil } = await acessoDe(base44, context.user);
-    if (permitido(perfil, PERFIS_CHAMADA)) return { ok: true, liberado: true };
+    const { perfil, permissoes } = await acessoDe(base44, context.user);
+    if (permitido(perfil, PERFIS_CHAMADA) || (permissoes || []).includes("checkin")) return { ok: true, liberado: true };
 
     const email = emailDe(context.user);
     const nome = String(data?.nome || "").trim().replace(/\s+/g, " ").slice(0, 150);
