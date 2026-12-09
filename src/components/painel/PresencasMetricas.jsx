@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarCheck, Ear, Presentation, ScanLine, Table2, UserRoundCheck } from "lucide-react";
+import { CalendarCheck, Ear, Presentation, Table2, UserRoundCheck } from "lucide-react";
 
 // Cores validadas para daltonismo, nesta ordem (vizinhas na barra segmentada).
 const TIPOS = [
@@ -261,10 +261,6 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
         <Atividades atividades={p.atividades} />
         <Monitores monitores={p.monitores} />
       </div>
-      <p className="m-0 flex items-center gap-1.5 text-[0.78rem] text-tinta-suave">
-        <ScanLine className="h-3.5 w-3.5" aria-hidden="true" />
-        Os números se atualizam junto com o restante da página.
-      </p>
     </section>
   );
 }
