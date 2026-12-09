@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
 import { apenasDigitos, cpfValido, mascararCpf } from "@/lib/validacao";
 import { todos } from "@/lib/jornada.server";
-import { exigirCheckin, exigirPerfil, resolverPerfil } from "@/lib/painel-equipe.server";
+import { exigirCheckin } from "@/lib/painel-equipe.server";
 import { PERFIS_CHAMADA } from "@/lib/perfis";
 import { apresentacaoDe } from "@/lib/cronograma";
 import {
