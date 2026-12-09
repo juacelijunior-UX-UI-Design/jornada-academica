@@ -13,6 +13,8 @@ const METODOS = {
   qr: { rotulo: "QR Code", Icone: QrCode, classe: "bg-[#e3f5ea] text-[#146c3a]" },
   cpf: { rotulo: "CPF digitado", Icone: Keyboard, classe: "bg-[#eef3ff] text-royal" },
   chamada: { rotulo: "Chamada (lista)", Icone: ListChecks, classe: "bg-[#fff4cc] text-[#7a5a00]" },
+  // Registros feitos no Check-in antes de o tipo ser gravado: foi QR ou CPF, sem como separar.
+  checkin: { rotulo: "Check-in (QR ou CPF)", Icone: ScanLine, classe: "bg-[#e8f0fb] text-[#1f4f8a]" },
   "": { rotulo: "Não identificado", Icone: HelpCircle, classe: "bg-[#eef1f7] text-tinta-suave" },
 };
 const metodoDe = (m) => METODOS[m] || METODOS[""];
