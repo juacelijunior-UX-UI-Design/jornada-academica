@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { todos } from "@/lib/jornada.server";
 import { acessoDe } from "@/lib/painel-equipe.server";
 import { cursoPadrao } from "@/lib/evento";
+import { apresentacaoDe, DIAS_CRONOGRAMA } from "@/lib/cronograma";
 
 const minusculo = (v) => String(v || "").trim().toLowerCase();
 // Online = sinal recebido nos últimos 2 minutos (o painel envia um a cada ~30 s com a aba aberta).
@@ -11,6 +12,112 @@ const ONLINE_MS = 2 * 60 * 1000;
 // Dia (AAAA-MM-DD) no horário de Brasília.
 const diaBr = (iso) =>
   iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso)) : "";
+// Minutos desde 00:00 no horário de Brasília.
+const minutosBr = (iso) => {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .format(new Date(iso))
+    .split(":")
+    .map(Number);
+  return h * 60 + m;
+};
+const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+const FAIXA_MIN = 15;
+const METODOS = ["qr", "cpf", "checkin", "chamada"];
+
+// Presenças: quem veio, por dia, por horário de chegada, por atividade, por tipo de registro e por monitor.
+function resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agora }) {
+  const porId = new Map(inscritos.map((p) => [p.id, p]));
+  const nomeEquipe = new Map(equipeToda.map((m) => [minusculo(m.email), m.nome]));
+  const unicos = new Set();
+  const ouvintes = new Set();
+  const apresentadores = new Set();
+  const metodos = Object.fromEntries([...METODOS, ""].map((m) => [m, 0]));
+  const porDia = new Map();
+  const porSessao = new Map();
+  const porMonitor = new Map();
+  let ultima = null;
+
+  for (const r of presencas) {
+    const p = porId.get(r.participante_id);
+    unicos.add(r.participante_id);
+    if (p?.tipo === "participante") ouvintes.add(r.participante_id);
+    else if (p) apresentadores.add(r.participante_id);
+    metodos[METODOS.includes(r.metodo) ? r.metodo : ""] += 1;
+    if (!ultima || r.created_date > ultima) ultima = r.created_date;
+
+    const d = diaBr(r.created_date);
+    const dia = porDia.get(d) || { dia: d, pessoas: new Set(), minutos: [] };
+    dia.pessoas.add(r.participante_id);
+    dia.minutos.push(minutosBr(r.created_date));
+    porDia.set(d, dia);
+
+    const s = porSessao.get(r.sessao_id) || new Set();
+    s.add(r.participante_id);
+    porSessao.set(r.sessao_id, s);
+
+    const email = minusculo(r.registrado_por_email);
+    const chave = email || minusculo(r.registrado_por) || "?";
+    const mon = porMonitor.get(chave) || { nome: nomeEquipe.get(email) || r.registrado_por || "Sem identificação", total: 0, hoje: 0, ultima: null };
+    mon.total += 1;
+    if (d === hoje) mon.hoje += 1;
+    if (!mon.ultima || r.created_date > mon.ultima) mon.ultima = r.created_date;
+    porMonitor.set(chave, mon);
+  }
+
+  // Dias do evento (e qualquer outro dia com registro, como testes), com chegadas em faixas de 15 min.
+  const diasEvento = DIAS_CRONOGRAMA.map((x) => x.dia);
+  const diasComDado = [...porDia.keys()].filter((d) => diasEvento.includes(d));
+  const dias = [...new Set([...diasEvento, ...diasComDado])].sort().map((d) => {
+    const info = porDia.get(d);
+    const minutos = info?.minutos || [];
+    const contagem = new Map();
+    for (const m of minutos) {
+      const f = Math.floor(m / FAIXA_MIN) * FAIXA_MIN;
+      contagem.set(f, (contagem.get(f) || 0) + 1);
+    }
+    const faixas = [];
+    if (minutos.length) {
+      const ini = Math.min(...contagem.keys());
+      const fim = Math.max(...contagem.keys());
+      for (let f = ini; f <= fim; f += FAIXA_MIN) faixas.push({ faixa: hhmm(f), ate: hhmm(f + FAIXA_MIN), presencas: contagem.get(f) || 0 });
+    }
+    // Apresentadores com trabalho marcado para o dia (cronograma) que já têm presença no dia.
+    const doDia = inscritos.filter((p) => p.tipo !== "participante" && p.avaliacao !== "negado" && apresentacaoDe(p.id)?.dia === d);
+    const presentesDoDia = doDia.filter((p) => info?.pessoas.has(p.id)).length;
+    const rotulo = DIAS_CRONOGRAMA.find((x) => x.dia === d);
+    return {
+      dia: d,
+      curto: rotulo?.curto || d,
+      pessoas: info?.pessoas.size || 0,
+      registros: minutos.length,
+      apresentadores_previstos: doDia.length,
+      apresentadores_presentes: presentesDoDia,
+      faixas,
+    };
+  });
+
+  const atividades = sessoes
+    .map((s) => ({ id: s.id, titulo: s.titulo, data: s.data, pessoas: porSessao.get(s.id)?.size || 0 }))
+    .sort((a, b) => (a.data || "").localeCompare(b.data || "") || a.titulo.localeCompare(b.titulo, "pt-BR"));
+
+  const monitores = [...porMonitor.values()]
+    .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome, "pt-BR"))
+    .slice(0, 12);
+
+  return {
+    total_registros: presencas.length,
+    pessoas: unicos.size,
+    ouvintes: ouvintes.size,
+    apresentadores: apresentadores.size,
+    inscritos: inscritos.length,
+    ultima,
+    ultima_ha_min: ultima ? Math.round((agora - new Date(ultima).getTime()) / 60000) : null,
+    metodos,
+    dias,
+    atividades,
+    monitores,
+  };
+}
 
 // Sinal de presença: quem é da equipe e está com o painel aberto. Grava no máximo a cada 20 s.
 export const sinalPresenca = createServerFn({ method: "POST" })
@@ -37,10 +144,13 @@ export const metricasPainel = createServerFn({ method: "GET" })
     const { perfil } = await acessoDe(base44, context.user);
     if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores veem as métricas." };
 
-    const [inscritos, equipe] = await Promise.all([
+    const [inscritos, equipeToda, presencas, sessoes] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.Equipe.filter({ perfil: "professor" })),
+      todos(base44.entities.Equipe.list()),
+      todos(base44.entities.Presenca.list("created_date")),
+      todos(base44.entities.Sessao.list("data")),
     ]);
+    const equipe = equipeToda.filter((m) => m.perfil === "professor");
     const agora = Date.now();
     const hoje = diaBr(new Date(agora).toISOString());
 
@@ -136,6 +246,7 @@ export const metricasPainel = createServerFn({ method: "GET" })
         online: professores.filter((p) => p.online).length,
       },
       por_dia: porDia,
+      presencas: resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agora }),
       areas: [...areas.values()].sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, "pt-BR")),
       professores,
     };
