@@ -38,7 +38,7 @@ export default function ListaCheckins({ registros }) {
   return (
     <div className="space-y-2">
     <div className="flex flex-wrap items-center gap-2" aria-label="Presenças por tipo de registro">
-      {["qr", "cpf", "chamada", ""]
+      {["qr", "cpf", "checkin", "chamada", ""]
         .filter((m) => contagem[m])
         .map((m) => (
           <span key={m || "nd"} className="inline-flex items-center gap-1.5">
