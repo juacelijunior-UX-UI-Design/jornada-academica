@@ -27,6 +27,7 @@ const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 
 // Situação do certificado: apto com 20 h (apresentou) ou 4 h (participante / não apresentou).
 function SeloSituacao({ i }) {
+  if (i.aguardando_ficha) return <SeloStatus situacao="pendente" texto="Aguardando ficha de avaliação" />;
   return (
     <SeloStatus
       situacao={i.elegivel ? "aprovado" : "neutro"}
