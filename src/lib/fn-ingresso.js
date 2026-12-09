@@ -4,6 +4,7 @@ import { apenasDigitos, cpfValido, mascararCpf } from "@/lib/validacao";
 import { todos } from "@/lib/jornada.server";
 import { exigirPerfil, resolverPerfil } from "@/lib/painel-equipe.server";
 import { PERFIS_CHAMADA } from "@/lib/perfis";
+import { apresentacaoDe } from "@/lib/cronograma";
 import {
   conteudoQr,
   garantirToken,
