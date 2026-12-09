@@ -1,18 +1,26 @@
 {
   "name": "Presenca",
-  "type": "object",
   "properties": {
+    "metodo": {
+      "description": "Como a presen\u00e7a foi registrada: QR Code lido, CPF digitado ou chamada pela lista de nomes.",
+      "enum": [
+        "qr",
+        "cpf",
+        "chamada"
+      ],
+      "type": "string"
+    },
     "participante_id": {
       "type": "string"
     },
-    "sessao_id": {
+    "registrado_por": {
+      "description": "Nome de quem registrou a chamada.",
       "type": "string"
     },
-    "registrado_por": {
-      "type": "string",
-      "description": "Nome de quem registrou a chamada."
-    },
     "registrado_por_email": {
+      "type": "string"
+    },
+    "sessao_id": {
       "type": "string"
     }
   },
@@ -20,6 +28,7 @@
     "participante_id",
     "sessao_id"
   ],
+  "type": "object",
   "rls": {
     "read": {
       "user_condition": {
