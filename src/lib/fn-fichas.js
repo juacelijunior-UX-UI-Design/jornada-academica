@@ -405,7 +405,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
   });
 
 // Ranking (administração e suporte): média das fichas completas de cada trabalho.
-// Médias iguais ficam empatadas (o número de avaliadores não desempata).
+// Médias iguais desempatam pela ordem alfabética do título (feito na tela; avaliadores não contam).
 export const rankingFichas = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
