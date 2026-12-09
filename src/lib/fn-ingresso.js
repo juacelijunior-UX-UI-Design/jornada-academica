@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
 import { apenasDigitos, cpfValido, mascararCpf } from "@/lib/validacao";
 import { todos } from "@/lib/jornada.server";
-import { exigirPerfil, resolverPerfil } from "@/lib/painel-equipe.server";
+import { exigirCheckin, exigirPerfil, resolverPerfil } from "@/lib/painel-equipe.server";
 import { PERFIS_CHAMADA } from "@/lib/perfis";
 import { apresentacaoDe } from "@/lib/cronograma";
 import {
@@ -49,8 +49,7 @@ export const carregarCheckin = createServerFn({ method: "GET" })
   .middleware([requireUser])
   .handler(async ({ context }) => {
     const base44 = context.getBase44().asServiceRole;
-    const perfil = await resolverPerfil(base44, context.user);
-    exigirPerfil(perfil, PERFIS_CHAMADA);
+    await exigirCheckin(base44, context.user, PERFIS_CHAMADA);
     const [sessoes, presencas, participantes] = await Promise.all([
       todos(base44.entities.Sessao.list("data")),
       todos(base44.entities.Presenca.list("-created_date", 500)),
@@ -85,8 +84,7 @@ export const registrarCheckin = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
-    const perfil = await resolverPerfil(base44, context.user);
-    exigirPerfil(perfil, PERFIS_CHAMADA);
+    await exigirCheckin(base44, context.user, PERFIS_CHAMADA);
 
     const sessaoId = String(data?.sessao_id || "").slice(0, 60);
     if (!sessaoId) return { ok: false, erro: "Selecione a atividade." };
