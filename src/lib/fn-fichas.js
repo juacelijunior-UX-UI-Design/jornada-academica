@@ -19,6 +19,26 @@ const minusculo = (v) => String(v || "").trim().toLowerCase();
 const ehSubmissao = (p) => p && p.tipo !== "participante";
 const situacao = (a) => (a === "aprovado" || a === "negado" ? a : "pendente");
 const media = (lista) => (lista.length ? Math.round((lista.reduce((s, n) => s + n, 0) / lista.length) * 100) / 100 : null);
+
+// Vale uma ficha por avaliador e trabalho. Se houver repetidas (dois salvamentos no mesmo instante),
+// fica a melhor: a completa, depois a alterada por último; empate pelo menor id (igual em todo pedido).
+const chaveFicha = (f) => `${f.participante_id}|${minusculo(f.avaliador_email)}`;
+function melhorFicha(a, b) {
+  if (Boolean(a.completa) !== Boolean(b.completa)) return a.completa ? a : b;
+  const ta = a.updated_date || a.created_date || "";
+  const tb = b.updated_date || b.created_date || "";
+  if (ta !== tb) return ta > tb ? a : b;
+  return a.id < b.id ? a : b;
+}
+function fichasUnicas(fichas) {
+  const m = new Map();
+  for (const f of fichas) {
+    const k = chaveFicha(f);
+    m.set(k, m.has(k) ? melhorFicha(m.get(k), f) : f);
+  }
+  const ficam = new Set([...m.values()]);
+  return fichas.filter((f) => ficam.has(f));
+}
 // Quem aparece na lista de avaliadores das fichas: apenas professores. Suporte e administração
 // ficam de fora (eles lançam a ficha em nome de um professor).
 
@@ -92,7 +112,7 @@ export const listarFichas = createServerFn({ method: "GET" })
 
     const [inscritos, fichas] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list("-updated_date")),
+      todos(base44.entities.FichaAvaliacao.list("-updated_date")).then(fichasUnicas),
     ]);
     const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, fichas) : [];
     const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
@@ -144,7 +164,7 @@ export const obterFicha = createServerFn({ method: "GET" })
       p = null;
     }
     if (!ehSubmissao(p)) return { ok: false, erro: "Trabalho não encontrado." };
-    const fichas = await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id }));
+    const fichas = fichasUnicas(await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id })));
     const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, fichas) : [];
     const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
     const minha = alvo ? fichas.find((f) => minusculo(f.avaliador_email) === alvo.chave) || null : null;
@@ -227,9 +247,17 @@ export const salvarFicha = createServerFn({ method: "POST" })
       completa: notasCompletas(notas),
       observacoes: String(data?.observacoes || "").slice(0, 2000),
     };
-    const minha = existentes.find((f) => minusculo(f.avaliador_email) === alvo.chave);
+    const dele = (lista) => lista.filter((f) => minusculo(f.avaliador_email) === alvo.chave);
+    const minhas = dele(existentes);
+    const minha = minhas.length ? minhas.reduce(melhorFicha) : null;
     if (minha) await base44.entities.FichaAvaliacao.update(minha.id, registro);
     else await base44.entities.FichaAvaliacao.create(registro);
+    // Dois salvamentos ao mesmo tempo podem criar duas fichas: mantém a mais recente e apaga as demais.
+    const agora = dele(await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id })));
+    if (agora.length > 1) {
+      const fica = agora.reduce(melhorFicha);
+      await Promise.all(agora.filter((f) => f.id !== fica.id).map((f) => base44.entities.FichaAvaliacao.delete(f.id).catch(() => null)));
+    }
     return { ok: true, total: registro.total, completa: registro.completa, salvo_em: new Date().toISOString(), avaliador: alvo };
   });
 
@@ -244,7 +272,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
 
     const [inscritos, fichas, equipe] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list("-updated_date")),
+      todos(base44.entities.FichaAvaliacao.list("-updated_date")).then(fichasUnicas),
       todos(base44.entities.Equipe.list()).catch(() => []),
     ]);
     // Nome do cadastro da equipe tem preferência sobre o nome gravado na ficha.
@@ -339,7 +367,7 @@ export const rankingFichas = createServerFn({ method: "GET" })
     if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem o ranking." };
     const [inscritos, fichas] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list()),
+      todos(base44.entities.FichaAvaliacao.list()).then(fichasUnicas),
     ]);
     const porTrabalho = new Map();
     for (const f of fichas) {
@@ -379,9 +407,10 @@ export const resumoPorAvaliador = createServerFn({ method: "GET" })
     if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem as fichas por professor." };
     const [inscritos, fichas] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list("-updated_date")),
+      todos(base44.entities.FichaAvaliacao.list("-updated_date")).then(fichasUnicas),
     ]);
-    const total = inscritos.filter(ehSubmissao).length;
+    // Mesma base do indicador: trabalhos que vão à apresentação (sem os negados).
+    const total = inscritos.filter((p) => ehSubmissao(p) && situacao(p.avaliacao) !== "negado").length;
 
     const porAvaliador = new Map();
     for (const f of fichas) {
