@@ -14,6 +14,7 @@ import {
 import { CalendarDays, ClipboardCheck, FileText, Loader2, RefreshCw, Table2, UserCheck, Users, Wifi } from "lucide-react";
 import { metricasPainel } from "@/lib/fn-metricas";
 import TrabalhosPorArea from "@/components/painel/TrabalhosPorArea";
+import PresencasMetricas from "@/components/painel/PresencasMetricas";
 
 // Cores (validadas para daltonismo): submissões x participantes; e situação da avaliação.
 const COR = { submissoes: "#0040ce", participantes: "#e0a100", aprovados: "#1f9d55", aguardando: "#9aa3b8", negados: "#d92d20" };
@@ -98,6 +99,10 @@ export default function MetricasPainel() {
         Atualiza sozinho a cada 15 segundos · última às{" "}
         {new Date(data.atualizado_em).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" })}
       </p>
+
+      {data.presencas && <PresencasMetricas presencas={data.presencas} hoje={data.hoje} />}
+
+      <h2 className="border-t border-linea pt-5 font-heading text-[1.25rem] font-extrabold text-navy">Inscrições e avaliação</h2>
 
       {/* Indicadores */}
       <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
