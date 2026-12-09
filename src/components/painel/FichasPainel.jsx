@@ -306,7 +306,7 @@ function ListaTrabalhos({ trabalhos, selecionado, onSelecionar, gestao, avaliado
                 </span>
                 {gestao && t.fichas > 0 && (
                   <span className="mt-1 block text-[0.72rem] text-tinta-suave">
-                    {t.fichas} ficha{t.fichas === 1 ? "" : "s"} completa{t.fichas === 1 ? "" : "s"} · média {formatarNota(t.media)}
+                    {t.fichas > 1 ? `Ficha concluída · nota média de ${t.fichas} avaliadores: ${formatarNota(t.media)}` : `Ficha concluída · nota ${formatarNota(t.media)}`}
                   </span>
                 )}
               </button>
