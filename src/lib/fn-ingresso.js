@@ -55,7 +55,9 @@ export const carregarCheckin = createServerFn({ method: "GET" })
       todos(base44.entities.Presenca.list("-created_date", 500)),
       todos(base44.entities.Participante.list("nome")),
     ]);
-    const nomes = new Map(participantes.map((p) => [p.id, p.nome]));
+    const porId = new Map(participantes.map((p) => [p.id, p]));
+    const categoria = (p) =>
+      !p ? "" : p.tipo === "participante" ? "Ouvinte" : p.tipo === "externo" ? "Apresentador (externo)" : "Apresentador";
     return {
       sessoes: sessoes.map((s) => ({
         id: s.id,
@@ -67,7 +69,9 @@ export const carregarCheckin = createServerFn({ method: "GET" })
       registros: presencas.map((r) => ({
         id: r.id,
         sessao_id: r.sessao_id,
-        nome: nomes.get(r.participante_id) || "Participante removido",
+        nome: porId.get(r.participante_id)?.nome || "Participante removido",
+        categoria: categoria(porId.get(r.participante_id)),
+        metodo: r.metodo || "",
         hora: r.created_date,
         registrado_por: r.registrado_por || "",
         status: "Presente",
@@ -87,6 +91,7 @@ export const registrarCheckin = createServerFn({ method: "POST" })
     if (!sessaoId) return { ok: false, erro: "Selecione a atividade." };
 
     let participante = null;
+    const metodo = data?.qr ? "qr" : "cpf";
     if (data?.qr) {
       const r = await localizarPorQr(base44, data.qr);
       if (r.erro) return { ok: false, erro: r.erro };
@@ -100,7 +105,7 @@ export const registrarCheckin = createServerFn({ method: "POST" })
       return { ok: false, erro: "Informe o QR Code ou o CPF." };
     }
 
-    const r = await registrarPresencaUnica(base44, context.user, participante, sessaoId);
+    const r = await registrarPresencaUnica(base44, context.user, participante, sessaoId, metodo);
     if (r.erro) return { ok: false, erro: r.erro };
     return { ok: true, novo: r.novo, nome: participante.nome, hora: r.hora };
   });
