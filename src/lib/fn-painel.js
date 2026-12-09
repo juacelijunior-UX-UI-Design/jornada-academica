@@ -78,6 +78,7 @@ export const registrarPresencas = createServerFn({ method: "POST" })
         novos.map((id) => ({
           participante_id: id,
           sessao_id: sessaoId,
+          metodo: "chamada",
           registrado_por: context.user.full_name || context.user.email,
           registrado_por_email: context.user.email,
         }))
