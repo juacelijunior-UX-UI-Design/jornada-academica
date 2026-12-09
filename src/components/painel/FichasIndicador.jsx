@@ -39,10 +39,14 @@ function Barra({ com_ficha, andamento, total, alta = "h-3" }) {
 }
 
 const ICONE_MODALIDADE = { banner: Image, comunicacao_oral: Mic };
+
+// "22 trabalhos com 2 avaliadores" — explica por que há mais fichas concluídas que trabalhos com ficha.
+const textoMulti = (n, max) =>
+  `${num(n)} ${n === 1 ? "trabalho" : "trabalhos"} com ${max > 2 ? "2 ou mais" : "2"} avaliadores`;
 const iconeGrupo = (chave) => ICONE_MODALIDADE[chave] || (chave === "fora" ? CalendarX : /^\d{4}-/.test(chave) ? CalendarDays : Shapes);
 
 // Andamento de um grupo (modalidade ou dia de apresentação): trabalhos avaliados/total, barra e contagens.
-function LinhaModalidade({ m }) {
+function LinhaModalidade({ m, max = 2 }) {
   const Icone = iconeGrupo(m.chave);
   return (
     <li className="min-w-0 rounded-xl border border-linea px-3.5 py-3">
@@ -61,7 +65,7 @@ function LinhaModalidade({ m }) {
         <span className="w-12 flex-none text-right text-[0.8rem] font-bold text-navy">{pct(m.com_ficha, m.total).toLocaleString("pt-BR")}%</span>
       </div>
       <p className="m-0 mt-1.5 text-[0.76rem] text-tinta-suave">
-        {num(m.fichas)} ficha(s) concluída(s) · {num(m.andamento)} em andamento · {num(m.sem_ficha)} sem ficha
+        {num(m.fichas)} ficha(s) concluída(s){m.multi ? ` (${textoMulti(m.multi, max)})` : ""} · {num(m.andamento)} em andamento · {num(m.sem_ficha)} sem ficha
       </p>
     </li>
   );
@@ -138,6 +142,7 @@ export default function FichasIndicador() {
             <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-[0.85rem] font-semibold">
               <li className="inline-flex items-center gap-1.5 rounded-full bg-[#e6eeff] px-3 py-1 text-[#0040ce]">
                 <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" /> {num(t.fichas)} fichas concluídas
+                {t.multi > 0 && <span className="font-normal">· {textoMulti(t.multi, t.max_avaliadores)}</span>}
               </li>
               <li className="inline-flex items-center gap-1.5 rounded-full bg-[#fff6d9] px-3 py-1 text-[#7a5800]">
                 <PencilLine className="h-3.5 w-3.5" aria-hidden="true" /> {num(t.andamento)} em andamento
@@ -159,7 +164,7 @@ export default function FichasIndicador() {
             <p className="m-0 mt-0.5 text-[0.76rem] text-tinta-suave">Trabalhos avaliados / total de trabalhos do dia, pelo cronograma.</p>
             <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
               {dias.map((d) => (
-                <LinhaModalidade key={d.chave} m={d} />
+                <LinhaModalidade key={d.chave} m={d} max={t.max_avaliadores} />
               ))}
             </ul>
           </div>
@@ -170,7 +175,7 @@ export default function FichasIndicador() {
             <h3 className="m-0 text-[0.82rem] font-bold uppercase tracking-wide text-tinta-suave">Por modalidade</h3>
             <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
               {modalidades.map((m) => (
-                <LinhaModalidade key={m.chave} m={m} />
+                <LinhaModalidade key={m.chave} m={m} max={t.max_avaliadores} />
               ))}
             </ul>
           </div>
@@ -209,6 +214,7 @@ export default function FichasIndicador() {
             <DialogTitle className="font-heading text-[1.25rem] text-navy">Fichas de avaliação</DialogTitle>
             <DialogDescription>
               {num(t.com_ficha)} de {num(t.total)} trabalhos já têm ficha concluída ({pct(t.com_ficha, t.total).toLocaleString("pt-BR")}%).
+              {t.multi > 0 && ` São ${num(t.fichas)} fichas porque ${textoMulti(t.multi, t.max_avaliadores)}.`}
             </DialogDescription>
           </DialogHeader>
 
@@ -224,7 +230,7 @@ export default function FichasIndicador() {
               <h3 className="m-0 font-heading text-[1.05rem] font-extrabold text-navy">Por dia de apresentação</h3>
               <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
                 {dias.map((d) => (
-                  <LinhaModalidade key={d.chave} m={d} />
+                  <LinhaModalidade key={d.chave} m={d} max={t.max_avaliadores} />
                 ))}
               </ul>
             </section>
@@ -235,7 +241,7 @@ export default function FichasIndicador() {
               <h3 className="m-0 font-heading text-[1.05rem] font-extrabold text-navy">Por modalidade</h3>
               <ul className="m-0 mt-2 grid list-none gap-2 p-0 sm:grid-cols-2">
                 {modalidades.map((m) => (
-                  <LinhaModalidade key={m.chave} m={m} />
+                  <LinhaModalidade key={m.chave} m={m} max={t.max_avaliadores} />
                 ))}
               </ul>
             </section>
