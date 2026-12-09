@@ -268,6 +268,22 @@ export const resumoFichas = createServerFn({ method: "GET" })
       else andamento++;
     }
 
+    // Mesmos números separados por modalidade (banner x comunicação oral).
+    const modalidades = new Map(
+      Object.entries(FORMATOS).map(([chave, rotulo]) => [chave, { chave, rotulo, total: 0, com_ficha: 0, andamento: 0, sem_ficha: 0, fichas: 0 }]),
+    );
+    for (const p of trabalhos) {
+      const chave = FORMATOS[p.formato] ? p.formato : "sem";
+      if (!modalidades.has(chave)) modalidades.set(chave, { chave, rotulo: "Sem modalidade", total: 0, com_ficha: 0, andamento: 0, sem_ficha: 0, fichas: 0 });
+      const m = modalidades.get(chave);
+      const l = porTrabalho.get(p.id) || [];
+      m.total++;
+      m.fichas += l.filter((f) => f.completa).length;
+      if (l.some((f) => f.completa)) m.com_ficha++;
+      else if (l.length) m.andamento++;
+      else m.sem_ficha++;
+    }
+
     const professores = new Map();
     for (const f of doTrabalho) {
       const chave = minusculo(f.avaliador_email);
@@ -290,6 +306,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
           trabalho: p?.titulo || "Sem título",
           curso: cursoPadrao(p?.curso || ""),
           formato: p?.formato,
+          modalidade: FORMATOS[p?.formato] || "",
           total: f.total ?? somaNotas(f.notas),
           completa: Boolean(f.completa),
           em: f.updated_date || f.created_date,
@@ -306,6 +323,7 @@ export const resumoFichas = createServerFn({ method: "GET" })
         sem_ficha: trabalhos.length - comFicha - andamento,
         fichas: doTrabalho.filter((f) => f.completa).length,
       },
+      por_modalidade: [...modalidades.values()].filter((m) => m.total),
       ultimas,
       professores: [...professores.values()].sort((x, y) => y.completas - x.completas || x.nome.localeCompare(y.nome, "pt-BR")),
     };
