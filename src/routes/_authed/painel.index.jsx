@@ -15,6 +15,7 @@ import { DATA_LIBERACAO_CERTIFICADOS } from "@/lib/evento";
 import { PERFIS, SECOES_PAINEL, podeAcessar } from "@/lib/perfis";
 import { ICONES_SECAO } from "@/components/painel/PainelNav";
 import PainelCabecalho from "@/components/painel/PainelCabecalho";
+import RotuloBloco from "@/components/painel/RotuloBloco";
 import AvaliacaoIndicador from "@/components/painel/AvaliacaoIndicador";
 import FichasIndicador from "@/components/painel/FichasIndicador";
 import EnviarVideoProfessores from "@/components/painel/EnviarVideoProfessores";
@@ -163,9 +164,6 @@ function VisaoGeral() {
         </span>
       </PainelCabecalho>
 
-      <FichasIndicador />
-      <AvaliacaoIndicador inicial={{ total: n.submissoes ?? 0, aprovados: n.aprovados ?? 0, negados: n.negados ?? 0 }} />
-
       <section aria-label="Números do evento" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Numero
           rotulo="Submissões"
@@ -198,23 +196,16 @@ function VisaoGeral() {
         />
       </section>
 
-      {/* No computador, as duas colunas terminam na mesma altura (Acesso rápido alinhado com o envio do vídeo). */}
-      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:items-stretch">
-        <div className="flex min-w-0 flex-col gap-5">
-          <section className="jr-card p-5">
-            <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">O que precisa de atenção</h2>
-            <p className="jr-legenda mt-0.5">Atualizado ao abrir esta página.</p>
-            <ul className="mt-2 divide-y divide-linea">
-              {pendencias.map((p, i) => (
-                <Pendencia key={i} {...p} />
-              ))}
-            </ul>
-          </section>
-
-          {/* Envio do vídeo tutorial aos professores, logo abaixo das pendências */}
-          <AvisarAprovados />
-          <EnviarVideoProfessores className="xl:flex-1" />
-        </div>
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <section className="jr-card p-5">
+          <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">O que precisa de atenção</h2>
+          <p className="jr-legenda mt-0.5">Atualizado ao abrir esta página.</p>
+          <ul className="mt-2 divide-y divide-linea">
+            {pendencias.map((p, i) => (
+              <Pendencia key={i} {...p} />
+            ))}
+          </ul>
+        </section>
 
         <section className="jr-card p-5">
           <h2 className="font-heading text-[1.1rem] font-extrabold text-navy">Acesso rápido</h2>
@@ -246,6 +237,14 @@ function VisaoGeral() {
           </ul>
         </section>
       </div>
+
+      <RotuloBloco className="mt-8">Avaliação dos trabalhos</RotuloBloco>
+      <FichasIndicador />
+      <AvaliacaoIndicador inicial={{ total: n.submissoes ?? 0, aprovados: n.aprovados ?? 0, negados: n.negados ?? 0 }} />
+
+      <RotuloBloco className="mt-6">Comunicação com os professores</RotuloBloco>
+      <AvisarAprovados />
+      <EnviarVideoProfessores className="mt-4" />
     </>
   );
 }
