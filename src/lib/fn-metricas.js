@@ -238,6 +238,16 @@ export const metricasPainel = createServerFn({ method: "GET" })
     const comFichaIds = new Set(fichas.map((f) => f.participante_id));
     const paraFicha = trabalhos.filter((t) => t.avaliacao !== "negado");
     const comFicha = paraFicha.filter((t) => comFichaIds.has(t.id)).length;
+    // Mesma conta por dia de apresentação (cronograma); quem não está no cronograma vai para "fora".
+    const fichasDia = new Map(DIAS_CRONOGRAMA.map((d) => [d.dia, { dia: d.dia, rotulo: d.longo, curto: d.curto, com: 0, total: 0 }]));
+    for (const t of paraFicha) {
+      const dia = apresentacaoDe(t.id)?.dia;
+      const chave = fichasDia.has(dia) ? dia : "fora";
+      if (!fichasDia.has(chave)) fichasDia.set(chave, { dia: "fora", rotulo: "Fora do cronograma", curto: "Fora do cronograma", com: 0, total: 0 });
+      const d = fichasDia.get(chave);
+      d.total += 1;
+      if (comFichaIds.has(t.id)) d.com += 1;
+    }
     return {
       ok: true,
       atualizado_em: new Date(agora).toISOString(),
@@ -250,6 +260,7 @@ export const metricasPainel = createServerFn({ method: "GET" })
         avaliados,
         fichas_com: comFicha,
         fichas_total: paraFicha.length,
+        fichas_por_dia: [...fichasDia.values()].filter((d) => d.total),
         online: professores.filter((p) => p.online).length,
       },
       por_dia: porDia,
