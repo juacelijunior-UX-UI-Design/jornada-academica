@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Award, Download, Info, Loader2, Medal, RefreshCw, Trophy } from "lucide-react";
-import { rankingFichas } from "@/lib/fn-fichas";
-import { NOTA_MAXIMA_FICHA, formatarNota } from "@/lib/ficha";
+import { Award, ChevronRight, Download, Info, Loader2, Medal, RefreshCw, Trophy } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import TrabalhoDetalhes from "@/components/painel/TrabalhoDetalhes";
+import { detalheRanking, rankingFichas } from "@/lib/fn-fichas";
+import { CRITERIOS_FICHA, NOTA_MAXIMA_FICHA, formatarNota } from "@/lib/ficha";
 import { DISCIPLINAS } from "@/lib/evento";
 
 const MODALIDADE = { banner: "Banner", comunicacao_oral: "Comunicação Oral" };
@@ -42,6 +44,135 @@ function baixarCsv(grupos, campoGrupo) {
   URL.revokeObjectURL(url);
 }
 
+const dataHoraBr = (d) =>
+  d
+    ? new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(d) ? d : `${d}Z`).toLocaleString("pt-BR", {
+        timeZone: "America/Fortaleza",
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+
+// Bloco do topo da janela: posição no ranking, média e as notas de cada avaliador por critério.
+function NotasDoTrabalho({ item, grupo, fichas }) {
+  const completas = fichas.filter((f) => f.completa);
+  const andamento = fichas.length - completas.length;
+  const m = MEDALHAS[item.posicao - 1];
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-linea bg-[#fffbeb] p-3">
+        <span
+          className="grid h-11 w-11 flex-none place-items-center rounded-full font-heading text-[1rem] font-extrabold"
+          style={m ? { background: m.fundo, color: m.texto } : { background: "#eef1f7", color: "#1b2236" }}
+        >
+          {item.posicao}º
+        </span>
+        <div className="min-w-0 flex-1">
+          <span className="block text-[0.72rem] font-bold uppercase tracking-[0.1em] text-tinta-suave">Posição no ranking:</span>
+          <strong className="block text-navy">
+            {item.posicao}º lugar · {grupo}
+          </strong>
+        </div>
+        <div className="text-right leading-tight">
+          <span className="block font-heading text-[1.6rem] font-extrabold text-navy">{formatarNota(item.media)}</span>
+          <span className="block text-[0.75rem] text-tinta-suave">
+            {completas.length > 1 ? `média de ${completas.length} avaliadores` : "1 avaliador"} · de {NOTA_MAXIMA_FICHA}
+          </span>
+        </div>
+      </div>
+
+      {completas.length > 0 && (
+        <div className="overflow-x-auto rounded-xl border border-linea">
+          <table className="w-full min-w-[30rem] border-collapse text-[0.85rem]">
+            <caption className="sr-only">Notas por critério de cada avaliador</caption>
+            <thead>
+              <tr className="bg-fundo/70 text-left">
+                <th scope="col" className="px-3 py-2 font-bold text-tinta-suave">Critério</th>
+                {completas.map((f) => (
+                  <th key={f.id} scope="col" className="px-3 py-2 text-right font-bold text-navy">
+                    {f.avaliador}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-linea">
+              {CRITERIOS_FICHA.map((c, k) => (
+                <tr key={c.titulo}>
+                  <th scope="row" className="px-3 py-1.5 text-left font-medium text-tinta">
+                    {k + 1}. {c.titulo}
+                  </th>
+                  {completas.map((f) => (
+                    <td key={f.id} className="px-3 py-1.5 text-right tabular-nums text-tinta">
+                      {f.notas[k] === null ? "—" : formatarNota(f.notas[k])}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              <tr className="bg-fundo/70">
+                <th scope="row" className="px-3 py-2 text-left font-bold text-navy">Total</th>
+                {completas.map((f) => (
+                  <td key={f.id} className="px-3 py-2 text-right font-heading text-[1rem] font-extrabold tabular-nums text-navy">
+                    {formatarNota(f.total)}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {completas.some((f) => f.observacoes) && (
+        <div className="space-y-2">
+          {completas
+            .filter((f) => f.observacoes)
+            .map((f) => (
+              <p key={f.id} className="m-0 whitespace-pre-line rounded-lg border border-linea bg-white p-3 text-[0.88rem] text-tinta">
+                <strong className="block text-[0.75rem] uppercase tracking-[0.08em] text-tinta-suave">
+                  Observações de {f.avaliador}:
+                </strong>
+                {f.observacoes}
+              </p>
+            ))}
+        </div>
+      )}
+      <p className="m-0 text-[0.75rem] text-tinta-suave">
+        {completas.map((f) => `${f.avaliador}: ${dataHoraBr(f.atualizado_em)}`).join(" · ")}
+        {andamento > 0 ? ` · ${andamento} ficha${andamento > 1 ? "s" : ""} em andamento (fora da média)` : ""}
+      </p>
+    </section>
+  );
+}
+
+function RankingDetalhe({ item, grupo, onFechar }) {
+  const buscar = useServerFn(detalheRanking);
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["ranking-detalhe", item.id],
+    queryFn: () => buscar({ data: { id: item.id } }),
+  });
+  if (isLoading || isError || !data?.ok) {
+    return (
+      <Dialog open onOpenChange={(v) => !v && onFechar()}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-navy">{item.titulo || "Trabalho"}</DialogTitle>
+            <DialogDescription>{isLoading ? "Carregando informações do trabalho…" : data?.erro || "Não foi possível carregar o trabalho."}</DialogDescription>
+          </DialogHeader>
+          {isLoading && <Loader2 className="mx-auto my-4 h-6 w-6 animate-spin text-royal" aria-hidden="true" />}
+        </DialogContent>
+      </Dialog>
+    );
+  }
+  return (
+    <TrabalhoDetalhes
+      inscrito={data.trabalho}
+      onFechar={onFechar}
+      topo={<NotasDoTrabalho item={item} grupo={grupo} fichas={data.fichas} />}
+    />
+  );
+}
+
 export default function RankingFichas() {
   const buscar = useServerFn(rankingFichas);
   const { data, isLoading, isFetching, refetch } = useQuery({
@@ -52,6 +183,7 @@ export default function RankingFichas() {
   const [agrupar, setAgrupar] = useState("disciplina");
   const [modalidade, setModalidade] = useState("");
   const [mostrar, setMostrar] = useState("5");
+  const [vendo, setVendo] = useState(null);
 
   const grupos = useMemo(() => {
     if (!data?.ok) return [];
@@ -132,7 +264,7 @@ export default function RankingFichas() {
         <p className="mt-3 flex items-start gap-2 text-[0.82rem] text-tinta-suave">
           <Info className="mt-0.5 h-4 w-4 flex-none text-royal" aria-hidden="true" />
           <span>
-            Nota de cada trabalho = <strong className="text-tinta">média das fichas completas</strong> (0 a {NOTA_MAXIMA_FICHA}). Médias iguais
+            Clique em um trabalho para ver os dados, o arquivo e as notas de cada avaliador. Nota de cada trabalho = <strong className="text-tinta">média das fichas completas</strong> (0 a {NOTA_MAXIMA_FICHA}). Médias iguais
             desempatam pela ordem alfabética do nome do apresentador (o número de avaliadores não conta). Trabalhos negados ficam fora. {totalRanqueados} de {totalTrabalhos} trabalhos já
             têm nota.
           </span>
@@ -160,7 +292,13 @@ export default function RankingFichas() {
                   {lista.map((t) => {
                     const m = MEDALHAS[t.posicao - 1];
                     return (
-                      <li key={t.id} className={`flex items-start gap-3 px-4 py-3 ${m ? "bg-[#fffbeb]" : ""}`}>
+                      <li key={t.id}>
+                        <button
+                          type="button"
+                          onClick={() => setVendo({ item: t, grupo: g.nome })}
+                          aria-label={`Ver informações de ${t.titulo || "trabalho sem título"}`}
+                          className={`group flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#eef3ff] focus-visible:bg-[#eef3ff] focus-visible:outline-none ${m ? "bg-[#fffbeb]" : ""}`}
+                        >
                         <span
                           className="grid h-9 w-9 flex-none place-items-center rounded-full font-heading text-[0.9rem] font-extrabold"
                           style={m ? { background: m.fundo, color: m.texto } : { background: "#eef1f7", color: "#1b2236" }}
@@ -188,6 +326,8 @@ export default function RankingFichas() {
                             {t.fichas > 1 ? `média de ${t.fichas} avaliadores · ${formatarNota(t.minima)}–${formatarNota(t.maxima)}` : "1 avaliador"}
                           </span>
                         </div>
+                        <ChevronRight className="mt-2 h-4 w-4 flex-none text-tinta-suave transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        </button>
                       </li>
                     );
                   })}
@@ -203,6 +343,7 @@ export default function RankingFichas() {
           );
         })}
       </div>
+      {vendo && <RankingDetalhe item={vendo.item} grupo={vendo.grupo} onFechar={() => setVendo(null)} />}
     </div>
   );
 }
