@@ -448,6 +448,65 @@ export const rankingFichas = createServerFn({ method: "GET" })
     return { ok: true, atualizado_em: new Date().toISOString(), trabalhos };
   });
 
+// Detalhes de um trabalho do ranking (administração e suporte): dados da inscrição e as fichas de cada avaliador.
+export const detalheRanking = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .validator((d) => ({ id: String(d?.id || "").slice(0, 100) }))
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const a = await acesso(base44, context.user);
+    if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem o ranking." };
+    let p = null;
+    try {
+      p = await base44.entities.Participante.get(data.id);
+    } catch {
+      p = null;
+    }
+    if (!ehSubmissao(p)) return { ok: false, erro: "Trabalho não encontrado." };
+    const [fichas, equipe] = await Promise.all([
+      todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id })).then(fichasUnicas),
+      todos(base44.entities.Equipe.list()).catch(() => []),
+    ]);
+    const nomeEquipe = new Map(equipe.map((m) => [minusculo(m.email), String(m.nome || "").trim()]));
+    const nomeDe = (f) => nomeEquipe.get(minusculo(f.avaliador_email)) || f.avaliador_nome || f.avaliador_email || "Avaliador";
+    return {
+      ok: true,
+      trabalho: {
+        id: p.id,
+        tipo: p.tipo,
+        nome: p.nome,
+        email: p.email,
+        telefone: p.telefone,
+        matricula: p.matricula || "",
+        instituicao: p.tipo === "aluno" ? p.instituicao || INSTITUICAO_ALUNO : p.instituicao || "",
+        curso: cursoPadrao(p.curso || ""),
+        disciplina: p.disciplina || "",
+        formato: p.formato,
+        apresentacao: semHorario(apresentacaoDe(p.id)),
+        titulo: p.titulo || "",
+        resumo: p.resumo || "",
+        coautores: Array.isArray(p.coautores) ? p.coautores.filter(Boolean) : [],
+        cpf: mascararCpf(p.cpf),
+        arquivo_nome: p.arquivo_nome || "",
+        arquivo_tamanho: p.arquivo_tamanho || 0,
+        tem_arquivo: Boolean(p.arquivo_uri),
+        criado_em: p.created_date || "",
+        apresentou: p.apresentou === true,
+      },
+      fichas: fichas
+        .map((f) => ({
+          id: f.id,
+          avaliador: nomeDe(f),
+          completa: Boolean(f.completa),
+          notas: notasDe(f),
+          total: f.total ?? somaNotas(f.notas),
+          observacoes: f.observacoes || "",
+          atualizado_em: f.updated_date || f.created_date || null,
+        }))
+        .sort((x, y) => Number(y.completa) - Number(x.completa) || x.avaliador.localeCompare(y.avaliador, "pt-BR")),
+    };
+  });
+
 // Progresso das fichas de cada avaliador (administração e suporte), para a aba "Avaliação por Professor".
 export const resumoPorAvaliador = createServerFn({ method: "GET" })
   .middleware([requireUser])

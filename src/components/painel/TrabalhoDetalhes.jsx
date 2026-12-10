@@ -87,7 +87,7 @@ function iniciais(nome) {
 }
 
 // Janela com todos os dados do trabalho submetido, para a banca avaliar e baixar o arquivo.
-export default function TrabalhoDetalhes({ inscrito: i, onFechar, rodape = null }) {
+export default function TrabalhoDetalhes({ inscrito: i, onFechar, rodape = null, topo = null }) {
   const abrirLink = useServerFn(linkArquivoTrabalho);
   const [abrindo, setAbrindo] = useState(false);
   const formato = i.formato === "banner" ? "Banner" : "Comunicação oral";
@@ -135,6 +135,7 @@ export default function TrabalhoDetalhes({ inscrito: i, onFechar, rodape = null 
         </DialogHeader>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+          {topo}
           <Secao titulo="Arquivo do trabalho">
             {i.tem_arquivo ? (
               <div className="flex flex-wrap items-center gap-3 rounded-lg border border-linea bg-fundo/60 p-3">
