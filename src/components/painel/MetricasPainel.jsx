@@ -200,6 +200,47 @@ export default function MetricasPainel() {
           <Kpi Icone={XCircle} rotulo="Negados" valor={num(situacao.negados)} detalhe="não aprovados" />
         </section>
 
+        {t.fichas_por_dia?.length > 0 && (
+          <section className="jr-card min-w-0 p-5" aria-label="Trabalhos avaliados na ficha por dia de apresentação">
+            <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
+              <FileSpreadsheet className="h-5 w-5 text-royal" aria-hidden="true" />
+              Trabalhos avaliados na ficha, por dia
+            </h2>
+            <p className="jr-legenda mt-0.5">Trabalhos com ficha concluída / total de trabalhos do dia, pelo cronograma de apresentações.</p>
+            <ul className="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
+              {t.fichas_por_dia.map((d) => {
+                const p = d.total ? (d.com / d.total) * 100 : 0;
+                return (
+                  <li key={d.dia} className="min-w-0 rounded-xl border border-linea px-4 py-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="flex min-w-0 items-center gap-2 text-[0.95rem] font-bold text-navy">
+                        <CalendarDays className="h-4 w-4 flex-none text-royal" aria-hidden="true" />
+                        <span className="truncate">{d.rotulo}</span>
+                      </span>
+                      <span className="flex-none font-heading text-[1.6rem] font-extrabold leading-none text-navy">
+                        {p.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e3e8f4]"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(p)}
+                      aria-label={`${d.rotulo}: ${Math.round(p)}%`}
+                    >
+                      <div className="h-full rounded-full bg-[#0040ce] transition-[width] duration-500" style={{ width: `${p}%` }} />
+                    </div>
+                    <p className="m-0 mt-1.5 text-[0.8rem] text-tinta-suave">
+                      {num(d.com)} de {num(d.total)} trabalhos com ficha concluída · faltam {num(d.total - d.com)}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5">
         {/* Professores em tempo real */}
         <section className="jr-card min-w-0 p-5">
