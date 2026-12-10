@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { CalendarDays, CheckCircle2, ClipboardCheck, Clock, FileText, Loader2, Table2, UserCheck, Users, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardCheck, Clock, FileSpreadsheet, FileText, Loader2, Table2, UserCheck, Users, XCircle } from "lucide-react";
 import { metricasPainel } from "@/lib/fn-metricas";
 import TrabalhosPorArea from "@/components/painel/TrabalhosPorArea";
 import PresencasMetricas from "@/components/painel/PresencasMetricas";
@@ -186,8 +186,15 @@ export default function MetricasPainel() {
         titulo="Avaliação dos trabalhos"
         descricao="Situação de cada submissão e o ritmo dos professores avaliadores."
       >
-        <section aria-label="Indicadores de avaliação" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <section aria-label="Indicadores de avaliação" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <Kpi Icone={ClipboardCheck} rotulo="Trabalhos avaliados" valor={`${num(t.avaliados)}/${num(t.submissoes)}`} detalhe={`${t.submissoes ? Math.round((t.avaliados / t.submissoes) * 100) : 0}% concluído`} destaque />
+          <Kpi
+            Icone={FileSpreadsheet}
+            rotulo="Trabalhos avaliados na ficha"
+            valor={`${(t.fichas_total ? (t.fichas_com / t.fichas_total) * 100 : 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}
+            detalhe={`${num(t.fichas_com)} de ${num(t.fichas_total)} trabalhos com ficha concluída`}
+            destaque
+          />
           <Kpi Icone={CheckCircle2} rotulo="Aprovados" valor={num(situacao.aprovados)} detalhe="liberados para apresentar" />
           <Kpi Icone={Clock} rotulo="Aguardando" valor={num(situacao.aguardando)} detalhe="ainda sem avaliação" />
           <Kpi Icone={XCircle} rotulo="Negados" valor={num(situacao.negados)} detalhe="não aprovados" />
