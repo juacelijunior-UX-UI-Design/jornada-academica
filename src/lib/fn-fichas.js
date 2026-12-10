@@ -123,7 +123,8 @@ export const listarFichas = createServerFn({ method: "GET" })
       l.push(f);
       porTrabalho.set(f.participante_id, l);
     }
-    const trabalhos = inscritos.filter(ehSubmissao).map((p) => {
+    // Trabalhos recusados (negados) não entram na lista de fichas.
+    const trabalhos = inscritos.filter((p) => ehSubmissao(p) && situacao(p.avaliacao) !== "negado").map((p) => {
       const fs = porTrabalho.get(p.id) || [];
       const minha = alvo ? fs.find((f) => minusculo(f.avaliador_email) === alvo.chave) : null;
       const completas = fs.filter((f) => f.completa);
@@ -164,6 +165,7 @@ export const obterFicha = createServerFn({ method: "GET" })
       p = null;
     }
     if (!ehSubmissao(p)) return { ok: false, erro: "Trabalho não encontrado." };
+    if (situacao(p.avaliacao) === "negado") return { ok: false, erro: "Este trabalho foi recusado e não recebe ficha de avaliação." };
     const fichas = fichasUnicas(await todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id })));
     const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, fichas) : [];
     const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
@@ -229,6 +231,7 @@ export const salvarFicha = createServerFn({ method: "POST" })
       p = null;
     }
     if (!ehSubmissao(p)) return { ok: false, erro: "Trabalho não encontrado." };
+    if (situacao(p.avaliacao) === "negado") return { ok: false, erro: "Este trabalho foi recusado e não recebe ficha de avaliação." };
 
     const entrada = Array.isArray(data?.notas) ? data.notas : [];
     const notas = CRITERIOS_FICHA.map((_, k) => normalizarNota(entrada[k]));
