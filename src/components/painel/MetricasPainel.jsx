@@ -51,6 +51,89 @@ function Kpi({ Icone, rotulo, valor, detalhe, destaque }) {
   );
 }
 
+// Quantas fichas de avaliação cada professor concluiu (barra proporcional ao maior), com as de hoje e as em andamento.
+function FichasPorProfessor({ lista }) {
+  const [tabela, setTabela] = useState(false);
+  const max = Math.max(1, ...lista.map((p) => p.concluidas));
+  const total = lista.reduce((s, p) => s + p.concluidas, 0);
+  return (
+    <section className="jr-card min-w-0 p-5" aria-label="Fichas de avaliação por professor">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 font-heading text-[1.1rem] font-extrabold text-navy">
+            <FileSpreadsheet className="h-5 w-5 text-royal" aria-hidden="true" />
+            Fichas de avaliação por professor
+          </h2>
+          <p className="jr-legenda mt-0.5">
+            <strong className="text-navy">{num(total)}</strong> fichas concluídas por <strong className="text-navy">{num(lista.length)}</strong> avaliadores. Cada ficha é de um professor para um trabalho.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setTabela((v) => !v)}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-linea px-3 text-[0.85rem] font-semibold text-royal hover:bg-fundo"
+        >
+          <Table2 className="h-4 w-4" aria-hidden="true" />
+          {tabela ? "Ver barras" : "Ver tabela"}
+        </button>
+      </div>
+      {tabela ? (
+        <div className="mt-4 max-h-[28rem] overflow-auto rounded-lg border border-linea">
+          <table className="w-full text-left text-[0.88rem]">
+            <thead className="sticky top-0 bg-navy text-[0.78rem] uppercase tracking-wide text-white">
+              <tr>
+                <th className="px-3 py-2">#</th>
+                <th className="px-3 py-2">Professor</th>
+                <th className="px-3 py-2 text-right">Concluídas</th>
+                <th className="px-3 py-2 text-right">Hoje</th>
+                <th className="px-3 py-2 text-right">Em andamento</th>
+                <th className="px-3 py-2 text-right">Última</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lista.map((p, i) => (
+                <tr key={p.nome + i} className="border-t border-linea">
+                  <td className="px-3 py-1.5 text-tinta-suave">{i + 1}</td>
+                  <td className="px-3 py-1.5 font-semibold text-navy">{p.nome}{p.externo ? " (externo)" : ""}</td>
+                  <td className="px-3 py-1.5 text-right font-semibold text-navy">{num(p.concluidas)}</td>
+                  <td className="px-3 py-1.5 text-right">{num(p.hoje)}</td>
+                  <td className="px-3 py-1.5 text-right">{num(p.andamento)}</td>
+                  <td className="px-3 py-1.5 text-right text-tinta-suave">{haQuanto(p.ultima)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <ol className="m-0 mt-4 grid list-none grid-cols-1 gap-x-6 gap-y-2.5 p-0 lg:grid-cols-2">
+          {lista.map((p, i) => (
+            <li key={p.nome + i} className="min-w-0">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="flex min-w-0 items-baseline gap-2">
+                  <span className="w-5 flex-none text-right text-[0.78rem] font-bold text-tinta-suave">{i + 1}</span>
+                  <span className="truncate text-[0.9rem] font-semibold text-navy" title={p.nome}>
+                    {p.nome}
+                    {p.externo && <span className="ml-1 text-[0.72rem] font-normal text-tinta-suave">(externo)</span>}
+                  </span>
+                </span>
+                <span className="flex-none text-[0.95rem] font-extrabold text-navy">{num(p.concluidas)}</span>
+              </div>
+              <div className="ml-7 mt-1 h-2 overflow-hidden rounded-full bg-[#e3e8f4]" aria-hidden="true">
+                <div className="h-full rounded-full bg-[#0040ce]" style={{ width: `${(p.concluidas / max) * 100}%` }} />
+              </div>
+              <span className="ml-7 mt-0.5 block text-[0.74rem] text-tinta-suave">
+                {p.hoje ? `${num(p.hoje)} hoje` : "nenhuma hoje"}
+                {p.andamento ? ` · ${num(p.andamento)} em andamento` : ""}
+                {p.ultima ? ` · última ${haQuanto(p.ultima)}` : ""}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
 function CaixaTooltip({ active, payload, label, rotuloX }) {
   if (!active || !payload?.length) return null;
   const total = payload.reduce((s, p) => s + Number(p.value || 0), 0);
@@ -240,6 +323,8 @@ export default function MetricasPainel() {
             </ul>
           </section>
         )}
+
+        {data.fichas_professores?.length > 0 && <FichasPorProfessor lista={data.fichas_professores} />}
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5">
         {/* Professores em tempo real */}
