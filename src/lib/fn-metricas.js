@@ -149,7 +149,7 @@ export const metricasPainel = createServerFn({ method: "GET" })
       todos(base44.entities.Equipe.list()),
       todos(base44.entities.Presenca.list("created_date")),
       todos(base44.entities.Sessao.list("data")),
-      todos(base44.entities.FichaAvaliacao.filter({ completa: true })).catch(() => []),
+      todos(base44.entities.FichaAvaliacao.list("-updated_date")).catch(() => []),
     ]);
     const equipe = equipeToda.filter((m) => m.perfil === "professor");
     const agora = Date.now();
@@ -235,7 +235,41 @@ export const metricasPainel = createServerFn({ method: "GET" })
 
     const avaliados = trabalhos.filter((t) => t.avaliacao === "aprovado" || t.avaliacao === "negado").length;
     // Fichas de avaliação: trabalhos (não negados) com pelo menos uma ficha concluída, mesma conta da aba Fichas.
-    const comFichaIds = new Set(fichas.map((f) => f.participante_id));
+    const comFichaIds = new Set(fichas.filter((f) => f.completa).map((f) => f.participante_id));
+
+    // Fichas de avaliação feitas por professor (uma por trabalho e avaliador; repetidas contam uma vez).
+    const nomeEquipe = new Map(equipeToda.map((m) => [minusculo(m.email), String(m.nome || "").trim()]));
+    const porProf = new Map();
+    const vistas = new Set();
+    for (const f of fichas) {
+      const email = minusculo(f.avaliador_email);
+      if (!email) continue;
+      const chave = `${f.participante_id}|${email}`;
+      if (vistas.has(chave)) continue;
+      vistas.add(chave);
+      const r = porProf.get(email) || {
+        email,
+        nome: nomeEquipe.get(email) || f.avaliador_nome || email,
+        externo: email.startsWith("externo:"),
+        concluidas: 0,
+        andamento: 0,
+        hoje: 0,
+        ultima: null,
+        dias: {},
+      };
+      const quando = f.updated_date || f.created_date;
+      if (f.completa) {
+        r.concluidas += 1;
+        if (diaBr(quando) === hoje) r.hoje += 1;
+        const d = diaBr(quando);
+        r.dias[d] = (r.dias[d] || 0) + 1;
+      } else r.andamento += 1;
+      if (quando && (!r.ultima || quando > r.ultima)) r.ultima = quando;
+      porProf.set(email, r);
+    }
+    const fichasProfessores = [...porProf.values()]
+      .map(({ email, ...r }) => r)
+      .sort((a, b) => b.concluidas - a.concluidas || a.nome.localeCompare(b.nome, "pt-BR"));
     const paraFicha = trabalhos.filter((t) => t.avaliacao !== "negado");
     const comFicha = paraFicha.filter((t) => comFichaIds.has(t.id)).length;
     // Mesma conta por dia de apresentação (cronograma); quem não está no cronograma vai para "fora".
@@ -264,6 +298,7 @@ export const metricasPainel = createServerFn({ method: "GET" })
         online: professores.filter((p) => p.online).length,
       },
       por_dia: porDia,
+      fichas_professores: fichasProfessores,
       presencas: resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agora }),
       areas: [...areas.values()].sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, "pt-BR")),
       professores,
