@@ -144,11 +144,12 @@ export const metricasPainel = createServerFn({ method: "GET" })
     const { perfil } = await acessoDe(base44, context.user);
     if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores veem as métricas." };
 
-    const [inscritos, equipeToda, presencas, sessoes] = await Promise.all([
+    const [inscritos, equipeToda, presencas, sessoes, fichas] = await Promise.all([
       todos(base44.entities.Participante.list("-created_date")),
       todos(base44.entities.Equipe.list()),
       todos(base44.entities.Presenca.list("created_date")),
       todos(base44.entities.Sessao.list("data")),
+      todos(base44.entities.FichaAvaliacao.filter({ completa: true })).catch(() => []),
     ]);
     const equipe = equipeToda.filter((m) => m.perfil === "professor");
     const agora = Date.now();
@@ -233,6 +234,10 @@ export const metricasPainel = createServerFn({ method: "GET" })
       .sort((a, b) => Number(b.online) - Number(a.online) || b.avaliacoes - a.avaliacoes || a.nome.localeCompare(b.nome, "pt-BR"));
 
     const avaliados = trabalhos.filter((t) => t.avaliacao === "aprovado" || t.avaliacao === "negado").length;
+    // Fichas de avaliação: trabalhos (não negados) com pelo menos uma ficha concluída, mesma conta da aba Fichas.
+    const comFichaIds = new Set(fichas.map((f) => f.participante_id));
+    const paraFicha = trabalhos.filter((t) => t.avaliacao !== "negado");
+    const comFicha = paraFicha.filter((t) => comFichaIds.has(t.id)).length;
     return {
       ok: true,
       atualizado_em: new Date(agora).toISOString(),
@@ -243,6 +248,8 @@ export const metricasPainel = createServerFn({ method: "GET" })
         inscritos: submissoes + participantes,
         hoje: (dias.get(hoje)?.submissoes || 0) + (dias.get(hoje)?.participantes || 0),
         avaliados,
+        fichas_com: comFicha,
+        fichas_total: paraFicha.length,
         online: professores.filter((p) => p.online).length,
       },
       por_dia: porDia,
