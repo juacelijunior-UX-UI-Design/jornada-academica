@@ -6,7 +6,7 @@ import { PERFIS_CHAMADA } from "@/lib/perfis";
 import {
   calcularResumo,
   descreverRegra,
-  todos,, listarTudo } from "@/lib/jornada.server";
+  todos, listarTudo } from "@/lib/jornada.server";
 
 // Painel de chamada: sessões, participantes (sem dados sensíveis) e quem já está presente.
 export const carregarChamada = createServerFn({ method: "GET" })

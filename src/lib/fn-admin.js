@@ -12,7 +12,7 @@ import {
   formatarDataBr,
   obterConfiguracao,
   salvarConfiguracao,
-  todos,, listarTudo } from "@/lib/jornada.server";
+  todos, listarTudo } from "@/lib/jornada.server";
 
 import { novoCodigo } from "@/lib/certificado.server";
 
