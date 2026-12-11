@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
 import { todos } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
-import { participantePorEmail } from "@/lib/ingresso.server";
+import { apenasDigitos } from "@/lib/validacao";
 import { PERFIS_GESTAO } from "@/lib/perfis";
 import { MAX_COAUTORES, PRAZO_CORRECOES, correcoesAbertas, cursoPadrao } from "@/lib/evento";
 
-// Pedidos de correção do trabalho: quem submeteu pede, em "Minha inscrição", para corrigir o título,
+// Pedidos de correção do trabalho: quem submeteu pede, na página "Correção do trabalho" (e-mail e CPF, sem login), para corrigir o título,
 // o nome do apresentador ou os coautores. Nada muda no cadastro até a administração ou o suporte aprovar.
 // O certificado é montado com os dados atuais da inscrição, então a correção aprovada já sai nele.
 
@@ -50,94 +50,99 @@ const dadosAtuais = (p) => ({
   coautores: listaLimpa(p.coautores),
 });
 
-// Tela "Minha inscrição": dados atuais do trabalho e os pedidos já feitos.
-export const minhaCorrecao = createServerFn({ method: "GET" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    const base44 = context.getBase44().asServiceRole;
-    const p = await participantePorEmail(base44, context.user.email);
-    if (!ehSubmissao(p)) return { disponivel: false };
-    const pedidos = (await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id }))).sort((a, b) =>
-      String(b.created_date || "").localeCompare(String(a.created_date || "")),
-    );
-    const negado = p.avaliacao === "negado";
-    return {
-      disponivel: true,
-      aberto: correcoesAbertas() && !negado,
-      motivo_fechado: negado ? "Trabalhos recusados não recebem certificado de apresentação." : correcoesAbertas() ? "" : MSG_ENCERRADO,
-      prazo: PRAZO_CORRECOES,
-      atual: dadosAtuais(p),
-      max_coautores: MAX_COAUTORES,
-      pedidos: pedidos.slice(0, 5).map(resumoPedido),
-    };
-  });
+// Identificação pública (sem login): e-mail e CPF da inscrição, juntos. Nunca revela se um CPF existe.
+const NAO_ENCONTRADO = "Não encontramos um trabalho submetido com esse e-mail e CPF. Use os mesmos dados da inscrição.";
+async function localizar(base44, data) {
+  const cpf = apenasDigitos(data?.cpf);
+  const email = String(data?.email || "").trim().toLowerCase();
+  if (cpf.length !== 11 || !email) return null;
+  const lista = await todos(base44.entities.Participante.filter({ cpf }));
+  return lista.find((p) => String(p.email || "").trim().toLowerCase() === email && ehSubmissao(p)) || null;
+}
+
+// Página "Correção do trabalho": dados atuais do trabalho e os pedidos já feitos.
+export const consultarCorrecao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  const base44 = context.getBase44().asServiceRole;
+  const p = await localizar(base44, data);
+  if (!p) return { encontrado: false, erro: NAO_ENCONTRADO };
+  const pedidos = (await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id }))).sort((a, b) =>
+    String(b.created_date || "").localeCompare(String(a.created_date || "")),
+  );
+  const negado = p.avaliacao === "negado";
+  return {
+    encontrado: true,
+    primeiro_nome: limpo(p.nome, 150).split(" ")[0] || "",
+    aberto: correcoesAbertas() && !negado,
+    motivo_fechado: negado ? "Trabalhos recusados não recebem certificado de apresentação." : correcoesAbertas() ? "" : MSG_ENCERRADO,
+    prazo: PRAZO_CORRECOES,
+    atual: dadosAtuais(p),
+    max_coautores: MAX_COAUTORES,
+    pedidos: pedidos.slice(0, 5).map(resumoPedido),
+  };
+});
 
 // Envia (ou substitui, se ainda estiver em análise) o pedido de correção.
-export const solicitarCorrecao = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .handler(async ({ data, context }) => {
-    const base44 = context.getBase44().asServiceRole;
-    const p = await participantePorEmail(base44, context.user.email);
-    if (!ehSubmissao(p)) return { ok: false, erro: "Só quem submeteu trabalho pode pedir correção." };
-    if (p.avaliacao === "negado") return { ok: false, erro: "Trabalhos recusados não recebem certificado de apresentação." };
-    if (!correcoesAbertas()) return { ok: false, erro: MSG_ENCERRADO };
+export const solicitarCorrecao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  const base44 = context.getBase44().asServiceRole;
+  const p = await localizar(base44, data);
+  if (!p) return { ok: false, erro: NAO_ENCONTRADO };
+  if (p.avaliacao === "negado") return { ok: false, erro: "Trabalhos recusados não recebem certificado de apresentação." };
+  if (!correcoesAbertas()) return { ok: false, erro: MSG_ENCERRADO };
 
-    const nome = limpo(data?.nome, 150);
-    const titulo = limpo(data?.titulo, 200);
-    const coautores = [];
-    const vistos = new Set([chave(nome)]);
-    for (const n of listaLimpa(data?.coautores)) {
-      const k = chave(n);
-      if (vistos.has(k)) continue; // tira repetidos e o próprio apresentador
-      vistos.add(k);
-      coautores.push(n);
-    }
-    const justificativa = limpo(data?.justificativa, 500);
+  const nome = limpo(data?.nome, 150);
+  const titulo = limpo(data?.titulo, 200);
+  const coautores = [];
+  const vistos = new Set([chave(nome)]);
+  for (const n of listaLimpa(data?.coautores)) {
+    const k = chave(n);
+    if (vistos.has(k)) continue; // tira repetidos e o próprio apresentador
+    vistos.add(k);
+    coautores.push(n);
+  }
+  const justificativa = limpo(data?.justificativa, 500);
 
-    const atual = dadosAtuais(p);
-    const jaTinha = new Set(atual.coautores.map(chave)); // nomes antigos passam como estão
-    const erros = {};
-    if (nome.split(" ").filter(Boolean).length < 2) erros.nome = "Informe nome e sobrenome.";
-    else if (/\d/.test(nome)) erros.nome = "O nome não pode ter números.";
-    if (titulo.length < 5) erros.titulo = "Informe o título do trabalho.";
-    if (coautores.length > MAX_COAUTORES) erros.coautores = `No máximo ${MAX_COAUTORES} coautores.`;
-    else if (coautores.some((n) => !jaTinha.has(chave(n)) && (/\d/.test(n) || n.split(" ").filter(Boolean).length < 2)))
-      erros.coautores = "Escreva o nome e o sobrenome de cada coautor, um por linha, sem números.";
-    if (Object.keys(erros).length) return { ok: false, erros };
+  const atual = dadosAtuais(p);
+  const jaTinha = new Set(atual.coautores.map(chave)); // nomes antigos passam como estão
+  const erros = {};
+  if (nome.split(" ").filter(Boolean).length < 2) erros.nome = "Informe nome e sobrenome.";
+  else if (/\d/.test(nome)) erros.nome = "O nome não pode ter números.";
+  if (titulo.length < 5) erros.titulo = "Informe o título do trabalho.";
+  if (coautores.length > MAX_COAUTORES) erros.coautores = `No máximo ${MAX_COAUTORES} coautores.`;
+  else if (coautores.some((n) => !jaTinha.has(chave(n)) && (/\d/.test(n) || n.split(" ").filter(Boolean).length < 2)))
+    erros.coautores = "Escreva o nome e o sobrenome de cada coautor, um por linha, sem números.";
+  if (Object.keys(erros).length) return { ok: false, erros };
 
-    if (nome === atual.nome && titulo === atual.titulo && mesmaLista(coautores, atual.coautores)) {
-      return { ok: false, erro: "Nada foi alterado. Mude o título, o nome ou os coautores antes de enviar." };
-    }
+  if (nome === atual.nome && titulo === atual.titulo && mesmaLista(coautores, atual.coautores)) {
+    return { ok: false, erro: "Nada foi alterado. Mude o título, o nome ou os coautores antes de enviar." };
+  }
 
-    const registro = {
-      participante_id: p.id,
-      email: String(context.user.email || "").trim().toLowerCase(),
-      nome_atual: atual.nome,
-      titulo_atual: atual.titulo,
-      coautores_atual: atual.coautores,
-      nome_novo: nome,
-      titulo_novo: titulo,
-      coautores_novo: coautores,
-      justificativa,
-      status: "pendente",
-    };
-    const pendente = (await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id, status: "pendente" })))[0];
-    if (pendente) await base44.entities.SolicitacaoCorrecao.update(pendente.id, registro);
-    else await base44.entities.SolicitacaoCorrecao.create(registro);
-    return { ok: true, substituido: Boolean(pendente) };
-  });
+  const registro = {
+    participante_id: p.id,
+    email: String(p.email || "").trim().toLowerCase(),
+    nome_atual: atual.nome,
+    titulo_atual: atual.titulo,
+    coautores_atual: atual.coautores,
+    nome_novo: nome,
+    titulo_novo: titulo,
+    coautores_novo: coautores,
+    justificativa,
+    status: "pendente",
+  };
+  const pendente = (await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id, status: "pendente" })))[0];
+  if (pendente) await base44.entities.SolicitacaoCorrecao.update(pendente.id, registro);
+  else await base44.entities.SolicitacaoCorrecao.create(registro);
+  return { ok: true, substituido: Boolean(pendente) };
+});
 
 // Cancela o pedido que ainda está em análise.
-export const cancelarCorrecao = createServerFn({ method: "POST" })
-  .middleware([requireUser])
-  .handler(async ({ context }) => {
-    const base44 = context.getBase44().asServiceRole;
-    const p = await participantePorEmail(base44, context.user.email);
-    if (!ehSubmissao(p)) return { ok: false, erro: "Pedido não encontrado." };
-    const pendentes = await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id, status: "pendente" }));
-    for (const s of pendentes) await base44.entities.SolicitacaoCorrecao.delete(s.id);
-    return { ok: true };
-  });
+export const cancelarCorrecao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  const base44 = context.getBase44().asServiceRole;
+  const p = await localizar(base44, data);
+  if (!p) return { ok: false, erro: NAO_ENCONTRADO };
+  const pendentes = await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id, status: "pendente" }));
+  for (const s of pendentes) await base44.entities.SolicitacaoCorrecao.delete(s.id);
+  return { ok: true };
+});
 
 async function exigirGestao(base44, user) {
   const acesso = await acessoDe(base44, user);
