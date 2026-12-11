@@ -23,11 +23,11 @@ export async function todos(promessa) {
 // Lista TODOS os registros de uma entidade, de página em página (o servidor limita cada leitura).
 // Sem isto, uma lista grande (ex.: mais de 1.000 presenças) fica cortada e some registro das telas e dos certificados.
 const PAGINA = 500;
-export async function listarTudo(entidade, sort = "-created_date") {
+export async function listarTudo(entidade, sort = "-created_date", filtro = null) {
   const vistos = new Set();
   const saida = [];
   for (let skip = 0, voltas = 0; voltas < 200; voltas += 1) {
-    const lote = await todos(entidade.list(sort, PAGINA, skip));
+    const lote = await todos(filtro ? entidade.filter(filtro, sort, PAGINA, skip) : entidade.list(sort, PAGINA, skip));
     if (!lote.length) break;
     skip += lote.length;
     for (const r of lote) {
@@ -142,7 +142,7 @@ export async function calcularResumo(base44, { participanteId } = {}) {
     listarTudo(base44.entities.Sessao, "data"),
     listarTudo(base44.entities.Participante, "nome"),
     listarTudo(base44.entities.Presenca, "-created_date"),
-    todos(base44.entities.FichaAvaliacao.filter({ completa: true })),
+    listarTudo(base44.entities.FichaAvaliacao, "-created_date", { completa: true }),
   ]);
   // Trabalhos com pelo menos uma ficha de avaliação concluída por um professor (qualquer nota).
   const comFicha = new Set(fichas.filter((f) => f.completa).map((f) => f.participante_id));

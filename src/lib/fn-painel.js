@@ -63,7 +63,7 @@ export const registrarPresencas = createServerFn({ method: "POST" })
 
     const [sessoes, presencas] = await Promise.all([
       listarTudo(base44.entities.Sessao, "data"),
-      todos(base44.entities.Presenca.filter({ sessao_id: sessaoId })),
+      listarTudo(base44.entities.Presenca, "-created_date", { sessao_id: sessaoId }),
     ]);
     if (!sessoes.some((s) => s.id === sessaoId)) {
       return { ok: false, erro: "Sessão não encontrada." };
