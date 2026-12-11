@@ -60,6 +60,15 @@ export const SECOES_PAINEL = [
     resumo: "Ficha de cada trabalho com notas de 0 a 10 por critério e total somado automaticamente.",
   },
   {
+    id: "correcoes",
+    titulo: "Correções de trabalhos",
+    curto: "Correções",
+    to: "/painel/correcoes",
+    grupo: "evento",
+    perfis: PERFIS_GESTAO,
+    resumo: "Pedidos de quem submeteu para corrigir título, apresentador ou coautores antes do certificado.",
+  },
+  {
     id: "checkin",
     titulo: "Check-in por QR",
     curto: "Check-in",

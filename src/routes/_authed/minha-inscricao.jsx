@@ -5,6 +5,7 @@ import PainelCabecalho from "@/components/painel/PainelCabecalho";
 import CartaoFaixa from "@/components/painel/CartaoFaixa";
 import IngressoCard from "@/components/ingresso/IngressoCard";
 import DadosInscricao from "@/components/ingresso/DadosInscricao";
+import CorrecaoTrabalho from "@/components/ingresso/CorrecaoTrabalho";
 import Botao from "@/components/site/Botao";
 import { CARGA_HORARIA_APRESENTACAO, CARGA_HORARIA_PARTICIPANTE, DATA_LIBERACAO_CERTIFICADOS, EVENTO } from "@/lib/evento";
 import { meuIngresso } from "@/lib/fn-ingresso";
@@ -48,6 +49,7 @@ function MinhaInscricaoPage() {
         <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]">
           <div className="min-w-0 space-y-5">
             <DadosInscricao inscricao={dados.inscricao} />
+            {!participante && <CorrecaoTrabalho />}
             <CartaoFaixa Icone={Info} titulo="Informações importantes">
               <ul className="m-0 list-none space-y-3.5 p-0">
                 <Info1 Icone={CalendarDays} rotulo="Datas do evento">
