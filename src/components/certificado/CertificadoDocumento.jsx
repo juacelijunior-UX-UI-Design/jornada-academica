@@ -152,7 +152,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             </p>
           ) : dados.apresentou && dados.titulo ? (
             <p style={{ margin: "16px 0 0", maxWidth: 930, fontSize: fonteTexto, lineHeight: 1.55 }}>
-              apresentou o trabalho <strong>“{dados.titulo}”</strong>,{" "}
+              apresentou o trabalho <strong>“{String(dados.titulo).trim().toLocaleUpperCase("pt-BR")}”</strong>,{" "}
               {listaCoautores ? (
                 <>
                   em coautoria com <strong>{listaCoautores}</strong>,{" "}
