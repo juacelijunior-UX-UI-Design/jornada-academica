@@ -5,7 +5,7 @@ const FIM_SUBMISSAO = "2026-12-03T00:00:00-03:00"; // 02/12/2026, 23:59
 const FIM_PARTICIPACAO = "2026-12-11T00:00:00-03:00"; // 10/12/2026, 23:59
 
 // Aviso da situação das inscrições. Muda sozinho:
-// 1) prorrogadas (até 02/12) -> 2) trabalhos encerrados, participantes abertos (até 10/12, 23:59) -> 3) tudo encerrado.
+// 1) prorrogadas (até 02/12) -> 2) trabalhos encerrados, participantes abertos (até 10/12, 23:59) -> 3) evento encerrado.
 // `escuro` para fundo azul (hero), padrão para fundo claro.
 export default function AvisoProrrogacao({ escuro = false, className = "" }) {
   const agora = Date.now();
@@ -17,7 +17,7 @@ export default function AvisoProrrogacao({ escuro = false, className = "" }) {
     ? "Inscrições prorrogadas!"
     : participacaoAberta
       ? "Inscrições de trabalhos encerradas"
-      : "Inscrições encerradas";
+      : "Evento encerrado";
   const linhas = submissaoAberta
     ? [
         ["Submissão de trabalhos", "até 02/12/2026, às 23:59"],
@@ -28,7 +28,7 @@ export default function AvisoProrrogacao({ escuro = false, className = "" }) {
           ["Submissão de trabalhos", "encerrada em 02/12/2026, às 23:59"],
           ["Participantes (ouvintes)", "inscrições abertas até 10/12/2026, às 23:59"],
         ]
-      : [["Obrigado a todos que se inscreveram", "nos vemos na Jornada, em 09 e 10/12/2026!"]];
+      : [["Obrigado a todos que participaram", "nos vemos na próxima Jornada Acadêmica!"]];
 
   const Icone = encerrado ? Lock : Megaphone;
   const fundo = encerrado
