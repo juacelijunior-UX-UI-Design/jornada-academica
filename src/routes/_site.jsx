@@ -2,6 +2,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import AvisoSemInscricao from "@/components/site/AvisoSemInscricao";
+import AvisoCorrecoes from "@/components/site/AvisoCorrecoes";
 
 export const Route = createFileRoute("/_site")({
   component: SiteLayoutRoute,
@@ -17,6 +18,7 @@ function SiteLayoutRoute() {
         Pular para o conteúdo
       </a>
       <SiteHeader />
+      <AvisoCorrecoes />
       <AvisoSemInscricao />
       <main id="conteudo" className="flex-1">
         <Outlet />
