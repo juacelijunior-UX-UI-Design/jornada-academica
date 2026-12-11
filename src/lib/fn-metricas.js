@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
-import { todos } from "@/lib/jornada.server";
+import { todos, listarTudo } from "@/lib/jornada.server";
 import { acessoDe } from "@/lib/painel-equipe.server";
 import { cursoPadrao } from "@/lib/evento";
 import { apresentacaoDe, DIAS_CRONOGRAMA } from "@/lib/cronograma";
@@ -145,11 +145,11 @@ export const metricasPainel = createServerFn({ method: "GET" })
     if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores veem as métricas." };
 
     const [inscritos, equipeToda, presencas, sessoes, fichas] = await Promise.all([
-      todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.Equipe.list()),
-      todos(base44.entities.Presenca.list("created_date")),
-      todos(base44.entities.Sessao.list("data")),
-      todos(base44.entities.FichaAvaliacao.list("-updated_date")).catch(() => []),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.Equipe),
+      listarTudo(base44.entities.Presenca, "created_date"),
+      listarTudo(base44.entities.Sessao, "data"),
+      listarTudo(base44.entities.FichaAvaliacao, "-updated_date").catch(() => []),
     ]);
     const equipe = equipeToda.filter((m) => m.perfil === "professor");
     const agora = Date.now();

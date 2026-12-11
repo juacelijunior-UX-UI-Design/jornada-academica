@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
-import { todos } from "@/lib/jornada.server";
+import { todos, listarTudo } from "@/lib/jornada.server";
 import { acessoDe } from "@/lib/painel-equipe.server";
 
 const NEGADO = { ok: false, erro: "Você não tem permissão para validar os monitores." };
@@ -21,8 +21,8 @@ export const listarServicoMonitores = createServerFn({ method: "GET" })
 
     const [membros, pedidos, presencas] = await Promise.all([
       todos(base44.entities.Equipe.filter({ perfil: "monitor" })),
-      todos(base44.entities.SolicitacaoCheckin.list("-created_date")),
-      todos(base44.entities.Presenca.list("-created_date")),
+      listarTudo(base44.entities.SolicitacaoCheckin, "-created_date"),
+      listarTudo(base44.entities.Presenca, "-created_date"),
     ]);
     const pedidoPorEmail = new Map();
     for (const p of pedidos) {

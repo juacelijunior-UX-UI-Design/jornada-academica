@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
 import { apenasDigitos, cpfValido, mascararCpf } from "@/lib/validacao";
-import { todos } from "@/lib/jornada.server";
+import { todos, listarTudo } from "@/lib/jornada.server";
 import { exigirCheckin } from "@/lib/painel-equipe.server";
 import { PERFIS_CHAMADA } from "@/lib/perfis";
 import { apresentacaoDe } from "@/lib/cronograma";
@@ -51,9 +51,9 @@ export const carregarCheckin = createServerFn({ method: "GET" })
     const base44 = context.getBase44().asServiceRole;
     await exigirCheckin(base44, context.user, PERFIS_CHAMADA);
     const [sessoes, presencas, participantes] = await Promise.all([
-      todos(base44.entities.Sessao.list("data")),
-      todos(base44.entities.Presenca.list("-created_date", 500)),
-      todos(base44.entities.Participante.list("nome")),
+      listarTudo(base44.entities.Sessao, "data"),
+      listarTudo(base44.entities.Presenca, "-created_date"),
+      listarTudo(base44.entities.Participante, "nome"),
     ]);
     const porId = new Map(participantes.map((p) => [p.id, p]));
     const categoria = (p) =>

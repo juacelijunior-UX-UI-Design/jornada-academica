@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
 import { apenasDigitos, cpfValido, mascararCpf, normalizarTelefone } from "@/lib/validacao";
-import { todos } from "@/lib/jornada.server";
+import { todos, listarTudo } from "@/lib/jornada.server";
 import { EMAIL, acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_CHAMADA } from "@/lib/perfis";
 import { MONITORES_ABERTAS, cursoPadrao } from "@/lib/evento";
@@ -120,7 +120,7 @@ export const listarSolicitacoesCheckin = createServerFn({ method: "GET" })
     const base44 = context.getBase44().asServiceRole;
     const acesso = await acessoDe(base44, context.user);
     if (!aprovaMonitores(acesso)) return { ok: false, erro: "Você não tem permissão para aprovar monitores." };
-    const lista = await todos(base44.entities.SolicitacaoCheckin.list("-created_date"));
+    const lista = await listarTudo(base44.entities.SolicitacaoCheckin, "-created_date");
     return {
       ok: true,
       pode_editar: acesso.perfil === "administrador",

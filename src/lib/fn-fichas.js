@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
 import { mascararCpf } from "@/lib/validacao";
-import { todos } from "@/lib/jornada.server";
+import { todos, listarTudo } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_AVALIADORES, PERFIS_FICHAS, PERFIS_GESTAO } from "@/lib/perfis";
 import { DIAS_FICHAS, DIAS_FICHAS_TEXTO, FORMATOS, INSTITUICAO_ALUNO, cursoPadrao, fichasAbertasHoje } from "@/lib/evento";
@@ -59,7 +59,7 @@ const bloqueado = (a) => !a.gestao && !fichasAbertasHoje();
 // Avaliadores que aparecem no seletor: professores e administração, quem já tem ficha lançada
 // (inclusive externos) e o próprio usuário. A equipe de suporte não entra na lista.
 async function avaliadoresDisponiveis(base44, user, fichas) {
-  const equipe = await todos(base44.entities.Equipe.list());
+  const equipe = await listarTudo(base44.entities.Equipe);
   const mapa = new Map();
   // Só professores avaliam: administração, suporte e monitores não entram na lista.
   const foraDaLista = new Set(
@@ -111,8 +111,8 @@ export const listarFichas = createServerFn({ method: "GET" })
     if (bloqueado(a)) return FECHADO;
 
     const [inscritos, fichas] = await Promise.all([
-      todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list("-updated_date")).then(fichasUnicas),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.FichaAvaliacao, "-updated_date").then(fichasUnicas),
     ]);
     const avaliadores = a.gestao ? await avaliadoresDisponiveis(base44, context.user, fichas) : [];
     const alvo = avaliadorAlvo(a, context.user, data, avaliadores);
@@ -274,9 +274,9 @@ export const resumoFichas = createServerFn({ method: "GET" })
     if (!a.gestao) return { ok: false, erro: "Seu perfil não acessa este resumo." };
 
     const [inscritos, fichas, equipe] = await Promise.all([
-      todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list("-updated_date")).then(fichasUnicas),
-      todos(base44.entities.Equipe.list()).catch(() => []),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.FichaAvaliacao, "-updated_date").then(fichasUnicas),
+      listarTudo(base44.entities.Equipe).catch(() => []),
     ]);
     // Nome do cadastro da equipe tem preferência sobre o nome gravado na ficha.
     const nomeEquipe = new Map(equipe.map((m) => [minusculo(m.email), String(m.nome || "").trim()]));
@@ -416,8 +416,8 @@ export const rankingFichas = createServerFn({ method: "GET" })
     const a = await acesso(base44, context.user);
     if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem o ranking." };
     const [inscritos, fichas] = await Promise.all([
-      todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list()).then(fichasUnicas),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.FichaAvaliacao).then(fichasUnicas),
     ]);
     const porTrabalho = new Map();
     for (const f of fichas) {
@@ -465,7 +465,7 @@ export const detalheRanking = createServerFn({ method: "GET" })
     if (!ehSubmissao(p)) return { ok: false, erro: "Trabalho não encontrado." };
     const [fichas, equipe] = await Promise.all([
       todos(base44.entities.FichaAvaliacao.filter({ participante_id: p.id })).then(fichasUnicas),
-      todos(base44.entities.Equipe.list()).catch(() => []),
+      listarTudo(base44.entities.Equipe).catch(() => []),
     ]);
     const nomeEquipe = new Map(equipe.map((m) => [minusculo(m.email), String(m.nome || "").trim()]));
     const nomeDe = (f) => nomeEquipe.get(minusculo(f.avaliador_email)) || f.avaliador_nome || f.avaliador_email || "Avaliador";
@@ -515,8 +515,8 @@ export const resumoPorAvaliador = createServerFn({ method: "GET" })
     const a = await acesso(base44, context.user);
     if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem as fichas por professor." };
     const [inscritos, fichas] = await Promise.all([
-      todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.FichaAvaliacao.list("-updated_date")).then(fichasUnicas),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.FichaAvaliacao, "-updated_date").then(fichasUnicas),
     ]);
     // Mesma base do indicador: trabalhos que vão à apresentação (sem os negados).
     const total = inscritos.filter((p) => ehSubmissao(p) && situacao(p.avaliacao) !== "negado").length;

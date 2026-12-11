@@ -16,7 +16,7 @@ import {
   mascararCpf,
 } from "@/lib/validacao";
 import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
-import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, todos } from "@/lib/jornada.server";
+import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, todos, listarTudo } from "@/lib/jornada.server";
 import { ipDoPedido, permitir } from "@/lib/limite.server";
 
 const soDigitosOuVazio = (v) => (typeof v === "string" ? v : "");
@@ -59,7 +59,7 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
   const cpf = apenasDigitos(data.cpf);
   const email = String(data.email).trim().toLowerCase();
 
-  const jaExiste = await todos(base44.entities.Participante.list("-created_date"));
+  const jaExiste = await listarTudo(base44.entities.Participante, "-created_date");
   const cursosCadastrados = [...new Set(jaExiste.map((p) => p.curso).filter(Boolean))];
   const porCpf = jaExiste.find((p) => p.cpf === cpf);
   const porEmail = jaExiste.find((p) => String(p.email).toLowerCase() === email);
@@ -150,7 +150,7 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
   const cpf = apenasDigitos(data.cpf);
   const email = String(data.email).trim().toLowerCase();
 
-  const jaExiste = await todos(base44.entities.Participante.list("-created_date"));
+  const jaExiste = await listarTudo(base44.entities.Participante, "-created_date");
   const existente =
     jaExiste.find((p) => p.cpf === cpf) || jaExiste.find((p) => String(p.email).toLowerCase() === email);
   // Uma inscrição por pessoa. A resposta é sempre a mesma, sem revelar qual dado coincidiu

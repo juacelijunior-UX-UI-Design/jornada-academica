@@ -6,8 +6,7 @@ import { PERFIS_CHAMADA } from "@/lib/perfis";
 import {
   calcularResumo,
   descreverRegra,
-  todos,
-} from "@/lib/jornada.server";
+  todos,, listarTudo } from "@/lib/jornada.server";
 
 // Painel de chamada: sessões, participantes (sem dados sensíveis) e quem já está presente.
 export const carregarChamada = createServerFn({ method: "GET" })
@@ -18,8 +17,8 @@ export const carregarChamada = createServerFn({ method: "GET" })
     exigirPerfil(perfil, PERFIS_CHAMADA);
     const [{ alunos, configuracao, carga_horaria_total }, sessoes, presencas] = await Promise.all([
       calcularResumo(base44),
-      todos(base44.entities.Sessao.list("data")),
-      todos(base44.entities.Presenca.list("-created_date")),
+      listarTudo(base44.entities.Sessao, "data"),
+      listarTudo(base44.entities.Presenca, "-created_date"),
     ]);
 
     return {
@@ -63,7 +62,7 @@ export const registrarPresencas = createServerFn({ method: "POST" })
     if (!sessaoId || !ids.length) return { ok: false, erro: "Selecione a sessão e os participantes." };
 
     const [sessoes, presencas] = await Promise.all([
-      todos(base44.entities.Sessao.list("data")),
+      listarTudo(base44.entities.Sessao, "data"),
       todos(base44.entities.Presenca.filter({ sessao_id: sessaoId })),
     ]);
     if (!sessoes.some((s) => s.id === sessaoId)) {

@@ -20,6 +20,26 @@ export async function todos(promessa) {
   return Array.isArray(res) ? res : (res?.items ?? []);
 }
 
+// Lista TODOS os registros de uma entidade, de página em página (o servidor limita cada leitura).
+// Sem isto, uma lista grande (ex.: mais de 1.000 presenças) fica cortada e some registro das telas e dos certificados.
+const PAGINA = 500;
+export async function listarTudo(entidade, sort = "-created_date") {
+  const vistos = new Set();
+  const saida = [];
+  for (let skip = 0, voltas = 0; voltas < 200; voltas += 1) {
+    const lote = await todos(entidade.list(sort, PAGINA, skip));
+    if (!lote.length) break;
+    skip += lote.length;
+    for (const r of lote) {
+      if (r?.id && vistos.has(r.id)) continue;
+      if (r?.id) vistos.add(r.id);
+      saida.push(r);
+    }
+    if (lote.length < PAGINA) break;
+  }
+  return saida;
+}
+
 export function hojeSaoPaulo() {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Sao_Paulo",
@@ -36,7 +56,7 @@ export function formatarDataBr(data) {
 }
 
 export async function obterConfiguracao(base44) {
-  const registros = await todos(base44.entities.Configuracao.list("-created_date"));
+  const registros = await listarTudo(base44.entities.Configuracao, "-created_date");
   if (!registros.length) return { ...CONFIGURACAO_PADRAO };
   const { id, ...resto } = registros[0];
   return {
@@ -49,7 +69,7 @@ export async function obterConfiguracao(base44) {
 }
 
 export async function salvarConfiguracao(base44, parcial) {
-  const registros = await todos(base44.entities.Configuracao.list("-created_date"));
+  const registros = await listarTudo(base44.entities.Configuracao, "-created_date");
   if (registros.length) {
     await base44.entities.Configuracao.update(registros[0].id, parcial);
   } else {
@@ -119,9 +139,9 @@ export function descreverRegra(config) {
 export async function calcularResumo(base44, { participanteId } = {}) {
   const configuracao = await obterConfiguracao(base44);
   const [sessoes, participantes, presencas, fichas] = await Promise.all([
-    todos(base44.entities.Sessao.list("data")),
-    todos(base44.entities.Participante.list("nome")),
-    todos(base44.entities.Presenca.list("-created_date")),
+    listarTudo(base44.entities.Sessao, "data"),
+    listarTudo(base44.entities.Participante, "nome"),
+    listarTudo(base44.entities.Presenca, "-created_date"),
     todos(base44.entities.FichaAvaliacao.filter({ completa: true })),
   ]);
   // Trabalhos com pelo menos uma ficha de avaliação concluída por um professor (qualquer nota).

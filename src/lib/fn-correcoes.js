@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
-import { todos } from "@/lib/jornada.server";
+import { todos, listarTudo } from "@/lib/jornada.server";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { apenasDigitos } from "@/lib/validacao";
 import { PERFIS_GESTAO } from "@/lib/perfis";
@@ -156,8 +156,8 @@ export const listarCorrecoes = createServerFn({ method: "GET" })
     const base44 = context.getBase44().asServiceRole;
     if (!(await exigirGestao(base44, context.user))) return { ok: false, erro: "Apenas administração e suporte veem os pedidos de correção." };
     const [pedidos, inscritos] = await Promise.all([
-      todos(base44.entities.SolicitacaoCorrecao.list("-created_date")),
-      todos(base44.entities.Participante.list("-created_date")),
+      listarTudo(base44.entities.SolicitacaoCorrecao, "-created_date"),
+      listarTudo(base44.entities.Participante, "-created_date"),
     ]);
     const porId = new Map(inscritos.map((p) => [p.id, p]));
     return {

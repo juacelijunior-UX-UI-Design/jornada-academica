@@ -12,8 +12,7 @@ import {
   formatarDataBr,
   obterConfiguracao,
   salvarConfiguracao,
-  todos,
-} from "@/lib/jornada.server";
+  todos,, listarTudo } from "@/lib/jornada.server";
 
 import { novoCodigo } from "@/lib/certificado.server";
 
@@ -28,7 +27,7 @@ export const carregarAdmin = createServerFn({ method: "GET" })
     if (!permitido(perfil, PERFIS_CONFIG)) return NEGADO;
     const [{ alunos, configuracao, carga_horaria_total }, certificados] = await Promise.all([
       calcularResumo(base44),
-      todos(base44.entities.Certificado.list("-created_date")),
+      listarTudo(base44.entities.Certificado, "-created_date"),
     ]);
     return {
       ok: true,
@@ -108,7 +107,7 @@ export const emitirCertificados = createServerFn({ method: "POST" })
 
     const { alunos } = await calcularResumo(base44);
     const elegiveis = alunos.filter((a) => a.elegivel);
-    const emitidos = await todos(base44.entities.Certificado.list("-created_date"));
+    const emitidos = await listarTudo(base44.entities.Certificado, "-created_date");
     const jaEmitidos = new Set(emitidos.map((c) => c.participante_id));
     const pendentes = elegiveis.filter((a) => !jaEmitidos.has(a.id));
 

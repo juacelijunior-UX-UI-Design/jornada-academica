@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
 import { apenasDigitos, mascararCpf, normalizarTelefone } from "@/lib/validacao";
-import { calcularResumo, descreverRegra, todos } from "@/lib/jornada.server";
+import { calcularResumo, descreverRegra, todos, listarTudo } from "@/lib/jornada.server";
 import { EMAIL, acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { INSTITUICAO_ALUNO, cursoPadrao } from "@/lib/evento";
 import {
@@ -214,7 +214,7 @@ export const resumoAvaliacao = createServerFn({ method: "GET" })
     const acesso = await acessoDe(base44, context.user);
     if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não acessa este resumo." };
 
-    const inscritos = await todos(base44.entities.Participante.list("-created_date"));
+    const inscritos = await listarTudo(base44.entities.Participante, "-created_date");
     const trabalhos = inscritos.filter((p) => p.tipo !== "participante");
     const vazio = () => ({ total: 0, aprovados: 0, negados: 0 });
     const totais = vazio();
@@ -259,9 +259,9 @@ export const convidarSemInscricao = createServerFn({ method: "POST" })
 
     const [contas, membros, inscritos, pedidos] = await Promise.all([
       base44.entities.User.list(),
-      todos(base44.entities.Equipe.list("nome")),
-      todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.SolicitacaoCheckin.list("-created_date")),
+      listarTudo(base44.entities.Equipe, "nome"),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.SolicitacaoCheckin, "-created_date"),
     ]);
     const chave = (e) => String(e || "").trim().toLowerCase();
     const ocupados = new Set([
@@ -320,9 +320,9 @@ export const listarUsuarios = createServerFn({ method: "GET" })
 
     const [contas, membros, inscritos, pedidos] = await Promise.all([
       base44.entities.User.list(),
-      todos(base44.entities.Equipe.list("nome")),
-      todos(base44.entities.Participante.list("-created_date")),
-      todos(base44.entities.SolicitacaoCheckin.list("-created_date")),
+      listarTudo(base44.entities.Equipe, "nome"),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.SolicitacaoCheckin, "-created_date"),
     ]);
     // Uma linha por pessoa: conta do site, inscrição no evento e perfil de equipe são juntados pelo e-mail.
     const pessoas = new Map();
