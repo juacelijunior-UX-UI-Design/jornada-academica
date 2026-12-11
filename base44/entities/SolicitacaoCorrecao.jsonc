@@ -1,0 +1,31 @@
+{
+  "name": "SolicitacaoCorrecao",
+  "properties": {
+    "participante_id": { "description": "Inscrição (Participante) do trabalho.", "type": "string" },
+    "email": { "description": "E-mail da conta de quem pediu (o mesmo da inscrição).", "maxLength": 150, "type": "string" },
+    "nome_atual": { "maxLength": 150, "type": "string" },
+    "titulo_atual": { "maxLength": 200, "type": "string" },
+    "coautores_atual": { "items": { "type": "string" }, "type": "array" },
+    "nome_novo": { "description": "Nome do apresentador pedido.", "maxLength": 150, "type": "string" },
+    "titulo_novo": { "description": "Título do trabalho pedido.", "maxLength": 200, "type": "string" },
+    "coautores_novo": { "description": "Coautores pedidos (até 9).", "items": { "type": "string" }, "type": "array" },
+    "justificativa": { "description": "Explicação opcional de quem pediu.", "maxLength": 500, "type": "string" },
+    "status": {
+      "description": "Só administração e suporte aprovam ou recusam.",
+      "enum": ["pendente", "aprovada", "recusada"],
+      "enumColors": ["yellow", "green", "red"],
+      "type": "string"
+    },
+    "motivo_recusa": { "maxLength": 500, "type": "string" },
+    "decidido_por": { "description": "E-mail de quem decidiu.", "type": "string" },
+    "decidido_em": { "format": "date-time", "type": "string" }
+  },
+  "required": ["participante_id", "email", "status"],
+  "type": "object",
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

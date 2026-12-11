@@ -195,6 +195,12 @@ export const hojeEmBrasilia = (agora = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
 export const fichasAbertasHoje = (agora = new Date()) => DIAS_FICHAS.includes(hojeEmBrasilia(agora));
 
+// Pedidos de correção do trabalho (título, apresentador e coautores) em "Minha inscrição":
+// abertos até 23:59 deste dia (Brasília), antes da liberação dos certificados. A equipe aprova cada pedido.
+export const PRAZO_CORRECOES = "2026-12-13";
+export const correcoesAbertas = (agora = new Date()) => hojeEmBrasilia(agora) <= PRAZO_CORRECOES;
+export const MAX_COAUTORES = 9;
+
 // Inscrições para a equipe de monitores (página "Seja monitor"). false = encerradas.
 export const MONITORES_ABERTAS = false;
 
