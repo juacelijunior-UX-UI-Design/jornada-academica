@@ -94,16 +94,17 @@ export const solicitarCorrecao = createServerFn({ method: "POST" })
     }
     const justificativa = limpo(data?.justificativa, 500);
 
+    const atual = dadosAtuais(p);
+    const jaTinha = new Set(atual.coautores.map(chave)); // nomes antigos passam como estão
     const erros = {};
     if (nome.split(" ").filter(Boolean).length < 2) erros.nome = "Informe nome e sobrenome.";
     else if (/\d/.test(nome)) erros.nome = "O nome não pode ter números.";
     if (titulo.length < 5) erros.titulo = "Informe o título do trabalho.";
     if (coautores.length > MAX_COAUTORES) erros.coautores = `No máximo ${MAX_COAUTORES} coautores.`;
-    else if (coautores.some((n) => /\d/.test(n) || n.split(" ").filter(Boolean).length < 2))
+    else if (coautores.some((n) => !jaTinha.has(chave(n)) && (/\d/.test(n) || n.split(" ").filter(Boolean).length < 2)))
       erros.coautores = "Escreva o nome e o sobrenome de cada coautor, um por linha, sem números.";
     if (Object.keys(erros).length) return { ok: false, erros };
 
-    const atual = dadosAtuais(p);
     if (nome === atual.nome && titulo === atual.titulo && mesmaLista(coautores, atual.coautores)) {
       return { ok: false, erro: "Nada foi alterado. Mude o título, o nome ou os coautores antes de enviar." };
     }
