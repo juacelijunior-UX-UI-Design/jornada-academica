@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { FilePen, Loader2, Send, Trash2 } from "lucide-react";
+import { FilePen, Loader2, LogOut, Search, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import CartaoFaixa from "@/components/painel/CartaoFaixa";
 import SeloStatus from "@/components/SeloStatus";
-import { cancelarCorrecao, minhaCorrecao, solicitarCorrecao } from "@/lib/fn-correcoes";
+import { cancelarCorrecao, consultarCorrecao, solicitarCorrecao } from "@/lib/fn-correcoes";
+import { cpfValido, mascaraCpf } from "@/lib/validacao";
 
 const SITUACAO = { pendente: "pendente", aprovada: "aprovado", recusada: "negado" };
 const ROTULO = { pendente: "Em análise", aprovada: "Aprovada", recusada: "Recusada" };
@@ -49,7 +48,7 @@ export function MudancasPedido({ pedido: s }) {
   );
 }
 
-function FormularioCorrecao({ dados, pendente, onFechar, onEnviado }) {
+function FormularioCorrecao({ dados, credenciais, pendente, onFechar, onEnviado }) {
   const enviar = useServerFn(solicitarCorrecao);
   const base = pendente
     ? { nome: pendente.nome_novo, titulo: pendente.titulo_novo, coautores: pendente.coautores_novo, justificativa: pendente.justificativa }
@@ -72,7 +71,7 @@ function FormularioCorrecao({ dados, pendente, onFechar, onEnviado }) {
     setErros({});
     try {
       const res = await enviar({
-        data: { ...form, coautores: form.coautores.split("\n") },
+        data: { ...form, coautores: form.coautores.split("\n"), ...credenciais },
       });
       if (!res?.ok) {
         if (res?.erros) setErros(res.erros);
@@ -162,44 +161,142 @@ function FormularioCorrecao({ dados, pendente, onFechar, onEnviado }) {
   );
 }
 
-// Cartão em "Minha inscrição" para quem submeteu trabalho.
+// Identificação por e-mail e CPF (sem login) e, depois, o pedido de correção.
 export default function CorrecaoTrabalho() {
-  const buscar = useServerFn(minhaCorrecao);
+  const consultar = useServerFn(consultarCorrecao);
   const cancelar = useServerFn(cancelarCorrecao);
-  const { data, isLoading, refetch } = useQuery({ queryKey: ["minha-correcao"], queryFn: () => buscar() });
+  const [email, setEmail] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [erros, setErros] = useState({});
+  const [buscando, setBuscando] = useState(false);
+  const [credenciais, setCredenciais] = useState(null);
+  const [data, setData] = useState(null);
   const [aberto, setAberto] = useState(false);
   const [cancelando, setCancelando] = useState(false);
 
-  if (isLoading) return null;
-  if (!data?.disponivel) return null;
+  async function carregar(cred) {
+    const res = await consultar({ data: cred });
+    if (!res?.encontrado) return res;
+    setCredenciais(cred);
+    setData(res);
+    return res;
+  }
 
-  const pendente = data.pedidos.find((p) => p.status === "pendente") || null;
-  const ultimo = data.pedidos[0] || null;
+  async function onEntrar(e) {
+    e.preventDefault();
+    if (buscando) return;
+    const novos = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) novos.email = "Informe o e-mail da inscrição.";
+    if (!cpfValido(cpf)) novos.cpf = "CPF inválido.";
+    setErros(novos);
+    if (Object.keys(novos).length) return;
+    setBuscando(true);
+    try {
+      const res = await carregar({ email: email.trim(), cpf });
+      if (!res?.encontrado) setErros({ geral: res?.erro || "Não encontramos o trabalho." });
+    } catch {
+      setErros({ geral: "Não foi possível consultar agora. Tente novamente." });
+    } finally {
+      setBuscando(false);
+    }
+  }
+
+  function sair() {
+    setCredenciais(null);
+    setData(null);
+    setCpf("");
+    setErros({});
+  }
 
   async function onCancelar() {
     if (cancelando || !window.confirm("Cancelar o pedido de correção em análise?")) return;
     setCancelando(true);
     try {
-      const res = await cancelar();
+      const res = await cancelar({ data: credenciais });
       if (res?.ok) {
         toast.success("Pedido cancelado.");
-        refetch();
+        await carregar(credenciais);
       } else toast.error(res?.erro || "Não foi possível cancelar.");
     } finally {
       setCancelando(false);
     }
   }
 
+  if (!data) {
+    return (
+      <form onSubmit={onEntrar} noValidate className="space-y-4">
+        <p className="m-0 text-[0.95rem] text-tinta">
+          Encontrou algum erro no <strong>título</strong>, no <strong>nome do apresentador</strong> ou nos <strong>coautores</strong>?
+          Informe o <strong>e-mail</strong> e o <strong>CPF</strong> usados na inscrição do trabalho para pedir a correção.
+        </p>
+        {erros.geral && (
+          <p className="jr-alerta jr-alerta-erro m-0" role="alert">
+            {erros.geral}
+          </p>
+        )}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="jr-label">E-mail da inscrição</span>
+            <input
+              className="jr-input"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setErros((a) => ({ ...a, email: undefined, geral: undefined }));
+              }}
+              aria-invalid={erros.email ? "true" : undefined}
+              placeholder="seuemail@exemplo.com"
+            />
+            {erros.email && <span className="jr-erro">{erros.email}</span>}
+          </label>
+          <label className="block">
+            <span className="jr-label">CPF</span>
+            <input
+              className="jr-input"
+              inputMode="numeric"
+              autoComplete="off"
+              value={cpf}
+              onChange={(e) => {
+                setCpf(mascaraCpf(e.target.value));
+                setErros((a) => ({ ...a, cpf: undefined, geral: undefined }));
+              }}
+              aria-invalid={erros.cpf ? "true" : undefined}
+              placeholder="000.000.000-00"
+            />
+            {erros.cpf && <span className="jr-erro">{erros.cpf}</span>}
+          </label>
+        </div>
+        <button type="submit" disabled={buscando} className="jr-botao jr-botao-primario max-sm:w-full">
+          {buscando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
+          Buscar meu trabalho
+        </button>
+      </form>
+    );
+  }
+
+  const pendente = data.pedidos.find((p) => p.status === "pendente") || null;
+  const ultimo = data.pedidos[0] || null;
+
   return (
-    <CartaoFaixa
-      Icone={FilePen}
-      titulo="Correção do trabalho"
-      descricao={data.aberto ? `Pedidos até ${prazoBr(data.prazo)}, às 23:59` : "Pedidos encerrados"}
-    >
-      <p className="m-0 text-[0.92rem] text-tinta">
-        Encontrou algum erro no <strong>título</strong>, no <strong>nome do apresentador</strong> ou nos <strong>coautores</strong>? Peça a
-        correção antes da emissão do certificado. A equipe confere e aprova o pedido.
-      </p>
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="m-0 text-[0.8rem] font-bold uppercase tracking-[0.08em] text-tinta-suave">
+            {data.primeiro_nome ? `Olá, ${data.primeiro_nome}! Seu trabalho:` : "Seu trabalho:"}
+          </p>
+          <strong className="mt-1 block leading-snug text-navy">{data.atual.titulo || "Trabalho sem título"}</strong>
+          <span className="block text-[0.85rem] text-tinta-suave">
+            {data.atual.nome}
+            {data.atual.coautores.length ? ` · coautores: ${juntar(data.atual.coautores)}` : " · sem coautores"}
+          </span>
+        </div>
+        <button type="button" onClick={sair} className="jr-botao jr-botao-contorno !min-h-9 px-3 text-[0.85rem]">
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          Sair
+        </button>
+      </div>
 
       {ultimo && (
         <div className="mt-4 space-y-2 rounded-xl border border-linea bg-fundo/50 p-3">
@@ -225,12 +322,12 @@ export default function CorrecaoTrabalho() {
 
       {data.aberto ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setAberto(true)} className="jr-botao jr-botao-primario">
+          <button type="button" onClick={() => setAberto(true)} className="jr-botao jr-botao-primario max-sm:w-full">
             <FilePen className="h-4 w-4" aria-hidden="true" />
             {pendente ? "Editar pedido em análise" : "Solicitar correção"}
           </button>
           {pendente && (
-            <button type="button" onClick={onCancelar} disabled={cancelando} className="jr-botao jr-botao-contorno">
+            <button type="button" onClick={onCancelar} disabled={cancelando} className="jr-botao jr-botao-contorno max-sm:w-full">
               {cancelando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
               Cancelar pedido
             </button>
@@ -243,14 +340,15 @@ export default function CorrecaoTrabalho() {
       {aberto && (
         <FormularioCorrecao
           dados={data}
+          credenciais={credenciais}
           pendente={pendente}
           onFechar={() => setAberto(false)}
-          onEnviado={() => {
+          onEnviado={async () => {
             setAberto(false);
-            refetch();
+            await carregar(credenciais);
           }}
         />
       )}
-    </CartaoFaixa>
+    </div>
   );
 }

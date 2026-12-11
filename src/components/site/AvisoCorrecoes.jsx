@@ -3,8 +3,8 @@ import { ArrowRight, FilePen } from "lucide-react";
 import { PRAZO_CORRECOES, correcoesAbertas } from "@/lib/evento";
 
 const PRAZO_BR = PRAZO_CORRECOES.split("-").reverse().join("/");
-// Na própria Minha inscrição o cartão de correção já está na tela.
-const OCULTAR_EM = ["/minha-inscricao"];
+// Na própria página de correção a faixa só atrapalharia.
+const OCULTAR_EM = ["/correcao"];
 
 // Faixa em todo o site enquanto os pedidos de correção do trabalho estão abertos. Some sozinha depois do prazo.
 export default function AvisoCorrecoes() {
@@ -21,11 +21,11 @@ export default function AvisoCorrecoes() {
             <strong className="block font-heading text-[1rem] font-extrabold text-amarelo">
               Correção dos trabalhos aberta até {PRAZO_BR}, às 23:59
             </strong>
-            Apresentou trabalho? Confira o título, o seu nome e os coautores e peça a correção antes da emissão do certificado.
+            Apresentou trabalho? Confira o título, o seu nome e os coautores e peça a correção com seu e-mail e CPF, antes da emissão do certificado.
           </span>
         </p>
         <Link
-          to="/minha-inscricao"
+          to="/correcao"
           className="jr-botao flex-none justify-center bg-amarelo font-bold text-navy no-underline hover:brightness-95 max-sm:w-full"
         >
           Solicitar correção
