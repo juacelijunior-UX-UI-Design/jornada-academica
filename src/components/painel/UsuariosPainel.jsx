@@ -10,7 +10,7 @@ import EquipeForm from "@/components/painel/EquipeForm";
 import EquipeLista, { ESTILO_PERFIL } from "@/components/painel/EquipeLista";
 import SolicitacoesCheckin from "@/components/painel/SolicitacoesCheckin";
 import RemoverConta from "@/components/painel/RemoverConta";
-import ConvidarSemInscricao from "@/components/painel/ConvidarSemInscricao";
+import RemoverSemInscricao from "@/components/painel/RemoverSemInscricao";
 
 const ABAS = [
   { id: "pedidos", titulo: "Monitores", Icone: UserPlus },
@@ -301,8 +301,9 @@ export default function UsuariosPainel() {
           </div>
 
           {filtro === "nenhuma" && (
-            <ConvidarSemInscricao
-              total={(data.pessoas || []).filter((c) => c.conta_id && categoriasDe(c).includes("nenhuma")).length}
+            <RemoverSemInscricao
+              podeRemover={Boolean(data.pode_remover_contas)}
+              total={(data.pessoas || []).filter((c) => c.conta_id && c.role !== "admin" && c.conta_id !== data.usuario_atual_id && categoriasDe(c).includes("nenhuma")).length}
             />
           )}
 

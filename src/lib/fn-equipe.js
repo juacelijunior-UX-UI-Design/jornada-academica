@@ -82,7 +82,7 @@ export const listarProfessores = createServerFn({ method: "GET" })
     if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não envia comunicados." };
     const [membros, contas] = await Promise.all([
       todos(base44.entities.Equipe.filter({ perfil: "professor" })),
-      base44.entities.User.list(),
+      listarTudo(base44.entities.User),
     ]);
     const comConta = new Set(lista(contas).map((u) => String(u.email || "").trim().toLowerCase()));
     return {
@@ -107,7 +107,7 @@ export const convidarProfessoresSemConta = createServerFn({ method: "POST" })
     if (!permitido(acesso.perfil, PERFIS_GESTAO)) return { ok: false, erro: "Seu perfil não envia comunicados." };
     const [membros, contas] = await Promise.all([
       todos(base44.entities.Equipe.filter({ perfil: "professor" })),
-      base44.entities.User.list(),
+      listarTudo(base44.entities.User),
     ]);
     const comConta = new Set(lista(contas).map((u) => String(u.email || "").trim().toLowerCase()));
     const alvos = membros.filter(
@@ -258,7 +258,7 @@ export const convidarSemInscricao = createServerFn({ method: "POST" })
     if (fechada) return { ok: false, erro: fechada };
 
     const [contas, membros, inscritos, pedidos] = await Promise.all([
-      base44.entities.User.list(),
+      listarTudo(base44.entities.User),
       listarTudo(base44.entities.Equipe, "nome"),
       listarTudo(base44.entities.Participante, "-created_date"),
       listarTudo(base44.entities.SolicitacaoCheckin, "-created_date"),
@@ -319,7 +319,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
     if (perfil !== "administrador") return { ok: false, erro: "Apenas administradores gerenciam usuários." };
 
     const [contas, membros, inscritos, pedidos] = await Promise.all([
-      base44.entities.User.list(),
+      listarTudo(base44.entities.User),
       listarTudo(base44.entities.Equipe, "nome"),
       listarTudo(base44.entities.Participante, "-created_date"),
       listarTudo(base44.entities.SolicitacaoCheckin, "-created_date"),
@@ -686,4 +686,38 @@ export const idsPorCpf = createServerFn({ method: "GET" })
       base44.entities.Participante.filter(cpf.length === 11 ? { cpf } : { cpf: { $regex: cpf } })
     );
     return encontrados.map((p) => p.id);
+  });
+// Remove de uma vez as contas do site sem inscrição, sem perfil de equipe e sem pedido de monitor em aberto
+// (o mesmo grupo "Sem inscrição" do painel). Administradores do app e a própria conta ficam de fora.
+export const removerContasSemInscricao = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    if (context.user.role !== "admin") return { ok: false, erro: "Apenas administradores do aplicativo removem contas." };
+    const base44 = context.getBase44().asServiceRole;
+    const [contas, membros, inscritos, pedidos] = await Promise.all([
+      listarTudo(base44.entities.User),
+      listarTudo(base44.entities.Equipe, "nome"),
+      listarTudo(base44.entities.Participante, "-created_date"),
+      listarTudo(base44.entities.SolicitacaoCheckin, "-created_date"),
+    ]);
+    const chave = (e) => String(e || "").trim().toLowerCase();
+    const ocupados = new Set([
+      ...membros.map((m) => chave(m.email)),
+      ...inscritos.map((i) => chave(i.email)),
+      ...pedidos.filter((s) => s.status !== "aprovada").map((s) => chave(s.email)),
+    ]);
+    const alvos = lista(contas).filter(
+      (u) => chave(u.email) && !ocupados.has(chave(u.email)) && u.role !== "admin" && u.id !== context.user.id
+    );
+    let removidas = 0;
+    const falhas = [];
+    for (const u of alvos) {
+      try {
+        await base44.entities.User.delete(u.id);
+        removidas += 1;
+      } catch (e) {
+        falhas.push({ email: chave(u.email), erro: e?.status === 403 ? "conta protegida" : "erro ao remover" });
+      }
+    }
+    return { ok: true, total: alvos.length, removidas, falhas };
   });
