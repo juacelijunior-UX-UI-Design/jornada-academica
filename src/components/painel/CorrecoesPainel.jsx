@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, FilePen, Loader2, Mail, RefreshCw, Search, X } from "lucide-react";
+import { Check, FilePen, Loader2, Mail, Pencil, RefreshCw, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import CartaoFaixa, { SeloFaixa } from "@/components/painel/CartaoFaixa";
 import SeloStatus from "@/components/SeloStatus";
 import { MudancasPedido } from "@/components/ingresso/CorrecaoTrabalho";
-import { decidirCorrecao, listarCorrecoes, reenviarParecer } from "@/lib/fn-correcoes";
+import { decidirCorrecao, editarParecer, listarCorrecoes, reenviarParecer } from "@/lib/fn-correcoes";
 
 const SITUACAO = { pendente: "pendente", aprovada: "aprovado", recusada: "negado" };
 const ROTULO = { pendente: "Em análise", aprovada: "Aprovada", recusada: "Recusada" };
@@ -35,6 +35,9 @@ const semAcento = (v) =>
 function Pedido({ pedido: s, onDecidido }) {
   const decidir = useServerFn(decidirCorrecao);
   const reenviar = useServerFn(reenviarParecer);
+  const salvarParecer = useServerFn(editarParecer);
+  const [editando, setEditando] = useState(false);
+  const [parecer, setParecer] = useState(s.motivo_recusa || "");
   const [ocupado, setOcupado] = useState("");
   const [recusando, setRecusando] = useState(false);
   const [motivo, setMotivo] = useState("");
@@ -81,6 +84,27 @@ function Pedido({ pedido: s, onDecidido }) {
     }
   }
 
+  async function gravarParecer(comEmail) {
+    if (ocupado) return;
+    setOcupado(comEmail ? "parecer-email" : "parecer-salvar");
+    try {
+      const res = await salvarParecer({ data: { id: s.id, motivo: parecer, reenviar: comEmail } });
+      if (!res?.ok) {
+        toast.error(res?.erro || "Não foi possível salvar o parecer.");
+        return;
+      }
+      if (!comEmail) toast.success("Parecer atualizado.");
+      else if (res.email_enviado) toast.success("Parecer atualizado e enviado por e-mail.");
+      else toast.warning(`Parecer salvo, mas o e-mail não foi enviado: ${res.email_erro || "erro no envio"}.`);
+      setEditando(false);
+      onDecidido();
+    } catch {
+      toast.error("Não foi possível salvar o parecer. Tente novamente.");
+    } finally {
+      setOcupado("");
+    }
+  }
+
   return (
     <li className="jr-card overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-linea bg-fundo/60 px-4 py-3">
@@ -109,11 +133,60 @@ function Pedido({ pedido: s, onDecidido }) {
             A inscrição mudou depois deste pedido. Ao aprovar, ela fica exatamente como na coluna "Depois".
           </p>
         )}
-        {s.status === "recusada" && s.motivo_recusa && (
-          <p className="m-0 text-[0.85rem] text-[#8a1820]">
-            <strong>Motivo da recusa:</strong> {s.motivo_recusa}
-          </p>
-        )}
+        {s.status === "recusada" &&
+          (editando ? (
+            <div className="space-y-2 rounded-lg border border-linea bg-white p-3">
+              <label className="block">
+                <span className="jr-label">Parecer da recusa</span>
+                <textarea
+                  className="jr-input min-h-[4.5rem]"
+                  value={parecer}
+                  onChange={(e) => setParecer(e.target.value)}
+                  maxLength={500}
+                  autoFocus
+                />
+              </label>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setParecer(s.motivo_recusa || "");
+                    setEditando(false);
+                  }}
+                  disabled={Boolean(ocupado)}
+                  className="jr-botao jr-botao-contorno"
+                >
+                  Cancelar
+                </button>
+                <button type="button" onClick={() => gravarParecer(false)} disabled={Boolean(ocupado)} className="jr-botao jr-botao-contorno">
+                  {ocupado === "parecer-salvar" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
+                  Salvar
+                </button>
+                <button type="button" onClick={() => gravarParecer(true)} disabled={Boolean(ocupado)} className="jr-botao jr-botao-primario">
+                  {ocupado === "parecer-email" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mail className="h-4 w-4" aria-hidden="true" />}
+                  Salvar e enviar e-mail
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <p className="m-0 min-w-0 flex-1 text-[0.85rem] text-[#8a1820]">
+                <strong>Parecer da recusa:</strong> {s.motivo_recusa || <em className="text-tinta-suave">sem parecer escrito</em>}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setParecer(s.motivo_recusa || "");
+                  setEditando(true);
+                }}
+                disabled={Boolean(ocupado)}
+                className="jr-botao jr-botao-contorno min-h-9 px-3 text-[0.82rem]"
+              >
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+                Editar parecer
+              </button>
+            </div>
+          ))}
         {s.status !== "pendente" && (
           <p className="m-0 text-[0.78rem] text-tinta-suave">
             Decidido por {s.decidido_por || "—"} em {dataBr(s.decidido_em)}

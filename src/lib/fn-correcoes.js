@@ -318,3 +318,25 @@ export const reenviarParecer = createServerFn({ method: "POST" })
     const envio = await enviarParecer(base44, s);
     return envio.ok ? { ok: true } : { ok: false, erro: envio.erro };
   });
+
+// Edita o parecer de um pedido recusado; com reenviar = true, manda o novo parecer por e-mail.
+export const editarParecer = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    if (!(await exigirGestao(base44, context.user))) return { ok: false, erro: "Apenas administração e suporte editam o parecer." };
+    let s = null;
+    try {
+      s = await base44.entities.SolicitacaoCorrecao.get(String(data?.id || ""));
+    } catch {
+      s = null;
+    }
+    if (!s) return { ok: false, erro: "Pedido não encontrado." };
+    if (s.status !== "recusada") return { ok: false, erro: "Só pedidos recusados têm parecer." };
+    const motivo = limpo(data?.motivo, 500);
+    if (motivo.length < 3) return { ok: false, erro: "Escreva o parecer." };
+    await base44.entities.SolicitacaoCorrecao.update(s.id, { motivo_recusa: motivo });
+    if (data?.reenviar !== true) return { ok: true, email_enviado: false };
+    const envio = await enviarParecer(base44, { ...s, motivo_recusa: motivo });
+    return { ok: true, email_enviado: envio.ok, email_erro: envio.erro };
+  });
