@@ -197,7 +197,7 @@ export default function CorrecoesPainel() {
     <CartaoFaixa
       Icone={FilePen}
       titulo="Pedidos de correção"
-      descricao={data.aberto ? `Quem submeteu pode pedir até ${prazoBr(data.prazo)}, às 23:59 (em Minha inscrição).` : `Pedidos encerrados em ${prazoBr(data.prazo)}.`}
+      descricao={data.aberto ? `Quem submeteu pode pedir até ${prazoBr(data.prazo)}, às 23:59 (na página Correção do trabalho, com e-mail e CPF).` : `Pedidos encerrados em ${prazoBr(data.prazo)}.`}
       extra={
         <>
           {contagem.pendente > 0 && <SeloFaixa>{contagem.pendente} em análise</SeloFaixa>}
