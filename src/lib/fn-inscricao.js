@@ -16,7 +16,7 @@ import {
   mascararCpf,
 } from "@/lib/validacao";
 import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
-import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, todos, listarTudo } from "@/lib/jornada.server";
+import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, listarTudo } from "@/lib/jornada.server";
 import { ipDoPedido, permitir } from "@/lib/limite.server";
 
 const soDigitosOuVazio = (v) => (typeof v === "string" ? v : "");

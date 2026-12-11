@@ -3,16 +3,7 @@ import { requireUser } from "@/lib/auth-middleware";
 import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_CONFIG } from "@/lib/perfis";
 import { DATA_LIBERACAO_CERTIFICADOS } from "@/lib/evento";
-import {
-  CONFIGURACAO_PADRAO,
-  calcularResumo,
-  certificadosLiberados,
-  dataLiberacaoCertificados,
-  descreverRegra,
-  formatarDataBr,
-  obterConfiguracao,
-  salvarConfiguracao,
-  todos, listarTudo } from "@/lib/jornada.server";
+import { CONFIGURACAO_PADRAO, calcularResumo, certificadosLiberados, dataLiberacaoCertificados, descreverRegra, formatarDataBr, obterConfiguracao, salvarConfiguracao, listarTudo } from "@/lib/jornada.server";
 
 import { novoCodigo } from "@/lib/certificado.server";
 
