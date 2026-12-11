@@ -1,33 +1,114 @@
 {
   "name": "SolicitacaoCorrecao",
   "properties": {
-    "participante_id": { "description": "Inscrição (Participante) do trabalho.", "type": "string" },
-    "email": { "description": "E-mail da conta de quem pediu (o mesmo da inscrição).", "maxLength": 150, "type": "string" },
-    "nome_atual": { "maxLength": 150, "type": "string" },
-    "titulo_atual": { "maxLength": 200, "type": "string" },
-    "coautores_atual": { "items": { "type": "string" }, "type": "array" },
-    "nome_novo": { "description": "Nome do apresentador pedido.", "maxLength": 150, "type": "string" },
-    "titulo_novo": { "description": "Título do trabalho pedido.", "maxLength": 200, "type": "string" },
-    "coautores_novo": { "description": "Coautores pedidos (até 9).", "items": { "type": "string" }, "type": "array" },
-    "justificativa": { "description": "Explicação opcional de quem pediu.", "maxLength": 500, "type": "string" },
-    "status": {
-      "description": "Só administração e suporte aprovam ou recusam.",
-      "enum": ["pendente", "aprovada", "recusada"],
-      "enumColors": ["yellow", "green", "red"],
+    "coautores_atual": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "coautores_novo": {
+      "description": "Coautores pedidos (at\u00e9 9).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "decidido_em": {
+      "format": "date-time",
       "type": "string"
     },
-    "motivo_recusa": { "maxLength": 500, "type": "string" },
-    "decidido_por": { "description": "E-mail de quem decidiu.", "type": "string" },
-    "decidido_em": { "format": "date-time", "type": "string" },
-    "parecer_enviado_em": { "description": "Quando o e-mail com o parecer da recusa foi enviado.", "format": "date-time", "type": "string" },
-    "parecer_erro": { "description": "Último erro ao enviar o parecer por e-mail.", "maxLength": 300, "type": "string" }
+    "decidido_por": {
+      "description": "E-mail de quem decidiu.",
+      "type": "string"
+    },
+    "email": {
+      "description": "E-mail da conta de quem pediu (o mesmo da inscri\u00e7\u00e3o).",
+      "maxLength": 150,
+      "type": "string"
+    },
+    "justificativa": {
+      "description": "Explica\u00e7\u00e3o opcional de quem pediu.",
+      "maxLength": 500,
+      "type": "string"
+    },
+    "motivo_recusa": {
+      "maxLength": 500,
+      "type": "string"
+    },
+    "nome_atual": {
+      "maxLength": 150,
+      "type": "string"
+    },
+    "nome_novo": {
+      "description": "Nome do apresentador pedido.",
+      "maxLength": 150,
+      "type": "string"
+    },
+    "parecer_enviado_em": {
+      "description": "Quando o e-mail com o parecer da recusa foi enviado.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "parecer_erro": {
+      "description": "\u00daltimo erro ao enviar o parecer por e-mail.",
+      "maxLength": 300,
+      "type": "string"
+    },
+    "participante_id": {
+      "description": "Inscri\u00e7\u00e3o (Participante) do trabalho.",
+      "type": "string"
+    },
+    "status": {
+      "description": "S\u00f3 administra\u00e7\u00e3o e suporte aprovam ou recusam.",
+      "enum": [
+        "pendente",
+        "aprovada",
+        "recusada"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "type": "string"
+    },
+    "titulo_atual": {
+      "maxLength": 200,
+      "type": "string"
+    },
+    "titulo_novo": {
+      "description": "T\u00edtulo do trabalho pedido.",
+      "maxLength": 200,
+      "type": "string"
+    }
   },
-  "required": ["participante_id", "email", "status"],
+  "required": [
+    "participante_id",
+    "email",
+    "status"
+  ],
   "type": "object",
   "rls": {
-    "create": { "user_condition": { "role": "admin" } },
-    "read": { "user_condition": { "role": "admin" } },
-    "update": { "user_condition": { "role": "admin" } },
-    "delete": { "user_condition": { "role": "admin" } }
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
   }
 }
