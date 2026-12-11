@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarCheck, Ear, Presentation, Table2, UserRoundCheck } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, Ear, Presentation, Table2, UserRoundCheck } from "lucide-react";
 import SecaoMetricas from "@/components/painel/SecaoMetricas";
 
 // Cores validadas para daltonismo, nesta ordem (vizinhas na barra segmentada).
@@ -239,7 +239,7 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
         )
       }
     >
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <Kpi
           Icone={UserRoundCheck}
           rotulo="Pessoas presentes"
@@ -254,6 +254,13 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
           valor={`${num(dia?.apresentadores_presentes)}/${num(dia?.apresentadores_previstos)}`}
           detalhe={`${pct(dia?.apresentadores_presentes, dia?.apresentadores_previstos)}% com trabalho no dia já chegaram`}
           progresso={pct(dia?.apresentadores_presentes, dia?.apresentadores_previstos)}
+        />
+        <Kpi
+          Icone={ClipboardCheck}
+          rotulo={`Trabalhos avaliados de ${dia?.curto || "—"}`}
+          valor={`${num(dia?.trabalhos_avaliados)}/${num(dia?.apresentadores_presentes)}`}
+          detalhe={`${pct(dia?.trabalhos_avaliados, dia?.apresentadores_presentes)}% dos trabalhos apresentados no dia já têm ficha de avaliação`}
+          progresso={pct(dia?.trabalhos_avaliados, dia?.apresentadores_presentes)}
         />
         <Kpi Icone={Ear} rotulo="Ouvintes presentes" valor={num(p.ouvintes)} detalhe={`e ${num(p.apresentadores)} apresentadores no total`} />
       </div>

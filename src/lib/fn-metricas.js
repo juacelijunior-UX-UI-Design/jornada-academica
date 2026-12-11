@@ -25,7 +25,7 @@ const FAIXA_MIN = 15;
 const METODOS = ["qr", "cpf", "checkin", "chamada"];
 
 // Presenças: quem veio, por dia, por horário de chegada, por atividade, por tipo de registro e por monitor.
-function resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agora }) {
+function resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agora, comFichaIds = new Set() }) {
   const porId = new Map(inscritos.map((p) => [p.id, p]));
   const nomeEquipe = new Map(equipeToda.map((m) => [minusculo(m.email), m.nome]));
   const unicos = new Set();
@@ -84,6 +84,8 @@ function resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agor
     // Apresentadores com trabalho marcado para o dia (cronograma) que já têm presença no dia.
     const doDia = inscritos.filter((p) => p.tipo !== "participante" && p.avaliacao !== "negado" && apresentacaoDe(p.id)?.dia === d);
     const presentesDoDia = doDia.filter((p) => info?.pessoas.has(p.id)).length;
+    // Trabalhos apresentados no dia (apresentador presente) que já têm ficha de avaliação concluída.
+    const avaliadosDoDia = doDia.filter((p) => info?.pessoas.has(p.id) && comFichaIds.has(p.id)).length;
     const rotulo = DIAS_CRONOGRAMA.find((x) => x.dia === d);
     return {
       dia: d,
@@ -92,6 +94,7 @@ function resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agor
       registros: minutos.length,
       apresentadores_previstos: doDia.length,
       apresentadores_presentes: presentesDoDia,
+      trabalhos_avaliados: avaliadosDoDia,
       faixas,
     };
   });
@@ -299,7 +302,7 @@ export const metricasPainel = createServerFn({ method: "GET" })
       },
       por_dia: porDia,
       fichas_professores: fichasProfessores,
-      presencas: resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agora }),
+      presencas: resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agora, comFichaIds }),
       areas: [...areas.values()].sort((a, b) => b.total - a.total || a.area.localeCompare(b.area, "pt-BR")),
       professores,
     };
