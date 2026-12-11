@@ -84,12 +84,13 @@ function resumoPresencas({ presencas, inscritos, sessoes, equipeToda, hoje, agor
     // Apresentadores com trabalho marcado para o dia (cronograma) que já têm presença no dia.
     const doDia = inscritos.filter((p) => p.tipo !== "participante" && p.avaliacao !== "negado" && apresentacaoDe(p.id)?.dia === d);
     const presentesDoDia = doDia.filter((p) => info?.pessoas.has(p.id)).length;
-    // Trabalhos apresentados no dia (apresentador presente) que já têm ficha de avaliação concluída.
-    const avaliadosDoDia = doDia.filter((p) => info?.pessoas.has(p.id) && comFichaIds.has(p.id)).length;
+    // Trabalhos do dia (cronograma) que já têm ficha de avaliação concluída.
+    const avaliadosDoDia = doDia.filter((p) => comFichaIds.has(p.id)).length;
     const rotulo = DIAS_CRONOGRAMA.find((x) => x.dia === d);
     return {
       dia: d,
       curto: rotulo?.curto || d,
+      longo: rotulo?.longo || d,
       pessoas: info?.pessoas.size || 0,
       registros: minutos.length,
       apresentadores_previstos: doDia.length,

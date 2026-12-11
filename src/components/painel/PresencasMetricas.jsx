@@ -257,10 +257,10 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
         />
         <Kpi
           Icone={ClipboardCheck}
-          rotulo={`Trabalhos avaliados de ${dia?.curto || "—"}`}
-          valor={`${num(dia?.trabalhos_avaliados)}/${num(dia?.apresentadores_presentes)}`}
-          detalhe={`${pct(dia?.trabalhos_avaliados, dia?.apresentadores_presentes)}% dos trabalhos apresentados no dia já têm ficha de avaliação`}
-          progresso={pct(dia?.trabalhos_avaliados, dia?.apresentadores_presentes)}
+          rotulo={`Trabalhos com ficha · ${dia?.longo || dia?.curto || "—"}`}
+          valor={`${num(dia?.trabalhos_avaliados)}/${num(dia?.apresentadores_previstos)}`}
+          detalhe={`${pct(dia?.trabalhos_avaliados, dia?.apresentadores_previstos)}% dos trabalhos do dia já têm ficha de avaliação`}
+          progresso={pct(dia?.trabalhos_avaliados, dia?.apresentadores_previstos)}
         />
         <Kpi Icone={Ear} rotulo="Ouvintes presentes" valor={num(p.ouvintes)} detalhe={`e ${num(p.apresentadores)} apresentadores no total`} />
       </div>
