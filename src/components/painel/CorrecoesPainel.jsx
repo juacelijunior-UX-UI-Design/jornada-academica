@@ -86,7 +86,7 @@ function Pedido({ pedido: s, onDecidido }) {
         )}
         {!s.existe && <p className="jr-alerta jr-alerta-erro m-0">A inscrição deste trabalho foi excluída.</p>}
         {mudouDepois && (
-          <p className="jr-alerta m-0 text-[0.85rem]">
+          <p className="jr-alerta jr-alerta-info m-0 text-[0.85rem]">
             A inscrição mudou depois deste pedido. Ao aprovar, ela fica exatamente como na coluna "Depois".
           </p>
         )}
