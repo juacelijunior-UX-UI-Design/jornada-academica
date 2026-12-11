@@ -18,7 +18,9 @@
     },
     "motivo_recusa": { "maxLength": 500, "type": "string" },
     "decidido_por": { "description": "E-mail de quem decidiu.", "type": "string" },
-    "decidido_em": { "format": "date-time", "type": "string" }
+    "decidido_em": { "format": "date-time", "type": "string" },
+    "parecer_enviado_em": { "description": "Quando o e-mail com o parecer da recusa foi enviado.", "format": "date-time", "type": "string" },
+    "parecer_erro": { "description": "Último erro ao enviar o parecer por e-mail.", "maxLength": 300, "type": "string" }
   },
   "required": ["participante_id", "email", "status"],
   "type": "object",

@@ -43,6 +43,79 @@ function resumoPedido(s) {
   };
 }
 
+// ---- Parecer da recusa por e-mail ----
+const escapar = (v) =>
+  String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const ASSUNTO_PARECER = "6ª Jornada Acadêmica UNINASSAU – Parecer do seu pedido de correção do trabalho";
+
+function linhaMudanca(rotulo, antes, depois) {
+  if (antes === depois) return "";
+  const td = 'style="padding:8px 10px;border-top:1px solid #d5dbea;vertical-align:top;font-size:14px;line-height:1.45"';
+  return `<tr><td ${td}><strong>${rotulo}</strong></td><td ${td}>${escapar(antes) || "—"}</td><td ${td}>${escapar(depois) || "—"}</td></tr>`;
+}
+
+function htmlParecer(s, p) {
+  const nome = escapar(limpo(p?.nome || s.nome_atual, 150) || "participante");
+  const titulo = escapar(limpo(p?.titulo || s.titulo_atual, 200) || "sem título");
+  const motivo = escapar(limpo(s.motivo_recusa, 500));
+  const linhas = [
+    linhaMudanca("Apresentador(a)", s.nome_atual || "", s.nome_novo || ""),
+    linhaMudanca("Título", s.titulo_atual || "", s.titulo_novo || ""),
+    linhaMudanca("Coautores", listaLimpa(s.coautores_atual).join("; "), listaLimpa(s.coautores_novo).join("; ")),
+  ].join("");
+  const th = 'style="padding:8px 10px;text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#fff"';
+  const par = 'style="margin:0 0 14px;font-size:15px;line-height:1.6"';
+  const site = "https://6jornadaacaduninassau.com";
+  const aberto = correcoesAbertas();
+  return `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#1a1f36">
+  <div style="background:#011c63;border-bottom:4px solid #ffcb0c;padding:18px 22px;border-radius:12px 12px 0 0">
+    <p style="margin:0;color:#ffcb0c;font-weight:bold;font-size:13px;letter-spacing:.08em">6ª JORNADA ACADÊMICA · UNINASSAU TERESINA</p>
+    <h1 style="margin:6px 0 0;color:#fff;font-size:21px">Parecer do seu pedido de correção</h1>
+  </div>
+  <div style="border:1px solid #d5dbea;border-top:0;padding:22px;border-radius:0 0 12px 12px">
+    <p style="margin:0 0 14px;font-size:15px">Prezado(a) ${nome},</p>
+    <p ${par}>Informamos que o pedido de correção do trabalho <strong>“${titulo}”</strong> foi analisado pela Comissão Organizadora e <strong>não foi aprovado</strong>. Os dados da inscrição continuam como estavam.</p>
+    <div style="margin:0 0 16px;background:#fdecee;border-left:4px solid #c62832;padding:12px 14px;border-radius:0 8px 8px 0">
+      <p style="margin:0 0 4px;font-size:12px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#8a1820">Parecer da comissão</p>
+      <p style="margin:0;font-size:15px;line-height:1.55">${motivo || "O pedido não atende às normas do evento para correção dos dados do trabalho."}</p>
+    </div>
+    ${linhas ? `<p style="margin:0 0 6px;font-size:14px;font-weight:bold;color:#011c63">O que foi pedido</p>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #d5dbea;margin:0 0 16px">
+      <tr style="background:#011c63"><th ${th}>Campo</th><th ${th}>Como está</th><th ${th}>Pedido</th></tr>${linhas}
+    </table>` : ""}
+    ${aberto ? `<p ${par}>Você pode enviar um <strong>novo pedido, já com os ajustes indicados, até ${PRAZO_BR}, às 23:59</strong>, informando o mesmo e-mail e CPF da inscrição:</p>
+    <p style="margin:0 0 16px;text-align:center"><a href="${site}/correcao" style="display:inline-block;background:#ffcb0c;color:#011c63;font-weight:bold;text-decoration:none;padding:13px 24px;border-radius:10px;font-size:16px">Fazer novo pedido de correção</a></p>` : ""}
+    <p ${par}>Em caso de dúvidas, entre em contato com a organização do evento.</p>
+    <p style="margin:18px 0 0;font-size:15px;line-height:1.5">Atenciosamente,<br><strong>Comissão Organizadora</strong><br>6ª Jornada Acadêmica – UNINASSAU Teresina<br><a href="${site}" style="color:#0040ce">6jornadaacaduninassau.com</a></p>
+  </div>
+</div>`;
+}
+
+// Envia o parecer ao e-mail da inscrição (ou do pedido) e registra o resultado no pedido.
+async function enviarParecer(base44, s) {
+  let p = null;
+  try {
+    p = await base44.entities.Participante.get(s.participante_id);
+  } catch {
+    p = null;
+  }
+  const para = String(p?.email || s.email || "").trim();
+  let ok = false;
+  let erro = "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) erro = "E-mail inválido na inscrição.";
+  else {
+    try {
+      const { enviarPorGmail } = await import("@/lib/gmail.server");
+      ok = await enviarPorGmail(base44, { para, assunto: ASSUNTO_PARECER, html: htmlParecer(s, p) });
+      if (!ok) erro = "O Gmail recusou o envio.";
+    } catch {
+      erro = "Não foi possível conectar ao Gmail.";
+    }
+  }
+  await base44.entities.SolicitacaoCorrecao.update(s.id, ok ? { parecer_enviado_em: new Date().toISOString(), parecer_erro: "" } : { parecer_erro: erro });
+  return { ok, erro };
+}
+
 // O que o certificado mostra hoje (para preencher o formulário).
 const dadosAtuais = (p) => ({
   nome: limpo(p.nome, 150),
@@ -176,6 +249,8 @@ export const listarCorrecoes = createServerFn({ method: "GET" })
           disciplina: p?.disciplina || "",
           formato: p?.formato || "",
           apresentou: p?.apresentou === true,
+          parecer_enviado_em: s.parecer_enviado_em || "",
+          parecer_erro: s.parecer_erro || "",
         };
       }),
     };
@@ -213,11 +288,33 @@ export const decidirCorrecao = createServerFn({ method: "POST" })
         for (const c of certs) await base44.entities.Certificado.update(c.id, { nome: novo.nome });
       }
     }
-    await base44.entities.SolicitacaoCorrecao.update(s.id, {
+    const decisao = {
       status: aprovar ? "aprovada" : "recusada",
       motivo_recusa: aprovar ? "" : limpo(data?.motivo, 500),
       decidido_por: String(context.user?.email || ""),
       decidido_em: new Date().toISOString(),
-    });
-    return { ok: true, status: aprovar ? "aprovada" : "recusada" };
+    };
+    await base44.entities.SolicitacaoCorrecao.update(s.id, decisao);
+    if (aprovar) return { ok: true, status: "aprovada" };
+    // Recusa: o parecer vai por e-mail para quem pediu.
+    const envio = await enviarParecer(base44, { ...s, ...decisao });
+    return { ok: true, status: "recusada", email_enviado: envio.ok, email_erro: envio.erro };
+  });
+
+// Reenvia o e-mail com o parecer de um pedido recusado.
+export const reenviarParecer = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ data, context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    if (!(await exigirGestao(base44, context.user))) return { ok: false, erro: "Apenas administração e suporte enviam o parecer." };
+    let s = null;
+    try {
+      s = await base44.entities.SolicitacaoCorrecao.get(String(data?.id || ""));
+    } catch {
+      s = null;
+    }
+    if (!s) return { ok: false, erro: "Pedido não encontrado." };
+    if (s.status !== "recusada") return { ok: false, erro: "Só pedidos recusados recebem o parecer por e-mail." };
+    const envio = await enviarParecer(base44, s);
+    return envio.ok ? { ok: true } : { ok: false, erro: envio.erro };
   });

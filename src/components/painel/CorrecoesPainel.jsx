@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, FilePen, Loader2, RefreshCw, Search, X } from "lucide-react";
+import { Check, FilePen, Loader2, Mail, RefreshCw, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import CartaoFaixa, { SeloFaixa } from "@/components/painel/CartaoFaixa";
 import SeloStatus from "@/components/SeloStatus";
 import { MudancasPedido } from "@/components/ingresso/CorrecaoTrabalho";
-import { decidirCorrecao, listarCorrecoes } from "@/lib/fn-correcoes";
+import { decidirCorrecao, listarCorrecoes, reenviarParecer } from "@/lib/fn-correcoes";
 
 const SITUACAO = { pendente: "pendente", aprovada: "aprovado", recusada: "negado" };
 const ROTULO = { pendente: "Em análise", aprovada: "Aprovada", recusada: "Recusada" };
@@ -34,6 +34,7 @@ const semAcento = (v) =>
 
 function Pedido({ pedido: s, onDecidido }) {
   const decidir = useServerFn(decidirCorrecao);
+  const reenviar = useServerFn(reenviarParecer);
   const [ocupado, setOcupado] = useState("");
   const [recusando, setRecusando] = useState(false);
   const [motivo, setMotivo] = useState("");
@@ -52,11 +53,29 @@ function Pedido({ pedido: s, onDecidido }) {
         toast.error(res?.erro || "Não foi possível salvar a decisão.");
         return;
       }
-      toast.success(aprovar ? "Correção aprovada. A inscrição foi atualizada." : "Pedido recusado.");
+      if (aprovar) toast.success("Correção aprovada. A inscrição foi atualizada.");
+      else if (res.email_enviado) toast.success("Pedido recusado. O parecer foi enviado por e-mail.");
+      else toast.warning(`Pedido recusado, mas o e-mail não foi enviado: ${res.email_erro || "erro no envio"}. Use "Reenviar parecer".`);
       setRecusando(false);
       onDecidido();
     } catch {
       toast.error("Não foi possível salvar a decisão. Tente novamente.");
+    } finally {
+      setOcupado("");
+    }
+  }
+
+  async function mandarParecer() {
+    if (ocupado) return;
+    setOcupado("parecer");
+    try {
+      const res = await reenviar({ data: { id: s.id } });
+      if (res?.ok) {
+        toast.success("Parecer enviado por e-mail.");
+        onDecidido();
+      } else toast.error(res?.erro || "Não foi possível enviar o parecer.");
+    } catch {
+      toast.error("Não foi possível enviar o parecer. Tente novamente.");
     } finally {
       setOcupado("");
     }
@@ -100,13 +119,27 @@ function Pedido({ pedido: s, onDecidido }) {
             Decidido por {s.decidido_por || "—"} em {dataBr(s.decidido_em)}
           </p>
         )}
+        {s.status === "recusada" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-linea bg-fundo/50 px-3 py-2">
+            <span className={`flex items-center gap-1.5 text-[0.82rem] ${s.parecer_enviado_em ? "text-[#1d6b3a]" : "text-[#8a1820]"}`}>
+              <Mail className="h-4 w-4 flex-none" aria-hidden="true" />
+              {s.parecer_enviado_em
+                ? `Parecer enviado por e-mail em ${dataBr(s.parecer_enviado_em)}`
+                : `Parecer ainda não enviado por e-mail${s.parecer_erro ? ` (${s.parecer_erro})` : ""}`}
+            </span>
+            <button type="button" onClick={mandarParecer} disabled={Boolean(ocupado)} className="jr-botao jr-botao-contorno min-h-9 px-3 text-[0.82rem]">
+              {ocupado === "parecer" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mail className="h-4 w-4" aria-hidden="true" />}
+              {s.parecer_enviado_em ? "Reenviar parecer" : "Enviar parecer"}
+            </button>
+          </div>
+        )}
 
         {s.status === "pendente" && s.existe && (
           <>
             {recusando && (
               <label className="block">
                 <span className="jr-label">
-                  Motivo da recusa <span className="font-normal text-tinta-suave">(opcional, a pessoa vê)</span>
+                  Parecer da recusa <span className="font-normal text-tinta-suave">(vai por e-mail para quem pediu)</span>
                 </span>
                 <textarea
                   className="jr-input min-h-[3.5rem]"
