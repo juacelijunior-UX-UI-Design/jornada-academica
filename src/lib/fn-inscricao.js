@@ -17,7 +17,7 @@ import {
 } from "@/lib/validacao";
 import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
 import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, listarTudo } from "@/lib/jornada.server";
-import { ipDoPedido, permitir } from "@/lib/limite.server";
+import { freio } from "@/lib/seguranca.server";
 
 const soDigitosOuVazio = (v) => (typeof v === "string" ? v : "");
 
@@ -52,7 +52,7 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
   // A inscrição é pública, mas limitada por origem: evita criação em massa de registros e e-mails.
   // Só conta tentativa com o formulário válido, e o limite é alto porque muitos alunos usam o mesmo
   // Wi-Fi da faculdade (mesmo endereço de internet).
-  if (!permitir(`inscricao:${ipDoPedido()}`, 300, 60 * 60 * 1000)) {
+  if (!(await freio(base44, "inscricao:trabalho", 300, 60 * 60 * 1000, "Criação de inscrições de trabalho"))) {
     return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
   }
 
@@ -143,7 +143,7 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
   if (Object.keys(erros).length) return { ok: false, erros };
 
   // Mesmo limite por origem da submissão (só tentativas válidas; alto por causa do Wi-Fi compartilhado).
-  if (!permitir(`participacao:${ipDoPedido()}`, 300, 60 * 60 * 1000)) {
+  if (!(await freio(base44, "inscricao:participante", 300, 60 * 60 * 1000, "Criação de inscrições de participante"))) {
     return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
   }
 

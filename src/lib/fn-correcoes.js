@@ -5,6 +5,7 @@ import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { apenasDigitos } from "@/lib/validacao";
 import { PERFIS_GESTAO } from "@/lib/perfis";
 import { MAX_COAUTORES, PRAZO_CORRECOES, correcoesAbertas, cursoPadrao } from "@/lib/evento";
+import { falhaIdentificacao, freio } from "@/lib/seguranca.server";
 
 // Pedidos de correção do trabalho: quem submeteu pede, na página "Correção do trabalho" (e-mail e CPF, sem login), para corrigir o título,
 // o nome do apresentador ou os coautores. Nada muda no cadastro até a administração ou o suporte aprovar.
@@ -130,12 +131,17 @@ async function localizar(base44, data) {
   const email = String(data?.email || "").trim().toLowerCase();
   if (cpf.length !== 11 || !email) return null;
   const lista = await todos(base44.entities.Participante.filter({ cpf }));
-  return lista.find((p) => String(p.email || "").trim().toLowerCase() === email && ehSubmissao(p)) || null;
+  const achado = lista.find((p) => String(p.email || "").trim().toLowerCase() === email && ehSubmissao(p)) || null;
+  if (!achado) await falhaIdentificacao(base44, "correcao", "E-mail e CPF não conferem com um trabalho inscrito");
+  return achado;
 }
 
 // Página "Correção do trabalho": dados atuais do trabalho e os pedidos já feitos.
 export const consultarCorrecao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
   const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "correcao:consultar", 300, 60 * 60 * 1000, "Consulta de correção do trabalho"))) {
+    return { encontrado: false, erro: NAO_ENCONTRADO };
+  }
   const p = await localizar(base44, data);
   if (!p) return { encontrado: false, erro: NAO_ENCONTRADO };
   const pedidos = (await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id }))).sort((a, b) =>
@@ -157,6 +163,9 @@ export const consultarCorrecao = createServerFn({ method: "POST" }).handler(asyn
 // Envia (ou substitui, se ainda estiver em análise) o pedido de correção.
 export const solicitarCorrecao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
   const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "correcao:solicitar", 60, 60 * 60 * 1000, "Pedido de correção do trabalho"))) {
+    return { ok: false, erro: "Recebemos muitos pedidos deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente." };
+  }
   const p = await localizar(base44, data);
   if (!p) return { ok: false, erro: NAO_ENCONTRADO };
   if (p.avaliacao === "negado") return { ok: false, erro: "Trabalhos recusados não recebem certificado de apresentação." };
@@ -210,6 +219,9 @@ export const solicitarCorrecao = createServerFn({ method: "POST" }).handler(asyn
 // Cancela o pedido que ainda está em análise.
 export const cancelarCorrecao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
   const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "correcao:cancelar", 60, 60 * 60 * 1000, "Cancelamento de pedido de correção"))) {
+    return { ok: false, erro: "Recebemos muitos pedidos deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente." };
+  }
   const p = await localizar(base44, data);
   if (!p) return { ok: false, erro: NAO_ENCONTRADO };
   const pendentes = await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id, status: "pendente" }));

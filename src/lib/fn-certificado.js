@@ -3,6 +3,7 @@ import { apenasDigitos, mascaraCpf } from "@/lib/validacao";
 import { EVENTO, apresentouTrabalho, cargaHorariaCertificado } from "@/lib/evento";
 import { CODIGO_VALIDO, garantirCertificado, garantirCertificadoOrganizacao } from "@/lib/certificado.server";
 import { CARGA_HORARIA_ORGANIZACAO } from "@/lib/perfis";
+import { falhaIdentificacao, freio } from "@/lib/seguranca.server";
 import {
   calcularResumo,
   certificadosLiberados,
@@ -14,9 +15,15 @@ import {
 
 // Validação pública pelo código de autenticidade: mostra só nome, curso, horas e evento.
 export const validarCertificado = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
-  const codigo = String(data?.codigo || "").trim().toUpperCase().slice(0, 20);
-  if (!CODIGO_VALIDO.test(codigo)) return { encontrado: false };
   const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "certificado:validar", 600, 60 * 60 * 1000, "Validação de código de certificado"))) {
+    return { encontrado: false };
+  }
+  const codigo = String(data?.codigo || "").trim().toUpperCase().slice(0, 20);
+  if (!CODIGO_VALIDO.test(codigo)) {
+    await falhaIdentificacao(base44, "certificado:validar", "Código de certificado em formato inválido");
+    return { encontrado: false };
+  }
   if (!certificadosLiberados(await obterConfiguracao(base44))) return { encontrado: false };
   const cert = (await todos(base44.entities.Certificado.filter({ codigo })))[0];
   if (!cert) return { encontrado: false };
@@ -67,6 +74,9 @@ export const validarCertificado = createServerFn({ method: "POST" }).handler(asy
 // Certificado de organização do evento (monitores validados): e-mail + matrícula (ou CPF) do pedido de monitor.
 export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
   const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "certificado:organizacao", 300, 60 * 60 * 1000, "Consulta de certificado de organização"))) {
+    return { status: "nao_encontrado" };
+  }
   const config = await obterConfiguracao(base44);
   if (!certificadosLiberados(config)) {
     return {
@@ -87,7 +97,10 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
   const pedido = pedidos.find(
     (p) => (p.matricula && apenasDigitos(p.matricula) === documento) || (p.cpf && apenasDigitos(p.cpf) === documento),
   );
-  if (!pedido) return { status: "nao_encontrado" };
+  if (!pedido) {
+    await falhaIdentificacao(base44, "certificado:organizacao", "E-mail e documento não conferem com um pedido de monitor");
+    return { status: "nao_encontrado" };
+  }
 
   const primeiroNome = String(membro.nome).trim().split(/\s+/)[0];
   if (membro.servico !== "aprovado") return { status: "organizacao_pendente", primeiro_nome: primeiroNome };
@@ -116,6 +129,9 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
 // Consulta pública do certificado: CPF e e-mail juntos. Nunca revela se um CPF existe.
 export const consultarCertificado = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
   const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "certificado:consulta", 600, 60 * 60 * 1000, "Consulta de certificado"))) {
+    return { status: "nao_encontrado" };
+  }
   const config = await obterConfiguracao(base44);
 
   if (!certificadosLiberados(config)) {
@@ -132,7 +148,10 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
 
   const encontrados = await todos(base44.entities.Participante.filter({ cpf }));
   const aluno = encontrados.find((p) => String(p.email).toLowerCase() === email);
-  if (!aluno) return { status: "nao_encontrado" };
+  if (!aluno) {
+    await falhaIdentificacao(base44, "certificado:consulta", "CPF e e-mail não conferem com uma inscrição");
+    return { status: "nao_encontrado" };
+  }
 
   const { alunos } = await calcularResumo(base44, { participanteId: aluno.id });
   const resumo = alunos[0];

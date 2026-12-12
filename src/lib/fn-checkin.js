@@ -5,6 +5,7 @@ import { todos, listarTudo } from "@/lib/jornada.server";
 import { EMAIL, acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { PERFIS_CHAMADA } from "@/lib/perfis";
 import { MONITORES_ABERTAS, cursoPadrao } from "@/lib/evento";
+import { freio } from "@/lib/seguranca.server";
 
 const MSG_MONITORES_ENCERRADAS = "As inscrições para monitor estão encerradas.";
 
@@ -84,6 +85,9 @@ export const solicitarAcessoCheckin = createServerFn({ method: "POST" })
 export const inscreverMonitor = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
   if (!MONITORES_ABERTAS) return { ok: false, encerradas: true, erro: MSG_MONITORES_ENCERRADAS };
   const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "monitor:inscricao", 20, 60 * 60 * 1000, "Inscrição de monitor"))) {
+    return { ok: false, erro: "Recebemos muitos pedidos deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente." };
+  }
   const nome = String(data?.nome || "").trim().replace(/\s+/g, " ").slice(0, 150);
   const email = String(data?.email || "").trim().toLowerCase().slice(0, 150);
   const telefone = normalizarTelefone(data?.telefone).slice(0, 11);
