@@ -13,20 +13,24 @@ export const PERFIS = {
 export const PERFIS_EQUIPE = ["administrador", "suporte", "professor", "avaliador", "monitor"];
 // Visão geral: só administração e suporte (o professor só avalia submissões; o monitor só faz presença).
 export const PERFIS_GESTAO = ["administrador", "suporte"];
+// Evento encerrado: o painel administrativo fica só com administração e suporte.
+// Professores, avaliadores e monitores continuam cadastrados na equipe, mas não entram mais no painel.
+export const PERFIS_PAINEL = PERFIS_GESTAO;
+export const temPainel = (perfil) => PERFIS_PAINEL.includes(perfil);
 // Aba Inscrições: o professor entra, mas só na parte de Submissões (ver o trabalho, aprovar ou negar e marcar apresentação).
-export const PERFIS_INSCRICAO = ["administrador", "suporte", "professor"];
+export const PERFIS_INSCRICAO = PERFIS_PAINEL;
 // Participantes (ouvintes) e edição dos dados pessoais dos inscritos: só administração e suporte.
 export const PERFIS_PARTICIPANTES = ["administrador", "suporte"];
 // Quem aprova ou nega as submissões.
-export const PERFIS_AVALIACAO = ["administrador", "suporte", "professor"];
+export const PERFIS_AVALIACAO = PERFIS_PAINEL;
 // Fichas de avaliação: professores e avaliadores (banca externa) preenchem; gestão acompanha.
-export const PERFIS_FICHAS = ["administrador", "suporte", "professor", "avaliador"];
+export const PERFIS_FICHAS = PERFIS_PAINEL;
 // Quem preenche fichas como avaliador (aparece no seletor da gestão).
 export const PERFIS_AVALIADORES = ["professor", "avaliador"];
 // Marcar que o trabalho foi apresentado (certificado de 20 h): administração, suporte e professor.
 // O professor não edita nem exclui inscrições.
-export const PERFIS_APRESENTACAO = ["administrador", "suporte", "professor"];
-export const PERFIS_CHAMADA = ["administrador", "suporte", "monitor"];
+export const PERFIS_APRESENTACAO = PERFIS_PAINEL;
+export const PERFIS_CHAMADA = PERFIS_PAINEL;
 export const PERFIS_CONFIG = ["administrador", "suporte"];
 
 // A ordem aqui é a ordem do menu; `grupo` separa o menu em blocos.
@@ -126,7 +130,7 @@ export const SECOES_PAINEL = [
 
 export const podeAcessar = (perfil, secao, permissoes = []) => {
   const s = SECOES_PAINEL.find((x) => x.id === secao);
-  if (!s || !perfil) return false;
+  if (!s || !perfil || !temPainel(perfil)) return false;
   return s.perfis.includes(perfil) || Boolean(s.permissao && (permissoes || []).includes(s.permissao));
 };
 
@@ -144,7 +148,7 @@ export function secaoDaRota(caminho) {
 // Primeira seção liberada para o perfil (para onde ele vai ao abrir o painel).
 // Professores e avaliadores caem direto nas Fichas de avaliação.
 export const primeiraSecao = (perfil, permissoes = []) => {
-  if (PERFIS_AVALIADORES.includes(perfil)) return SECOES_PAINEL.find((s) => s.id === "fichas") ?? null;
+  if (!temPainel(perfil)) return null;
   return SECOES_PAINEL.find((s) => podeAcessar(perfil, s.id, permissoes)) ?? null;
 };
 

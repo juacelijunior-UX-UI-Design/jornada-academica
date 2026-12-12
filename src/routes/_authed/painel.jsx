@@ -7,7 +7,7 @@ import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import { LOGO_JORNADA, LOGO_UNINASSAU } from "@/lib/evento";
 import { meuAcesso } from "@/lib/fn-equipe";
-import { PERFIS, PERFIS_AVALIADORES, ehEquipe, podeAcessar, primeiraSecao, secaoDaRota } from "@/lib/perfis";
+import { PERFIS, ehEquipe, podeAcessar, primeiraSecao, secaoDaRota, temPainel } from "@/lib/perfis";
 import PainelNav from "@/components/painel/PainelNav";
 
 export const Route = createFileRoute("/_authed/painel")({
@@ -19,7 +19,8 @@ export const Route = createFileRoute("/_authed/painel")({
 function PainelLayout() {
   const acesso = Route.useLoaderData();
   const { logout } = useAuth();
-  const liberado = ehEquipe(acesso.perfil);
+  const liberado = temPainel(acesso.perfil);
+  const encerrado = !liberado && ehEquipe(acesso.perfil);
   const { pathname } = useLocation();
   // Cada perfil só abre as seções dele (o monitor, por exemplo, só Chamada e Check-in).
   const secao = secaoDaRota(pathname);
@@ -46,7 +47,7 @@ function PainelLayout() {
   // Ao abrir o painel numa seção que o perfil não tem (como a Visão geral, para o monitor),
   // vai direto para a primeira seção liberada.
   // Professores e avaliadores começam pelas Fichas de avaliação.
-  const vaiParaInicio = bloqueada || (liberado && PERFIS_AVALIADORES.includes(acesso.perfil));
+  const vaiParaInicio = bloqueada;
   if (vaiParaInicio && secao === "visao" && inicio) return <Navigate to={inicio.to} replace />;
 
   const nome = acesso.nome || acesso.email || "";
@@ -146,6 +147,20 @@ function PainelLayout() {
               </div>
             ) : liberado ? (
               <Outlet />
+            ) : encerrado ? (
+              <div className="jr-card p-6">
+                <h1 className="flex items-center gap-2 font-heading text-[1.3rem] font-extrabold text-navy">
+                  <Lock className="h-5 w-5 text-royal" aria-hidden="true" />
+                  Acesso ao painel encerrado
+                </h1>
+                <p className="mt-2">
+                  A 6ª Jornada Acadêmica terminou e o painel administrativo agora fica disponível só para a administração e o suporte.
+                  Obrigado pela sua participação como {PERFIS[acesso.perfil]}!
+                </p>
+                <p className="mt-3">
+                  <Link to="/">Voltar ao site do evento</Link>
+                </p>
+              </div>
             ) : (
               <div className="jr-card p-6">
                 <h1 className="font-heading text-[1.3rem] font-extrabold text-navy">Painel administrativo</h1>

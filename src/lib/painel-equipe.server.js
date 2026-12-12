@@ -1,6 +1,7 @@
 // Resolve o perfil do usuário logado. A lista de perfis (Equipe) só é escrita por administradores.
 import { todos } from "@/lib/jornada.server";
 import { participantePorEmail } from "@/lib/ingresso.server";
+import { temPainel } from "@/lib/perfis";
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,7 +23,8 @@ export async function resolverPerfil(base44, user) {
 // O administrador tem todas.
 export async function permissoesDe(base44, user, perfil) {
   if (perfil === "administrador") return ["valida_monitores", "checkin"];
-  if (!user?.email) return [];
+  // Fora da administração e do suporte, nenhuma permissão extra vale (painel encerrado para esses perfis).
+  if (!user?.email || !temPainel(perfil)) return [];
   const email = String(user.email).toLowerCase();
   const membros = await todos(base44.entities.Equipe.filter({ email }));
   const ativo = membros.find((m) => m.ativo !== false);
