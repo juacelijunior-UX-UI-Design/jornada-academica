@@ -19,7 +19,7 @@ import {
 import { ARQUIVO_MAX_BYTES, extensaoPermitida, medirArquivoEnviado, nomeArquivoSeguro } from "@/lib/arquivo.server";
 import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
 import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, listarTudo } from "@/lib/jornada.server";
-import { freio } from "@/lib/seguranca.server";
+import { freio, freioGeral } from "@/lib/seguranca.server";
 
 const soDigitosOuVazio = (v) => (typeof v === "string" ? v : "");
 
@@ -61,21 +61,23 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
   if (!(await freio(base44, "inscricao:trabalho", 300, 60 * 60 * 1000, "Criação de inscrições de trabalho"))) {
     return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
   }
-
-  // Confere no armazenamento o arquivo realmente enviado. O nome e o tamanho que o navegador
-  // manda não valem: aqui valem o nome saneado e o tamanho lido do próprio arquivo, e a URI
-  // precisa ser de um arquivo deste app (o armazenamento recusa as de fora).
-  let arquivo = null;
-  if (data.arquivo_uri) {
-    const nome = nomeArquivoSeguro(data.arquivo_nome);
-    if (!extensaoPermitida(nome)) return { ok: false, erros: { arquivo: "Envie um arquivo PDF, DOC, DOCX ou ODT." } };
-    const tamanho = await medirArquivoEnviado(base44, data.arquivo_uri);
-    if (!tamanho) {
-      return { ok: false, erros: { arquivo: "Não foi possível confirmar o arquivo enviado. Anexe o arquivo novamente." } };
-    }
-    if (tamanho > ARQUIVO_MAX_BYTES) return { ok: false, erros: { arquivo: `O arquivo deve ter até ${ARQUIVO_MAX_MB} MB.` } };
-    arquivo = { uri: data.arquivo_uri, nome, tamanho };
+  // Freio geral: o mesmo teto somando todos os acessos, para um ataque vindo de muitos endereços.
+  if (!(await freioGeral(base44, "inscricao:trabalho", 400, 60 * 60 * 1000, "Criação de inscrições de trabalho"))) {
+    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
   }
+
+  // A submissão sempre tem arquivo, e ele é conferido no próprio armazenamento: o nome e o tamanho
+  // que o navegador manda não valem, e a URI precisa ser de um arquivo deste app (o armazenamento
+  // recusa as de fora). Sem o envio confirmado não há trabalho para avaliar.
+  if (!data.arquivo_uri) return { ok: false, erros: { arquivo: "Anexe o arquivo do trabalho (PDF, DOC, DOCX ou ODT)." } };
+  const nome = nomeArquivoSeguro(data.arquivo_nome);
+  if (!extensaoPermitida(nome)) return { ok: false, erros: { arquivo: "Envie um arquivo PDF, DOC, DOCX ou ODT." } };
+  const tamanho = await medirArquivoEnviado(base44, data.arquivo_uri);
+  if (!tamanho) {
+    return { ok: false, erros: { arquivo: "Não foi possível confirmar o arquivo enviado. Anexe o arquivo novamente." } };
+  }
+  if (tamanho > ARQUIVO_MAX_BYTES) return { ok: false, erros: { arquivo: `O arquivo deve ter até ${ARQUIVO_MAX_MB} MB.` } };
+  const arquivo = { uri: data.arquivo_uri, nome, tamanho };
 
   const cpf = apenasDigitos(data.cpf);
   const email = String(data.email).trim().toLowerCase();
@@ -170,6 +172,10 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
 
   // Mesmo limite por origem da submissão (só tentativas válidas; alto por causa do Wi-Fi compartilhado).
   if (!(await freio(base44, "inscricao:participante", 300, 60 * 60 * 1000, "Criação de inscrições de participante"))) {
+    return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
+  }
+  // Freio geral: o mesmo teto somando todos os acessos, para um ataque vindo de muitos endereços.
+  if (!(await freioGeral(base44, "inscricao:participante", 500, 60 * 60 * 1000, "Criação de inscrições de participante"))) {
     return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
   }
 

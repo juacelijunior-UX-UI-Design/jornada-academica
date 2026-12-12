@@ -69,6 +69,18 @@ export async function freio(base44, chave, maximo, janelaMs, descricao) {
   return false;
 }
 
+// Freio geral: soma os pedidos de TODOS os acessos, sem separar por origem.
+// É o que segura um ataque distribuído (muitos endereços diferentes), que o freio por origem não vê.
+export async function freioGeral(base44, chave, maximo, janelaMs, descricao) {
+  if (await permitir(base44, `${chave}:geral`, maximo, janelaMs)) return true;
+  await alertarSeguranca(base44, {
+    tipo: "Volume anormal de pedidos",
+    detalhe: `${descricao}: mais de ${maximo} pedidos em ${Math.round(janelaMs / 60000)} minutos, somando todos os acessos.`,
+    rota: chave,
+  });
+  return false;
+}
+
 // Conta as tentativas com dados que não conferem (CPF, e-mail, matrícula ou código).
 // Ao passar de 10 em 15 minutos, avisa: é o sinal típico de alguém testando dados de outras pessoas.
 export async function falhaIdentificacao(base44, rota, descricao) {
