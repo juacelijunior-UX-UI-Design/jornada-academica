@@ -28,6 +28,10 @@ const JA_EXISTE_SUBMISSAO =
   "Já existe uma inscrição com este CPF ou e-mail. Se você se inscreveu como participante, use exatamente o mesmo CPF e o mesmo e-mail daquela inscrição: ela vira submissão. Se você já submeteu um trabalho, acesse Minha inscrição.";
 const MUITAS_TENTATIVAS =
   "Recebemos muitas inscrições deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente.";
+// Recusa genérica quando o CPF ou o e-mail já aparecem em outra inscrição. É sempre a mesma,
+// sem dizer qual dos dois coincidiu: assim o formulário não serve para descobrir quem está inscrito.
+const CONFERIR_DADOS =
+  "Confira o CPF e o e-mail informados. Se você já se inscreveu com outro e-mail, use a página Minha inscrição ou fale com a organização do evento.";
 
 // Inscrição pública de trabalho. Valida tudo de novo no servidor antes de gravar.
 export const criarInscricao = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
@@ -63,20 +67,25 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
   const cursosCadastrados = [...new Set(jaExiste.map((p) => p.curso).filter(Boolean))];
   const porCpf = jaExiste.find((p) => p.cpf === cpf);
   const porEmail = jaExiste.find((p) => String(p.email).toLowerCase() === email);
+  // Mesma inscrição = CPF e e-mail do MESMO registro, que é a prova de identidade usada no fluxo.
+  const mesmaInscricao = porCpf && porEmail && porCpf.id === porEmail.id ? porCpf : null;
 
   // Quem já se inscreveu como participante (ouvinte) pode transformar essa inscrição em submissão,
   // desde que CPF e e-mail sejam os da mesma inscrição. Mantém o QR Code e as presenças.
-  const converter =
-    porCpf && porEmail && porCpf.id === porEmail.id && porCpf.tipo === "participante" ? porCpf : null;
+  const converter = mesmaInscricao && mesmaInscricao.tipo === "participante" ? mesmaInscricao : null;
 
   // Converter não exige mais login: CPF e e-mail precisam ser os da MESMA inscrição de participante.
   // (Exigir login fazia o candidato perder o formulário e o arquivo ao ir para a tela de entrar.)
   // O QR Code, o e-mail e o CPF continuam os mesmos; a conversão é limitada pelo controle por origem acima.
 
-  // Mesma resposta nos dois caminhos: quem já tem inscrição não descobre, pela resposta,
-  // se o par CPF + e-mail corresponde a uma inscrição de participante ou a um trabalho.
-  if (!converter && (porCpf || porEmail)) {
+  // Só confirma que já existe inscrição quando o CPF e o e-mail são da MESMA inscrição (quem sabe
+  // os dois já conhece o próprio cadastro). Com apenas um dos dois, a resposta é a mesma de um dado
+  // que não confere: testando CPFs ou e-mails soltos ninguém descobre quem está inscrito no evento.
+  if (!converter && mesmaInscricao) {
     return { ok: false, precisa_entrar: true, erro: JA_EXISTE_SUBMISSAO };
+  }
+  if (!converter && (porCpf || porEmail)) {
+    return { ok: false, erros: { cpf: CONFERIR_DADOS, email: CONFERIR_DADOS } };
   }
 
   const dadosSubmissao = {
@@ -151,11 +160,14 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
   const email = String(data.email).trim().toLowerCase();
 
   const jaExiste = await listarTudo(base44.entities.Participante, "-created_date");
-  const existente =
-    jaExiste.find((p) => p.cpf === cpf) || jaExiste.find((p) => String(p.email).toLowerCase() === email);
-  // Uma inscrição por pessoa. A resposta é sempre a mesma, sem revelar qual dado coincidiu
-  // nem se a inscrição existente é de participante ou de trabalho.
-  if (existente) return { ok: false, ja_inscrito: "existente", erro: JA_INSCRITO };
+  const porCpf = jaExiste.find((p) => p.cpf === cpf);
+  const porEmail = jaExiste.find((p) => String(p.email).toLowerCase() === email);
+  // Uma inscrição por pessoa. Só confirma que já existe inscrição quando o CPF e o e-mail são da
+  // MESMA inscrição; com apenas um dos dois, a recusa é a mesma de um dado que não confere, para
+  // ninguém usar o formulário como teste de quem está inscrito no evento.
+  const mesmaInscricao = porCpf && porEmail && porCpf.id === porEmail.id ? porCpf : null;
+  if (mesmaInscricao) return { ok: false, ja_inscrito: "existente", erro: JA_INSCRITO };
+  if (porCpf || porEmail) return { ok: false, erros: { cpf: CONFERIR_DADOS, email: CONFERIR_DADOS } };
 
   const criado = await base44.entities.Participante.create({
     tipo: "participante",
