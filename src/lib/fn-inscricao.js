@@ -6,6 +6,7 @@ import {
   cursoPadrao,
 } from "@/lib/evento";
 import {
+  ARQUIVO_MAX_MB,
   MAX_COAUTORES,
   apenasDigitos,
   normalizarCoautores,
@@ -15,6 +16,7 @@ import {
   validarParticipante,
   mascararCpf,
 } from "@/lib/validacao";
+import { ARQUIVO_MAX_BYTES, extensaoPermitida, medirArquivoEnviado, nomeArquivoSeguro } from "@/lib/arquivo.server";
 import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
 import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, listarTudo } from "@/lib/jornada.server";
 import { freio } from "@/lib/seguranca.server";
@@ -60,6 +62,21 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
     return { ok: false, erro: MUITAS_TENTATIVAS, erros: {} };
   }
 
+  // Confere no armazenamento o arquivo realmente enviado. O nome e o tamanho que o navegador
+  // manda não valem: aqui valem o nome saneado e o tamanho lido do próprio arquivo, e a URI
+  // precisa ser de um arquivo deste app (o armazenamento recusa as de fora).
+  let arquivo = null;
+  if (data.arquivo_uri) {
+    const nome = nomeArquivoSeguro(data.arquivo_nome);
+    if (!extensaoPermitida(nome)) return { ok: false, erros: { arquivo: "Envie um arquivo PDF, DOC, DOCX ou ODT." } };
+    const tamanho = await medirArquivoEnviado(base44, data.arquivo_uri);
+    if (!tamanho) {
+      return { ok: false, erros: { arquivo: "Não foi possível confirmar o arquivo enviado. Anexe o arquivo novamente." } };
+    }
+    if (tamanho > ARQUIVO_MAX_BYTES) return { ok: false, erros: { arquivo: `O arquivo deve ter até ${ARQUIVO_MAX_MB} MB.` } };
+    arquivo = { uri: data.arquivo_uri, nome, tamanho };
+  }
+
   const cpf = apenasDigitos(data.cpf);
   const email = String(data.email).trim().toLowerCase();
 
@@ -102,9 +119,9 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
     formato,
     titulo: String(data.titulo || "").trim().replace(/\s+/g, " "),
     resumo: String(data.resumo || "").trim(),
-    arquivo_uri: data.arquivo_uri || undefined,
-    arquivo_nome: data.arquivo_nome || undefined,
-    arquivo_tamanho: data.arquivo_tamanho ? Number(data.arquivo_tamanho) : undefined,
+    arquivo_uri: arquivo?.uri,
+    arquivo_nome: arquivo?.nome,
+    arquivo_tamanho: arquivo?.tamanho,
   };
 
   let participante;

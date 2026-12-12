@@ -183,8 +183,8 @@ export async function enviarConfirmacao(base44, participante) {
   try {
     const p = await garantirToken(base44, participante);
     // Protege a conta do Gmail: um e-mail por endereço a cada 10 minutos e um teto por hora.
-    if (!permitir(`email:${String(p.email).toLowerCase()}`, 1, 10 * 60 * 1000)) return false;
-    if (!permitir("email:hora", 150, 60 * 60 * 1000)) return false;
+    if (!(await permitir(base44, `email:${String(p.email).toLowerCase()}`, 1, 10 * 60 * 1000))) return false;
+    if (!(await permitir(base44, "email:hora", 150, 60 * 60 * 1000))) return false;
     const nome = String(p.nome).trim().split(/\s+/)[0];
 
     return await enviarPorGmail(base44, {

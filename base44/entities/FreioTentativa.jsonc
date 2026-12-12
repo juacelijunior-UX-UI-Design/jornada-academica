@@ -1,0 +1,46 @@
+{
+  "name": "FreioTentativa",
+  "type": "object",
+  "properties": {
+    "chave": {
+      "type": "string",
+      "description": "Rota do site + origem que est\u00e1 sendo contada (ex.: certificado:consulta:191.0.0.1)."
+    },
+    "total": {
+      "type": "number",
+      "description": "Tentativas registradas dentro da janela."
+    },
+    "expira_em": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fim da janela de contagem. Depois disso o contador recome\u00e7a."
+    }
+  },
+  "required": [
+    "chave",
+    "total",
+    "expira_em"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

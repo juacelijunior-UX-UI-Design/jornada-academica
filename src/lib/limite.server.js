@@ -1,38 +1,56 @@
-// Limite simples de tentativas por origem e por destinatário (somente servidor).
+// Limite de tentativas por origem e por destinatário (somente servidor).
+// O contador fica no banco, compartilhado por todas as instâncias do servidor: guardar só na
+// memória não serve, porque cada instância teria o seu contador e o limite seria multiplicado
+// (e zerado a cada reinício).
 import { getRequest } from "@tanstack/react-start/server";
 
+// Reserva local: usada apenas se o contador compartilhado falhar, para a página não cair.
 const baldes = new Map();
 
-function limpar(agora, janelaMs) {
-  for (const [chave, valor] of baldes) if (agora - valor.inicio >= janelaMs) baldes.delete(chave);
-}
-
-// IP de quem chamou. Só o cf-connecting-ip é confiável: quem o define é o Cloudflare,
-// e o visitante não consegue falsificá-lo.
-export function ipDoPedido() {
-  const headers = getRequest()?.headers;
-  const doCloudflare = headers?.get("cf-connecting-ip");
-  if (doCloudflare) return String(doCloudflare).split(",")[0].trim() || "desconhecido";
-
-  // Sem o cabeçalho do Cloudflare, vale apenas a ÚLTIMA entrada do x-forwarded-for
-  // (a que o proxy confiável acrescentou). As anteriores vêm do visitante e podem ser inventadas,
-  // então usá-las deixaria qualquer um trocar de identidade a cada requisição.
-  const repassados = String(headers?.get("x-forwarded-for") || "")
-    .split(",")
-    .map((v) => v.trim())
-    .filter(Boolean);
-  return repassados.length ? repassados[repassados.length - 1] : "desconhecido";
-}
-
-// Registra uma tentativa e diz se ainda está dentro do limite da janela.
-export function permitir(chave, maximo, janelaMs) {
+function naMemoria(chave, maximo, janelaMs) {
   const agora = Date.now();
   const atual = baldes.get(chave);
   if (!atual || agora - atual.inicio >= janelaMs) {
     baldes.set(chave, { inicio: agora, total: 1 });
-    if (baldes.size > 5000) limpar(agora, janelaMs);
+    if (baldes.size > 5000) {
+      for (const [k, v] of baldes) if (agora - v.inicio >= janelaMs) baldes.delete(k);
+    }
     return true;
   }
   atual.total += 1;
   return atual.total <= maximo;
+}
+
+// IP de quem chamou. Só o cf-connecting-ip é confiável: quem o define é o Cloudflare e o
+// visitante não consegue falsificá-lo. Sem ele, tudo cai no mesmo balde "desconhecido"
+// (mais restritivo), em vez de aceitar um x-forwarded-for inventado pelo visitante.
+export function ipDoPedido() {
+  const doCloudflare = getRequest()?.headers?.get("cf-connecting-ip");
+  return (doCloudflare && String(doCloudflare).split(",")[0].trim()) || "desconhecido";
+}
+
+// Registra a tentativa e diz se ainda está dentro do limite da janela.
+export async function permitir(base44, chave, maximo, janelaMs) {
+  const agora = Date.now();
+  const expira_em = new Date(agora + janelaMs).toISOString();
+  try {
+    const registros = await base44.entities.FreioTentativa.filter({ chave });
+    const registro = registros[0];
+    let total = 1;
+    if (!registro) {
+      await base44.entities.FreioTentativa.create({ chave, total, expira_em });
+    } else if (Date.parse(registro.expira_em) > agora) {
+      total = Number(registro.total || 0) + 1;
+      await base44.entities.FreioTentativa.update(registro.id, { total });
+    } else {
+      await base44.entities.FreioTentativa.update(registro.id, { total, expira_em });
+    }
+    // De vez em quando, apaga as janelas já vencidas.
+    if (Math.random() < 0.02) {
+      base44.entities.FreioTentativa.deleteMany({ expira_em: { $lt: new Date(agora).toISOString() } }).catch(() => {});
+    }
+    return total <= maximo;
+  } catch {
+    return naMemoria(chave, maximo, janelaMs);
+  }
 }

@@ -60,7 +60,7 @@ export async function alertarSeguranca(base44, { tipo, detalhe = "", rota = "" }
 // Freio por origem: devolve true enquanto o visitante está dentro do limite da janela.
 // Ao estourar, avisa o administrador e devolve false (a função responde como se nada existisse).
 export async function freio(base44, chave, maximo, janelaMs, descricao) {
-  if (permitir(`${chave}:${ipDoPedido()}`, maximo, janelaMs)) return true;
+  if (await permitir(base44, `${chave}:${ipDoPedido()}`, maximo, janelaMs)) return true;
   await alertarSeguranca(base44, {
     tipo: "Excesso de tentativas",
     detalhe: `${descricao}: mais de ${maximo} tentativas em ${Math.round(janelaMs / 60000)} minutos.`,
@@ -72,7 +72,7 @@ export async function freio(base44, chave, maximo, janelaMs, descricao) {
 // Conta as tentativas com dados que não conferem (CPF, e-mail, matrícula ou código).
 // Ao passar de 10 em 15 minutos, avisa: é o sinal típico de alguém testando dados de outras pessoas.
 export async function falhaIdentificacao(base44, rota, descricao) {
-  if (permitir(`falha:${rota}:${ipDoPedido()}`, 10, 15 * 60 * 1000)) return;
+  if (await permitir(base44, `falha:${rota}:${ipDoPedido()}`, 10, 15 * 60 * 1000)) return;
   await alertarSeguranca(base44, {
     tipo: "Tentativas com dados que não conferem",
     detalhe: `${descricao}: mais de 10 tentativas em 15 minutos.`,
