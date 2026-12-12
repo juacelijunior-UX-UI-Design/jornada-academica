@@ -107,6 +107,16 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
     return { ok: false, erros: { cpf: CONFERIR_DADOS, email: CONFERIR_DADOS } };
   }
 
+  // O arquivo precisa ser novo: um URI já gravado em outra inscrição pertence ao trabalho de outra
+  // pessoa. Sem esta conferência, um pedido anônimo poderia apontar para o arquivo privado alheio e
+  // fazer a equipe abrir, na aba do trabalho, o documento de outro participante.
+  const arquivoDeOutro = jaExiste.some(
+    (p) => p.arquivo_uri && p.arquivo_uri === arquivo.uri && p.id !== converter?.id,
+  );
+  if (arquivoDeOutro) {
+    return { ok: false, erros: { arquivo: "Não foi possível confirmar o arquivo enviado. Anexe o arquivo novamente." } };
+  }
+
   const dadosSubmissao = {
     tipo: data.tipo === "externo" ? "externo" : "aluno",
     nome: String(data.nome).trim().replace(/\s+/g, " "),

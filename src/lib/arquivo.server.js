@@ -19,6 +19,8 @@ export const extensaoPermitida = (nome) =>
 
 // Tamanho real do arquivo no armazenamento. Devolve null quando a URI não é de um arquivo
 // deste app ou não pode ser lida, e aí o envio é recusado.
+// Só mede: quem chama precisa conferir que a URI é do envio deste pedido e não a de outro
+// registro (é o que fn-inscricao faz antes de gravar o arquivo na inscrição).
 export async function medirArquivoEnviado(base44, uri) {
   if (!uri || typeof uri !== "string" || uri.length > 500) return null;
   try {
