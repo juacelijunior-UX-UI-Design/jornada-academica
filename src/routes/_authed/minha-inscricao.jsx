@@ -4,6 +4,7 @@ import PainelShell from "@/components/painel/PainelShell";
 import PainelCabecalho from "@/components/painel/PainelCabecalho";
 import CartaoFaixa from "@/components/painel/CartaoFaixa";
 import IngressoCard from "@/components/ingresso/IngressoCard";
+import EnviarIngressoEmail from "@/components/ingresso/EnviarIngressoEmail";
 import DadosInscricao from "@/components/ingresso/DadosInscricao";
 import Botao from "@/components/site/Botao";
 import { CARGA_HORARIA_APRESENTACAO, CARGA_HORARIA_PARTICIPANTE, DATA_LIBERACAO_CERTIFICADOS, EVENTO } from "@/lib/evento";
@@ -90,6 +91,7 @@ function MinhaInscricaoPage() {
           {/* No celular o ingresso vem primeiro; no computador fica fixo na coluna da direita. */}
           <div className="order-first md:sticky md:top-24 md:order-none">
             <IngressoCard ingresso={dados.inscricao} />
+            <EnviarIngressoEmail />
           </div>
         </div>
       ) : (

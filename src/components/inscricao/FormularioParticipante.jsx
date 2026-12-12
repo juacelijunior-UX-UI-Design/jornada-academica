@@ -99,11 +99,9 @@ export default function FormularioParticipante({ aberta = true, motivo = "" }) {
         <div className="jr-alerta jr-alerta-info mb-4">
           <QrCode className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
           <span>
-            {resultado.email_enviado
-              ? "Também enviamos o QR Code para o seu e-mail. "
-              : "Não conseguimos enviar o e-mail agora, mas você pode baixar o QR Code acima. "}
-            Se perder, ele fica em <Link to="/minha-inscricao">Minha inscrição</Link>, entrando com o mesmo
-            e-mail. Com a presença registrada, você recebe o certificado de {CARGA_HORARIA_PARTICIPANTE} horas.
+            Baixe o QR Code acima ou peça para enviá-lo ao seu e-mail em{" "}
+            <Link to="/minha-inscricao">Minha inscrição</Link>, entrando com o mesmo e-mail. Com a presença
+            registrada, você recebe o certificado de {CARGA_HORARIA_PARTICIPANTE} horas.
           </span>
         </div>
         <div className="jr-alerta jr-alerta-info">

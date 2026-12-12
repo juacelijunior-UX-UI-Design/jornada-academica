@@ -17,7 +17,7 @@ import {
   mascararCpf,
 } from "@/lib/validacao";
 import { ARQUIVO_MAX_BYTES, extensaoPermitida, medirArquivoEnviado, nomeArquivoSeguro } from "@/lib/arquivo.server";
-import { conteudoQr, enviarConfirmacao, garantirToken } from "@/lib/ingresso.server";
+import { conteudoQr, garantirToken } from "@/lib/ingresso.server";
 import { motivoInscricoesFechadas, motivoParticipacaoFechada, obterConfiguracao, listarTudo } from "@/lib/jornada.server";
 import { freio, freioGeral } from "@/lib/seguranca.server";
 
@@ -144,13 +144,12 @@ export const criarInscricao = createServerFn({ method: "POST" }).handler(async (
     participante = await base44.entities.Participante.create(dadosSubmissao);
   }
 
-  const email_enviado = await enviarConfirmacao(base44, participante);
-
+  // A inscrição é pública e o e-mail informado não foi verificado: nenhum e-mail é enviado daqui.
+  // O ingresso fica disponível em "Minha inscrição" (conta logada), que também pode enviá-lo por e-mail.
   return {
     ok: true,
     participante: {
       convertido: Boolean(converter),
-      email_enviado,
       nome: participante.nome,
       formato: participante.formato,
       tem_resumo: Boolean(participante.resumo),
@@ -200,16 +199,16 @@ export const criarParticipacao = createServerFn({ method: "POST" }).handler(asyn
     cpf,
   });
 
-  // O QR Code de ingresso volta para a tela de confirmação (só para quem acabou de se inscrever).
+  // O QR Code volta na própria tela de confirmação, e não por e-mail: esta rota é pública e o
+  // endereço informado não é verificado. O ingresso fica em "Minha inscrição", de onde pode ser
+  // enviado para o e-mail da conta logada.
   const participante = await garantirToken(base44, criado);
-  const email_enviado = await enviarConfirmacao(base44, participante);
   return {
     ok: true,
     participante: {
       nome: participante.nome,
       cpf: mascararCpf(participante.cpf),
       qr: conteudoQr(participante),
-      email_enviado,
     },
   };
 });

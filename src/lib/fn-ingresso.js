@@ -7,6 +7,7 @@ import { PERFIS_CHAMADA } from "@/lib/perfis";
 import { apresentacaoDe } from "@/lib/cronograma";
 import {
   conteudoQr,
+  enviarConfirmacao,
   garantirToken,
   localizarPorQr,
   participantePorEmail,
@@ -42,6 +43,27 @@ export const meuIngresso = createServerFn({ method: "GET" })
         criado_em: comToken.created_date,
       },
     };
+  });
+
+// Envio do ingresso por e-mail: só para o endereço da PRÓPRIA conta logada.
+// O destinatário nunca vem do pedido, então esta rota não serve para mandar e-mail a terceiros.
+export const enviarMeuIngresso = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44().asServiceRole;
+    const email = String(context.user?.email || "").trim().toLowerCase();
+    if (!email) return { ok: false, erro: "Entre com o e-mail usado na inscrição." };
+
+    const p = await participantePorEmail(base44, email);
+    if (!p) return { ok: false, erro: "Não encontramos uma inscrição com o e-mail da sua conta." };
+    // Confere de novo: o e-mail do registro tem de ser o da conta (a mesma regra da busca acima).
+    if (String(p.email || "").trim().toLowerCase() !== email) {
+      return { ok: false, erro: "Não encontramos uma inscrição com o e-mail da sua conta." };
+    }
+
+    const enviado = await enviarConfirmacao(base44, p);
+    if (!enviado) return { ok: false, erro: "Não foi possível enviar agora. Tente de novo em alguns minutos." };
+    return { ok: true, email };
   });
 
 // Dados da tela de check-in: atividades e presenças já registradas.

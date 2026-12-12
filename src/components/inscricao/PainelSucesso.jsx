@@ -41,12 +41,9 @@ export default function PainelSucesso({ resultado, onNova }) {
       <div className="jr-alerta jr-alerta-info mb-4">
         <QrCode className="mt-0.5 h-5 w-5 flex-none" aria-hidden="true" />
         <span>
-          {resultado.email_enviado
-            ? "Enviamos a confirmação com o seu QR Code de identificação para o seu e-mail. "
-            : "Não conseguimos enviar o e-mail agora, mas o seu QR Code já está disponível no site. "}
-          Para vê-lo aqui no site, entre com o mesmo e-mail da inscrição em{" "}
-          <Link to="/minha-inscricao">Minha inscrição</Link>. Apresente-o nos dias do evento para
-          registrar a sua presença.
+          Seu QR Code de identificação está em{" "}
+          <Link to="/minha-inscricao">Minha inscrição</Link>: entre com o mesmo e-mail da inscrição e peça
+          para enviá-lo ao seu e-mail. Apresente-o nos dias do evento para registrar a sua presença.
         </span>
       </div>
 
