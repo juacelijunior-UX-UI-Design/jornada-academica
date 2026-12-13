@@ -162,8 +162,8 @@ export async function calcularResumo(base44, { participanteId } = {}) {
     .filter((p) => !participanteId || p.id === participanteId)
     .map((p) => {
       const { horas, presencas: qtd } = porParticipante.get(p.id) || { horas: 0, presencas: 0 };
-      // Quem apresentou só recebe o certificado depois que a ficha de avaliação do trabalho for concluída.
-      const aguardandoFicha = apresentouTrabalho(p) && !comFicha.has(p.id);
+      // A ficha de avaliação deixou de ser exigida para o certificado de quem apresentou (decisão de 13/12).
+      const aguardandoFicha = false;
       return {
         ...p,
         presencas: qtd,
