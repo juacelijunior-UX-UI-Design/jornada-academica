@@ -17,7 +17,7 @@ function MonitoresPage() {
       <PainelCabecalho
         Icone={BadgeCheck}
         titulo="Monitores"
-        descricao="Aprove os pedidos para ser monitor e confirme quem prestou serviço no evento. Os confirmados recebem o certificado de Organização do evento (25 horas)."
+        descricao="Aprove os pedidos para ser monitor e confirme quem prestou serviço no evento. Os confirmados recebem o certificado de Organização do evento (30 horas)."
       />
       <div className="space-y-6">
         {/* 1. Pedidos para ser monitor (aprovado vira Monitor de Frequência) */}

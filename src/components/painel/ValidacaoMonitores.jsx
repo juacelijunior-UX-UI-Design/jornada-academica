@@ -33,7 +33,7 @@ const iniciais = (nome) =>
     .map((p) => p[0].toUpperCase())
     .join("");
 
-// Validação do serviço dos monitores: quem for confirmado recebe o certificado de Organização do evento (25 h).
+// Validação do serviço dos monitores: quem for confirmado recebe o certificado de Organização do evento (30 h).
 export default function ValidacaoMonitores() {
   const carregar = useServerFn(listarServicoMonitores);
   const decidir = useServerFn(decidirServicoMonitor);

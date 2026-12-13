@@ -161,7 +161,7 @@ export default function ConsultaCertificado() {
         {modo === "organizacao" ? (
         <div className="mb-4">
           <p className="mb-3 rounded-lg bg-[#fff8db] px-3.5 py-2.5 text-[0.9rem] text-tinta">
-            Certificado de <strong>Organização do evento (25 horas)</strong>, para os monitores de frequência que
+            Certificado de <strong>Organização do evento (30 horas)</strong>, para os monitores de frequência que
             tiveram o serviço confirmado pela coordenação.
           </p>
           <label htmlFor="documento" className="jr-label">
@@ -267,7 +267,7 @@ export default function ConsultaCertificado() {
                 titulo={`Parabéns, ${resultado.primeiro_nome}!`}
                 texto={
                   resultado.tipo === "organizacao"
-                    ? "Seu serviço como monitor(a) foi confirmado. O certificado de Organização do evento (25 horas) está pronto."
+                    ? "Seu serviço como monitor(a) foi confirmado. O certificado de Organização do evento (30 horas) está pronto."
                     : `Você atingiu a presença mínima. ${linhaPresenca(resultado.presenca, resultado.minimo)}`
                 }
               />

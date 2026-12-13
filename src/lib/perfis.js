@@ -98,7 +98,7 @@ export const SECOES_PAINEL = [
     perfis: ["administrador"],
     // Além do administrador, quem tem a permissão extra "valida_monitores" na Equipe.
     permissao: "valida_monitores",
-    resumo: "Aprove os pedidos de monitor e confirme quem prestou serviço (certificado de organização, 25 h).",
+    resumo: "Aprove os pedidos de monitor e confirme quem prestou serviço (certificado de organização, 30 h).",
   },
   {
     id: "metricas",
@@ -153,4 +153,4 @@ export const primeiraSecao = (perfil, permissoes = []) => {
 };
 
 // Certificado de organização do evento (monitores que prestaram serviço).
-export const CARGA_HORARIA_ORGANIZACAO = 25;
+export const CARGA_HORARIA_ORGANIZACAO = 30;
