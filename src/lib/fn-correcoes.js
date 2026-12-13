@@ -222,8 +222,13 @@ export const cancelarCorrecao = createServerFn({ method: "POST" }).handler(async
   if (!(await freio(base44, "correcao:cancelar", 60, 60 * 60 * 1000, "Cancelamento de pedido de correção"))) {
     return { ok: false, erro: "Recebemos muitos pedidos deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente." };
   }
+  // Depois do prazo, nada muda nos pedidos (a decisão fica só com a administração e o suporte).
+  if (!correcoesAbertas()) return { ok: false, erro: MSG_ENCERRADO };
   const p = await localizar(base44, data);
-  if (!p) return { ok: false, erro: NAO_ENCONTRADO };
+  if (!p) {
+    await falhaIdentificacao(base44, "correcao", "E-mail e CPF não conferem com um trabalho inscrito");
+    return { ok: false, erro: NAO_ENCONTRADO };
+  }
   const pendentes = await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id, status: "pendente" }));
   for (const s of pendentes) await base44.entities.SolicitacaoCorrecao.delete(s.id);
   return { ok: true };

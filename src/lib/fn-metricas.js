@@ -4,6 +4,7 @@ import { todos, listarTudo } from "@/lib/jornada.server";
 import { acessoDe } from "@/lib/painel-equipe.server";
 import { cursoPadrao } from "@/lib/evento";
 import { apresentacaoDe, DIAS_CRONOGRAMA } from "@/lib/cronograma";
+import { temPainel } from "@/lib/perfis";
 
 const minusculo = (v) => String(v || "").trim().toLowerCase();
 // Online = sinal recebido nos últimos 2 minutos (o painel envia um a cada ~30 s com a aba aberta).
@@ -132,7 +133,8 @@ export const sinalPresenca = createServerFn({ method: "POST" })
     if (!email) return { ok: false };
     const membros = await todos(base44.entities.Equipe.filter({ email }));
     const m = membros.find((x) => x.ativo !== false);
-    if (!m) return { ok: false };
+    // Só quem ainda tem acesso ao painel (administração e suporte) registra presença no painel.
+    if (!m || !temPainel(m.perfil)) return { ok: false };
     const agora = Date.now();
     const secao = String(data?.secao || "").slice(0, 40);
     if (m.visto_em && agora - new Date(m.visto_em).getTime() < 20000 && m.visto_onde === secao) return { ok: true };
