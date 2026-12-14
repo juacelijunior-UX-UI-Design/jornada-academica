@@ -4,6 +4,17 @@ import { ASSINATURA_CERTIFICADO, FAIXAS, LOGO_JORNADA, LOGO_UNINASSAU } from "@/
 
 // Documento do certificado em tamanho A4 paisagem (1123×794 px a 96 dpi).
 // Assinatura única, centralizada: imagem da assinatura com carimbo do Coordenador Acadêmico.
+// Data em que o certificado foi emitido (horário de Brasília), por extenso: "14 de dezembro de 2026".
+function dataEmissao(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(Number.isNaN(d.getTime()) ? new Date() : d);
+}
+
 const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados }, ref) {
   const assinatura = ASSINATURA_CERTIFICADO;
   const evento = "6ª Jornada Acadêmica da UNINASSAU Teresina";
@@ -178,7 +189,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             </p>
           )}
 
-            <p style={{ margin: "14px 0 0", fontSize: 14, color: "#5b6480" }}>Teresina, dezembro de 2026.</p>
+            <p style={{ margin: "14px 0 0", fontSize: 14, color: "#5b6480" }}>Teresina, {dataEmissao(dados.emitido_em)}.</p>
           </div>
 
           <div style={{ width: "100%" }}>

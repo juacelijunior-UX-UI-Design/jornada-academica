@@ -105,7 +105,7 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
   const primeiroNome = String(membro.nome).trim().split(/\s+/)[0];
   if (membro.servico !== "aprovado") return { status: "organizacao_pendente", primeiro_nome: primeiroNome };
 
-  const codigo = await garantirCertificadoOrganizacao(base44, membro, CARGA_HORARIA_ORGANIZACAO);
+  const { codigo, emitido_em } = await garantirCertificadoOrganizacao(base44, membro, CARGA_HORARIA_ORGANIZACAO);
   const porMatricula = pedido.matricula && apenasDigitos(pedido.matricula) === documento;
   return {
     status: "aprovado",
@@ -114,6 +114,7 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
     certificado: {
       tipo: "organizacao",
       codigo,
+      emitido_em,
       nome: membro.nome,
       cpf: porMatricula ? "" : mascaraCpf(apenasDigitos(pedido.cpf)),
       matricula: porMatricula ? apenasDigitos(pedido.matricula) : "",
@@ -174,7 +175,7 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
     return { status: "nao_elegivel", primeiro_nome: primeiroNome, presenca, minimo };
   }
 
-  const codigo = await garantirCertificado(base44, resumo);
+  const { codigo, emitido_em } = await garantirCertificado(base44, resumo);
 
   return {
     status: "aprovado",
@@ -183,6 +184,7 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
     minimo,
     certificado: {
       codigo,
+      emitido_em,
       nome: aluno.nome,
       cpf: mascaraCpf(aluno.cpf),
       curso: aluno.curso,
