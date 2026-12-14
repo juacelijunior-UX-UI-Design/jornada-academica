@@ -169,6 +169,13 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
                 para o sucesso do evento.
               </p>
             </>
+          ) : dados.tipo === "coautoria" ? (
+            <p style={{ margin: "16px 0 0", maxWidth: 930, fontSize: fonteTexto, lineHeight: 1.55 }}>
+              participou como <strong>COAUTOR(A)</strong> do trabalho{" "}
+              <strong>“{String(dados.titulo || "").trim().toLocaleUpperCase("pt-BR")}”</strong>, apresentado na modalidade{" "}
+              <strong>{dados.formato}</strong> na <strong>{evento}</strong>, realizada nos dias <strong>{dados.datas}</strong>,
+              em {dados.local}, com carga horária total de <strong>{dados.horas} horas</strong>.
+            </p>
           ) : dados.apresentou && dados.titulo ? (
             <p style={{ margin: "16px 0 0", maxWidth: 930, fontSize: fonteTexto, lineHeight: 1.55 }}>
               apresentou o trabalho <strong>“{String(dados.titulo).trim().toLocaleUpperCase("pt-BR")}”</strong>,{" "}

@@ -1,7 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { apenasDigitos, mascaraCpf } from "@/lib/validacao";
 import { EVENTO, apresentouTrabalho, cargaHorariaCertificado } from "@/lib/evento";
-import { CODIGO_VALIDO, garantirCertificado, garantirCertificadoOrganizacao } from "@/lib/certificado.server";
+import {
+  CODIGO_VALIDO,
+  chaveCoautor,
+  coautoresDoTrabalho,
+  garantirCertificado,
+  garantirCertificadoCoautoria,
+  garantirCertificadoOrganizacao,
+} from "@/lib/certificado.server";
 import { CARGA_HORARIA_ORGANIZACAO } from "@/lib/perfis";
 import { falhaIdentificacao, freio } from "@/lib/seguranca.server";
 import {
@@ -45,6 +52,31 @@ export const validarCertificado = createServerFn({ method: "POST" }).handler(asy
         curso: pedido?.curso || "",
         horas: CARGA_HORARIA_ORGANIZACAO,
         evento: `${EVENTO.nome} — Organização do evento`,
+        datas: EVENTO.datas,
+        emitido_em: cert.emitido_em || cert.created_date,
+      },
+    };
+  }
+  if (cert.tipo === "coautoria") {
+    let trabalho = null;
+    try {
+      trabalho = await base44.entities.Participante.get(cert.trabalho_id);
+    } catch {
+      trabalho = null;
+    }
+    // Vale enquanto o trabalho estiver marcado como apresentado e a pessoa continuar entre os coautores.
+    const chave = chaveCoautor(cert.nome);
+    if (!trabalho || !apresentouTrabalho(trabalho) || !coautoresDoTrabalho(trabalho).some((c) => c.chave === chave)) {
+      return { encontrado: false };
+    }
+    return {
+      encontrado: true,
+      certificado: {
+        codigo,
+        nome: cert.nome,
+        curso: "",
+        horas: cargaHorariaCertificado(trabalho),
+        evento: `${EVENTO.nome} — Coautoria do trabalho apresentado`,
         datas: EVENTO.datas,
         emitido_em: cert.emitido_em || cert.created_date,
       },
@@ -208,6 +240,30 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
   }
 
   const { codigo, emitido_em } = await garantirCertificado(base44, resumo);
+  const apresentou = apresentouTrabalho(aluno);
+  const titulo = apresentou ? String(aluno.titulo || "").trim() : "";
+  const formato = apresentou ? (aluno.formato === "banner" ? "Banner" : "Comunicação oral") : "";
+
+  // Quem submeteu e apresentou recebe também um certificado individual para cada coautor (sem CPF).
+  const coautoresCertificados = [];
+  if (apresentou) {
+    for (const coautor of coautoresDoTrabalho(aluno)) {
+      const c = await garantirCertificadoCoautoria(base44, aluno, coautor);
+      coautoresCertificados.push({
+        tipo: "coautoria",
+        codigo: c.codigo,
+        emitido_em: c.emitido_em,
+        nome: coautor.nome,
+        apresentador: aluno.nome,
+        horas: cargaHorariaCertificado(aluno),
+        titulo,
+        formato,
+        evento: EVENTO.nome,
+        datas: EVENTO.datas,
+        local: EVENTO.local,
+      });
+    }
+  }
 
   return {
     status: "aprovado",
@@ -234,6 +290,7 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
       datas: EVENTO.datas,
       local: EVENTO.local,
     },
+    coautores: coautoresCertificados,
   };
 });
 
