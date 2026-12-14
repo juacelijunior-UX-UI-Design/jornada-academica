@@ -123,6 +123,14 @@ export default function ConsultaCertificado() {
     }
   }
 
+  // O botão de cima baixa direto: mostra o certificado e gera o PDF logo depois que ele aparece na tela.
+  async function baixarDireto() {
+    if (gerando) return;
+    setMostrarDocumento(true);
+    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    await baixarPdf();
+  }
+
   const arquivoCoautor = (nome) =>
     `certificado-coautoria-${String(nome || "coautor")
       .normalize("NFD")
@@ -297,7 +305,7 @@ export default function ConsultaCertificado() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMostrarDocumento(true)}
+                  onClick={baixarDireto}
                   disabled={gerando}
                   className="jr-botao jr-botao-primario px-5"
                 >
