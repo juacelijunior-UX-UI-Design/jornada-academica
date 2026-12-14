@@ -207,7 +207,7 @@ export default function PresencasMetricas({ presencas: p, hoje }) {
   return (
     <SecaoMetricas
       id="presencas"
-      numero="1"
+      numero="2"
       Icone={UserRoundCheck}
       titulo="Presenças"
       descricao={

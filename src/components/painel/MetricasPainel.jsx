@@ -17,6 +17,7 @@ import TrabalhosPorArea from "@/components/painel/TrabalhosPorArea";
 import PresencasMetricas from "@/components/painel/PresencasMetricas";
 import SecaoMetricas from "@/components/painel/SecaoMetricas";
 import MetricasNav from "@/components/painel/MetricasNav";
+import CertificadosMetricas from "@/components/painel/CertificadosMetricas";
 
 // Cores (validadas para daltonismo): submissões x participantes; e situação da avaliação.
 const COR = { submissoes: "#0040ce", participantes: "#e0a100", aprovados: "#1f9d55", aguardando: "#9aa3b8", negados: "#d92d20" };
@@ -194,11 +195,13 @@ export default function MetricasPainel() {
     <div className="min-w-0 space-y-7">
       <MetricasNav atualizadoEm={data.atualizado_em} atualizando={isFetching} />
 
+      {data.certificados && <CertificadosMetricas certificados={data.certificados} />}
+
       {data.presencas && <PresencasMetricas presencas={data.presencas} hoje={data.hoje} />}
 
       <SecaoMetricas
         id="inscricoes"
-        numero="2"
+        numero="3"
         Icone={Users}
         titulo="Inscrições"
         descricao="Quantas pessoas se inscreveram, de que tipo e em que dias."
@@ -264,7 +267,7 @@ export default function MetricasPainel() {
 
       <SecaoMetricas
         id="avaliacao"
-        numero="3"
+        numero="4"
         Icone={ClipboardCheck}
         titulo="Avaliação dos trabalhos"
         descricao="Situação de cada submissão e o ritmo dos professores avaliadores."
