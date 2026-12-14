@@ -13,7 +13,7 @@ import {
   UserCheck,
   Users,
 } from "lucide-react";
-import { consultarCertificado, consultarCertificadoOrganizacao } from "@/lib/fn-certificado";
+import { consultarCertificado, consultarCertificadoOrganizacao, registrarDownload } from "@/lib/fn-certificado";
 import { cpfValido, mascaraCpf } from "@/lib/validacao";
 import CertificadoDocumento from "@/components/certificado/CertificadoDocumento";
 
@@ -123,6 +123,9 @@ export default function ConsultaCertificado() {
           ? "certificado-organizacao-6-jornada-academica.pdf"
           : "certificado-vi-jornada-academica.pdf",
       );
+      // Conta o download para as métricas do painel (sem travar o usuário se falhar).
+      const codigo = resultado?.certificado?.codigo;
+      if (codigo) registrarBaixado({ data: { codigo } }).catch(() => {});
     } finally {
       setGerando(false);
     }

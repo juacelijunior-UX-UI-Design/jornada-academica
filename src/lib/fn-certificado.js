@@ -202,3 +202,21 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
     },
   };
 });
+
+// Registra o download do PDF (chamado pelo site logo depois de gerar o arquivo). Só conta para as métricas.
+export const registrarDownload = createServerFn({ method: "POST" }).handler(async ({ data, context }) => {
+  const base44 = context.getBase44().asServiceRole;
+  if (!(await freio(base44, "certificado:download", 300, 60 * 60 * 1000, "Registro de download de certificado"))) return { ok: false };
+  const codigo = String(data?.codigo || "").trim().toUpperCase().slice(0, 20);
+  if (!CODIGO_VALIDO.test(codigo)) return { ok: false };
+  if (!certificadosLiberados(await obterConfiguracao(base44))) return { ok: false };
+  const cert = (await todos(base44.entities.Certificado.filter({ codigo })))[0];
+  if (!cert) return { ok: false };
+  const agora = new Date().toISOString();
+  await base44.entities.Certificado.update(cert.id, {
+    baixado_em: cert.baixado_em || agora,
+    ultimo_download_em: agora,
+    downloads: Number(cert.downloads || 0) + 1,
+  });
+  return { ok: true };
+});

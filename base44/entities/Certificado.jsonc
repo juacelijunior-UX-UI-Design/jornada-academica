@@ -1,6 +1,19 @@
 {
   "name": "Certificado",
   "properties": {
+    "baixado_em": {
+      "description": "Primeira vez que o PDF do certificado foi baixado no site.",
+      "format": "date-time",
+      "type": "string"
+    },
+    "ultimo_download_em": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "downloads": {
+      "description": "Quantas vezes o PDF foi baixado.",
+      "type": "number"
+    },
     "codigo": {
       "description": "C\u00f3digo de autenticidade no formato XXXX-XXXX-XXXX.",
       "type": "string"
@@ -27,7 +40,7 @@
       "type": "number"
     },
     "tipo": {
-      "description": "evento: participante/apresentador. organizacao: monitor que prestou servi\u00e7o (25 h).",
+      "description": "evento: participante/apresentador. organizacao: monitor que prestou servi\u00e7o (30 h).",
       "enum": [
         "evento",
         "organizacao"
