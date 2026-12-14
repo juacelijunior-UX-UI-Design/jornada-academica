@@ -91,13 +91,42 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
   if (!email || documento.length < 5) return { status: "nao_encontrado" };
 
   const membros = await todos(base44.entities.Equipe.filter({ email, perfil: "monitor" }));
-  const membro = membros[0];
+  // Com dois cadastros no mesmo e-mail, vale o que teve o serviço confirmado.
+  const membro = membros.find((m) => m.servico === "aprovado") || membros[0];
   if (!membro) return { status: "nao_encontrado" };
-  const pedidos = await todos(base44.entities.SolicitacaoCheckin.filter({ email }));
-  const pedido = pedidos.find(
-    (p) => (p.matricula && apenasDigitos(p.matricula) === documento) || (p.cpf && apenasDigitos(p.cpf) === documento),
-  );
-  if (!pedido) {
+
+  // Identificação do monitor (e-mail + matrícula ou CPF), tolerante aos erros comuns:
+  // - matrícula com ou sem os zeros da frente (01915841 = 1915841);
+  // - CPF: confere com o pedido de monitor ou com a inscrição no evento feita com o mesmo e-mail;
+  // - pedido feito com outro e-mail: vale a matrícula do pedido com o mesmo nome do cadastro da equipe;
+  // - monitor incluído direto pela coordenação, sem pedido nem inscrição: basta o e-mail confirmado.
+  const semZeros = (v) => apenasDigitos(v).replace(/^0+/, "");
+  const nomeIgual = (a, b) =>
+    String(a || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ") ===
+    String(b || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+  const confere = (p) =>
+    (p.matricula && semZeros(p.matricula) === semZeros(documento)) || (p.cpf && apenasDigitos(p.cpf) === documento);
+
+  let pedidos = await todos(base44.entities.SolicitacaoCheckin.filter({ email }));
+  let pedido = pedidos.find(confere);
+  if (!pedido && !pedidos.length) {
+    const porNome = (await todos(base44.entities.SolicitacaoCheckin.filter({ status: "aprovada" }))).filter((p) =>
+      nomeIgual(p.nome, membro.nome),
+    );
+    pedidos = porNome;
+    pedido = porNome.find(confere);
+  }
+  let porCpfInscricao = false;
+  if (!pedido && documento.length === 11) {
+    const inscricoes = await todos(base44.entities.Participante.filter({ cpf: documento }));
+    porCpfInscricao = inscricoes.some((i) => String(i.email || "").trim().toLowerCase() === email);
+  }
+  let inscricaoDoEmail = [];
+  if (!pedido && !porCpfInscricao && !pedidos.length) {
+    inscricaoDoEmail = await todos(base44.entities.Participante.filter({ email }));
+  }
+  const semDocumentoNoCadastro = !pedido && !porCpfInscricao && !pedidos.length && !inscricaoDoEmail.length;
+  if (!pedido && !porCpfInscricao && !semDocumentoNoCadastro) {
     await falhaIdentificacao(base44, "certificado:organizacao", "E-mail e documento não conferem com um pedido de monitor");
     return { status: "nao_encontrado" };
   }
@@ -106,7 +135,7 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
   if (membro.servico !== "aprovado") return { status: "organizacao_pendente", primeiro_nome: primeiroNome };
 
   const { codigo, emitido_em } = await garantirCertificadoOrganizacao(base44, membro, CARGA_HORARIA_ORGANIZACAO);
-  const porMatricula = pedido.matricula && apenasDigitos(pedido.matricula) === documento;
+  const porMatricula = Boolean(pedido?.matricula && semZeros(pedido.matricula) === semZeros(documento));
   return {
     status: "aprovado",
     tipo: "organizacao",
@@ -116,9 +145,9 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
       codigo,
       emitido_em,
       nome: membro.nome,
-      cpf: porMatricula ? "" : mascaraCpf(apenasDigitos(pedido.cpf)),
+      cpf: porMatricula ? "" : documento.length === 11 ? mascaraCpf(documento) : "",
       matricula: porMatricula ? apenasDigitos(pedido.matricula) : "",
-      curso: pedido.curso || "",
+      curso: pedido?.curso || "",
       horas: CARGA_HORARIA_ORGANIZACAO,
       evento: EVENTO.nome,
       datas: EVENTO.datas,
