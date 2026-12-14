@@ -146,7 +146,7 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
 
           {dados.tipo === "organizacao" ? (
             <>
-              <p style={{ margin: "18px 0 0", maxWidth: 820, fontSize: 18.5, lineHeight: 1.62 }}>
+              <p style={{ margin: "18px 0 0", maxWidth: 900, fontSize: 18.5, lineHeight: 1.62 }}>
                 atuou como <strong>MONITOR(A)</strong> da <strong>{evento}</strong>, realizada nos dias{" "}
                 <strong>09 e 10 de dezembro de 2026</strong>, na UNINASSAU Teresina, com carga horária{" "}
                 <span style={{ whiteSpace: "nowrap" }}>
