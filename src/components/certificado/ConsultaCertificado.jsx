@@ -56,6 +56,9 @@ export default function ConsultaCertificado() {
   const [gerando, setGerando] = useState(false);
   const [mostrarDocumento, setMostrarDocumento] = useState(false);
   const documentoRef = useRef(null);
+  // Certificados individuais dos coautores (gerados junto com o de quem submeteu o trabalho).
+  const coautoresRef = useRef([]);
+  const [gerandoCoautor, setGerandoCoautor] = useState(null);
 
   const linhaPresenca = (p, m) => {
     if (m.modo_aprovacao === "presenca") {
@@ -93,42 +96,50 @@ export default function ConsultaCertificado() {
     }
   }
 
+  // Gera o PDF de um documento já desenhado na página e conta o download para as métricas.
+  async function gerarPdf(elemento, arquivo, codigo) {
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import("html2canvas"), import("jspdf")]);
+    const canvas = await html2canvas(elemento, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+    const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [1123, 700] });
+    pdf.addImage(canvas.toDataURL("image/jpeg", 0.96), "JPEG", 0, 0, 1123, 700);
+    pdf.save(arquivo);
+    // Conta o download para as métricas do painel (sem travar o usuário se falhar).
+    if (codigo) registrarBaixado({ data: { codigo } }).catch(() => {});
+  }
+
   async function baixarPdf() {
     if (!documentoRef.current || gerando) return;
     setGerando(true);
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
-        import("html2canvas"),
-        import("jspdf"),
-      ]);
-      const canvas = await html2canvas(documentoRef.current, {
-        scale: 2,
-        backgroundColor: "#ffffff",
-        useCORS: true,
-      });
-      const pdf = new jsPDF({
-        orientation: "landscape",
-        unit: "px",
-        format: [1123, 700],
-      });
-      pdf.addImage(
-        canvas.toDataURL("image/jpeg", 0.96),
-        "JPEG",
-        0,
-        0,
-        1123,
-        700,
-      );
-      pdf.save(
+      await gerarPdf(
+        documentoRef.current,
         resultado?.tipo === "organizacao"
           ? "certificado-organizacao-6-jornada-academica.pdf"
           : "certificado-vi-jornada-academica.pdf",
+        resultado?.certificado?.codigo,
       );
-      // Conta o download para as métricas do painel (sem travar o usuário se falhar).
-      const codigo = resultado?.certificado?.codigo;
-      if (codigo) registrarBaixado({ data: { codigo } }).catch(() => {});
     } finally {
       setGerando(false);
+    }
+  }
+
+  const arquivoCoautor = (nome) =>
+    `certificado-coautoria-${String(nome || "coautor")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")}.pdf`;
+
+  async function baixarCoautor(i) {
+    const c = resultado?.coautores?.[i];
+    const el = coautoresRef.current[i];
+    if (!c || !el || gerandoCoautor !== null) return;
+    setGerandoCoautor(i);
+    try {
+      await gerarPdf(el, arquivoCoautor(c.nome), c.codigo);
+    } finally {
+      setGerandoCoautor(null);
     }
   }
 
@@ -298,6 +309,42 @@ export default function ConsultaCertificado() {
                   {gerando ? "Gerando PDF..." : "Baixar certificado (PDF)"}
                 </button>
               </div>
+
+              {resultado.coautores?.length > 0 && (
+                <div className="mt-5 rounded-xl border border-linea bg-fundo/60 p-4">
+                  <h3 className="flex items-center gap-2 font-heading text-[1.02rem] font-extrabold text-navy">
+                    <Users className="h-5 w-5 text-royal" aria-hidden="true" />
+                    Certificados dos coautores
+                  </h3>
+                  <p className="mb-3 mt-1 text-[0.9rem] text-tinta-suave">
+                    Cada coautor do seu trabalho tem um certificado individual de coautoria ({resultado.coautores[0].horas}{" "}
+                    horas), com código de autenticidade próprio. Baixe e envie para cada um.
+                  </p>
+                  <ul className="grid gap-2">
+                    {resultado.coautores.map((c, i) => (
+                      <li
+                        key={c.codigo}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-linea bg-white px-3 py-2"
+                      >
+                        <span className="min-w-0 break-words font-semibold text-tinta">{c.nome}</span>
+                        <button
+                          type="button"
+                          onClick={() => baixarCoautor(i)}
+                          disabled={gerandoCoautor !== null}
+                          className="jr-botao jr-botao-contorno !min-h-10 px-3 text-[0.88rem]"
+                        >
+                          {gerandoCoautor === i ? (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Download className="h-4 w-4" aria-hidden="true" />
+                          )}
+                          {gerandoCoautor === i ? "Gerando..." : "Baixar PDF"}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </>
           )}
 
@@ -386,6 +433,20 @@ export default function ConsultaCertificado() {
               {gerando ? "Gerando PDF..." : "Baixar certificado (PDF)"}
             </button>
           </div>
+        </div>
+      )}
+
+      {resultado?.status === "aprovado" && resultado.coautores?.length > 0 && (
+        <div aria-hidden="true" style={{ position: "fixed", left: -20000, top: 0, pointerEvents: "none" }}>
+          {resultado.coautores.map((c, i) => (
+            <CertificadoDocumento
+              key={c.codigo}
+              ref={(el) => {
+                coautoresRef.current[i] = el;
+              }}
+              dados={c}
+            />
+          ))}
         </div>
       )}
     </>
