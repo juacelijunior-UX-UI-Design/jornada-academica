@@ -145,11 +145,17 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             )}
 
           {dados.tipo === "organizacao" ? (
-            <p style={{ margin: "18px 0 0", maxWidth: 820, fontSize: 18.5, lineHeight: 1.62 }}>
-              atuou como <strong>MONITOR(A)</strong>, integrando a <strong>ORGANIZAÇÃO</strong> da <strong>{evento}</strong>,
-              realizada nos dias <strong>{dados.datas}</strong>, na {dados.local}, com carga horária total de{" "}
-              <strong>{dados.horas} horas</strong>.
-            </p>
+            <>
+              <p style={{ margin: "18px 0 0", maxWidth: 820, fontSize: 18.5, lineHeight: 1.62 }}>
+                atuou como <strong>MONITOR(A)</strong> da <strong>{evento}</strong>, realizada nos dias{" "}
+                <strong>09 e 10 de dezembro de 2026</strong>, na UNINASSAU Teresina, com carga horária de{" "}
+                <strong>{dados.horas} horas</strong>.
+              </p>
+              <p style={{ margin: "12px 0 0", maxWidth: 800, fontSize: 16.5, lineHeight: 1.55, color: "#3b4463" }}>
+                Agradecemos o empenho, a responsabilidade e o excelente desempenho demonstrados, que foram fundamentais
+                para o sucesso do evento.
+              </p>
+            </>
           ) : dados.apresentou && dados.titulo ? (
             <p style={{ margin: "16px 0 0", maxWidth: 930, fontSize: fonteTexto, lineHeight: 1.55 }}>
               apresentou o trabalho <strong>“{String(dados.titulo).trim().toLocaleUpperCase("pt-BR")}”</strong>,{" "}
