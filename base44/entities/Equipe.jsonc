@@ -65,6 +65,10 @@
     "servico_por_email": {
       "type": "string"
     },
+    "ver_notas": {
+      "description": "Permiss\u00e3o extra: s\u00f3 consulta as notas das fichas de avalia\u00e7\u00e3o (Ranking), sem editar.",
+      "type": "boolean"
+    },
     "valida_monitores": {
       "description": "Permiss\u00e3o extra: valida quais monitores prestaram servi\u00e7o (libera o certificado de organiza\u00e7\u00e3o).",
       "type": "boolean"

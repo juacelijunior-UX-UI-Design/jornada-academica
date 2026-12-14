@@ -7,7 +7,7 @@ import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 import { LOGO_JORNADA, LOGO_UNINASSAU } from "@/lib/evento";
 import { meuAcesso } from "@/lib/fn-equipe";
-import { PERFIS, ehEquipe, podeAcessar, primeiraSecao, secaoDaRota, temPainel } from "@/lib/perfis";
+import { PERFIS, ehEquipe, entraNoPainel, podeAcessar, primeiraSecao, secaoDaRota } from "@/lib/perfis";
 import PainelNav from "@/components/painel/PainelNav";
 
 export const Route = createFileRoute("/_authed/painel")({
@@ -19,12 +19,12 @@ export const Route = createFileRoute("/_authed/painel")({
 function PainelLayout() {
   const acesso = Route.useLoaderData();
   const { logout } = useAuth();
-  const liberado = temPainel(acesso.perfil);
+  const permissoes = acesso.permissoes || [];
+  const liberado = entraNoPainel(acesso.perfil, permissoes);
   const encerrado = !liberado && ehEquipe(acesso.perfil);
   const { pathname } = useLocation();
   // Cada perfil só abre as seções dele (o monitor, por exemplo, só Chamada e Check-in).
   const secao = secaoDaRota(pathname);
-  const permissoes = acesso.permissoes || [];
   const bloqueada = liberado && secao && !podeAcessar(acesso.perfil, secao, permissoes);
   const inicio = primeiraSecao(acesso.perfil, permissoes);
 

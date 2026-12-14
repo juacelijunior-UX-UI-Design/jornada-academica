@@ -61,6 +61,8 @@ export const SECOES_PAINEL = [
     to: "/painel/fichas",
     grupo: "evento",
     perfis: PERFIS_FICHAS,
+    // Quem tem a permissão extra "ver_notas" (ex.: uma professora) só consulta o Ranking, sem editar.
+    permissao: "ver_notas",
     resumo: "Ficha de cada trabalho com notas de 0 a 10 por critério e total somado automaticamente.",
   },
   {
@@ -130,9 +132,13 @@ export const SECOES_PAINEL = [
 
 export const podeAcessar = (perfil, secao, permissoes = []) => {
   const s = SECOES_PAINEL.find((x) => x.id === secao);
-  if (!s || !perfil || !temPainel(perfil)) return false;
-  return s.perfis.includes(perfil) || Boolean(s.permissao && (permissoes || []).includes(s.permissao));
+  if (!s || !perfil) return false;
+  if (temPainel(perfil) && s.perfis.includes(perfil)) return true;
+  return Boolean(s.permissao && (permissoes || []).includes(s.permissao));
 };
+
+// Entra no painel: administração e suporte, ou quem recebeu a permissão extra de consultar as notas.
+export const entraNoPainel = (perfil, permissoes = []) => temPainel(perfil) || (permissoes || []).includes("ver_notas");
 
 export const ehEquipe = (perfil) => PERFIS_EQUIPE.includes(perfil);
 
@@ -148,7 +154,7 @@ export function secaoDaRota(caminho) {
 // Primeira seção liberada para o perfil (para onde ele vai ao abrir o painel).
 // Professores e avaliadores caem direto nas Fichas de avaliação.
 export const primeiraSecao = (perfil, permissoes = []) => {
-  if (!temPainel(perfil)) return null;
+  if (!entraNoPainel(perfil, permissoes)) return null;
   return SECOES_PAINEL.find((s) => podeAcessar(perfil, s.id, permissoes)) ?? null;
 };
 

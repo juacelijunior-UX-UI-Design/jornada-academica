@@ -44,7 +44,9 @@ function fichasUnicas(fichas) {
 
 async function acesso(base44, user) {
   const a = await acessoDe(base44, user);
-  return { ...a, pode: permitido(a.perfil, PERFIS_FICHAS), gestao: permitido(a.perfil, PERFIS_GESTAO) };
+  const gestao = permitido(a.perfil, PERFIS_GESTAO);
+  // "ver_notas": só consulta o ranking e as notas de cada trabalho (sem editar e sem dados pessoais).
+  return { ...a, pode: permitido(a.perfil, PERFIS_FICHAS), gestao, verNotas: gestao || (a.permissoes || []).includes("ver_notas") };
 }
 
 // Professores e avaliadores só abrem as fichas nos dias do evento; administração e suporte, sempre.
@@ -178,9 +180,10 @@ export const obterFicha = createServerFn({ method: "GET" })
         id: p.id,
         tipo: p.tipo,
         nome: p.nome,
-        email: p.email,
-        telefone: p.telefone,
-        matricula: p.matricula || "",
+        // Quem só consulta as notas não recebe contato, CPF, matrícula nem o arquivo.
+        email: a.gestao ? p.email : "",
+        telefone: a.gestao ? p.telefone : "",
+        matricula: a.gestao ? p.matricula || "" : "",
         instituicao: p.tipo === "aluno" ? p.instituicao || INSTITUICAO_ALUNO : p.instituicao || "",
         curso: cursoPadrao(p.curso || ""),
         disciplina: p.disciplina || "",
@@ -189,10 +192,10 @@ export const obterFicha = createServerFn({ method: "GET" })
         titulo: p.titulo || "",
         resumo: p.resumo || "",
         coautores: Array.isArray(p.coautores) ? p.coautores : [],
-        cpf: mascararCpf(p.cpf),
-        arquivo_nome: p.arquivo_nome || "",
-        arquivo_tamanho: p.arquivo_tamanho || 0,
-        tem_arquivo: Boolean(p.arquivo_uri),
+        cpf: a.gestao ? mascararCpf(p.cpf) : "",
+        arquivo_nome: a.gestao ? p.arquivo_nome || "" : "",
+        arquivo_tamanho: a.gestao ? p.arquivo_tamanho || 0 : 0,
+        tem_arquivo: a.gestao && Boolean(p.arquivo_uri),
         criado_em: p.created_date || "",
         avaliacao: situacao(p.avaliacao),
       },
@@ -414,7 +417,7 @@ export const rankingFichas = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
-    if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem o ranking." };
+    if (!a.verNotas) return { ok: false, erro: "Seu perfil não tem acesso às notas das fichas." };
     const [inscritos, fichas] = await Promise.all([
       listarTudo(base44.entities.Participante, "-created_date"),
       listarTudo(base44.entities.FichaAvaliacao).then(fichasUnicas),
@@ -455,7 +458,7 @@ export const detalheRanking = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44().asServiceRole;
     const a = await acesso(base44, context.user);
-    if (!a.gestao) return { ok: false, erro: "Apenas administração e suporte veem o ranking." };
+    if (!a.verNotas) return { ok: false, erro: "Seu perfil não tem acesso às notas das fichas." };
     let p = null;
     try {
       p = await base44.entities.Participante.get(data.id);

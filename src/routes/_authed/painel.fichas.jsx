@@ -34,7 +34,9 @@ function FichasPage() {
   const acesso = useServerFn(meuAcesso);
   const { data: ac } = useQuery({ queryKey: ["meu-acesso"], queryFn: () => acesso(), staleTime: 60000 });
   const gestao = PERFIS_GESTAO.includes(ac?.perfil);
-  const aba = !gestao ? "fichas" : busca.aba || "fichas";
+  // Permissão "ver_notas" (sem perfil de gestão): só o Ranking, em modo consulta.
+  const soNotas = !gestao && (ac?.permissoes || []).includes("ver_notas");
+  const aba = soNotas ? "ranking" : !gestao ? "fichas" : busca.aba || "fichas";
   const ir = (mudancas) => navigate({ search: (s) => ({ ...s, ...mudancas }) });
 
   const abas = [
@@ -77,7 +79,7 @@ function FichasPage() {
 
       {aba === "fichas" && gestao && !busca.trabalho && <FichasIndicador />}
 
-      {aba === "fichas" && (
+      {aba === "fichas" && !soNotas && (
         <FichasPainel
           trabalho={busca.trabalho}
           avaliadorChave={busca.avaliador}

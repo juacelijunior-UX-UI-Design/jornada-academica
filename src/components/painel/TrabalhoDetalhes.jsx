@@ -228,11 +228,13 @@ export default function TrabalhoDetalhes({ inscrito: i, onFechar, rodape = null,
                     {dataBr(i.criado_em)} às {horaBr(i.criado_em)}
                   </Dado>
                 )}
-                <Dado Icone={Mail} rotulo="E-mail" largo>
-                  <a href={`mailto:${i.email}`} title={i.email} className="break-all">
-                    {i.email}
-                  </a>
-                </Dado>
+                {i.email && (
+                  <Dado Icone={Mail} rotulo="E-mail" largo>
+                    <a href={`mailto:${i.email}`} title={i.email} className="break-all">
+                      {i.email}
+                    </a>
+                  </Dado>
+                )}
                 {i.telefone && (
                   <Dado Icone={Phone} rotulo="Telefone">
                     <a href={`tel:+55${String(i.telefone).replace(/\D/g, "")}`} className="whitespace-nowrap">

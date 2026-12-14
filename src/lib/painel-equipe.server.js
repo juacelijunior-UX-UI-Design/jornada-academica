@@ -24,11 +24,14 @@ export async function resolverPerfil(base44, user) {
 export async function permissoesDe(base44, user, perfil) {
   if (perfil === "administrador") return ["valida_monitores", "checkin"];
   // Fora da administração e do suporte, nenhuma permissão extra vale (painel encerrado para esses perfis).
-  if (!user?.email || !temPainel(perfil)) return [];
+  if (!user?.email) return [];
   const email = String(user.email).toLowerCase();
   const membros = await todos(base44.entities.Equipe.filter({ email }));
   const ativo = membros.find((m) => m.ativo !== false);
+  // Consulta das notas das fichas (só leitura): vale para qualquer membro ativo da equipe com a marcação.
+  if (!temPainel(perfil)) return ativo?.ver_notas ? ["ver_notas"] : [];
   const lista = [];
+  if (ativo?.ver_notas) lista.push("ver_notas");
   if (ativo?.valida_monitores) lista.push("valida_monitores");
   if (ativo?.faz_checkin) lista.push("checkin");
   return lista;
