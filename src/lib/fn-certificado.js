@@ -145,7 +145,8 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
       codigo,
       emitido_em,
       nome: membro.nome,
-      cpf: porMatricula ? "" : documento.length === 11 ? mascaraCpf(documento) : "",
+      // Só aparece no certificado o CPF que conferiu com o pedido ou com a inscrição.
+      cpf: porMatricula ? "" : (pedido?.cpf && apenasDigitos(pedido.cpf) === documento) || porCpfInscricao ? mascaraCpf(documento) : "",
       matricula: porMatricula ? apenasDigitos(pedido.matricula) : "",
       curso: pedido?.curso || "",
       horas: CARGA_HORARIA_ORGANIZACAO,
