@@ -148,8 +148,10 @@ const CertificadoDocumento = forwardRef(function CertificadoDocumento({ dados },
             <>
               <p style={{ margin: "18px 0 0", maxWidth: 820, fontSize: 18.5, lineHeight: 1.62 }}>
                 atuou como <strong>MONITOR(A)</strong> da <strong>{evento}</strong>, realizada nos dias{" "}
-                <strong>09 e 10 de dezembro de 2026</strong>, na UNINASSAU Teresina, com carga horária de{" "}
-                <strong>{dados.horas} horas</strong>.
+                <strong>09 e 10 de dezembro de 2026</strong>, na UNINASSAU Teresina, com carga horária{" "}
+                <span style={{ whiteSpace: "nowrap" }}>
+                  de <strong>{dados.horas} horas</strong>.
+                </span>
               </p>
               <p style={{ margin: "12px 0 0", maxWidth: 800, fontSize: 16.5, lineHeight: 1.55, color: "#3b4463" }}>
                 Agradecemos o empenho, a responsabilidade e o excelente desempenho demonstrados, que foram fundamentais
