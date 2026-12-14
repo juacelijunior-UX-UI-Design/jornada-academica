@@ -125,7 +125,9 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
   if (!pedido && !porCpfInscricao && !pedidos.length) {
     inscricaoDoEmail = await todos(base44.entities.Participante.filter({ email }));
   }
-  const semDocumentoNoCadastro = !pedido && !porCpfInscricao && !pedidos.length && !inscricaoDoEmail.length;
+  // Só para quem a coordenação marcou como tendo prestado o serviço.
+  const semDocumentoNoCadastro =
+    membro.servico === "aprovado" && !pedido && !porCpfInscricao && !pedidos.length && !inscricaoDoEmail.length;
   if (!pedido && !porCpfInscricao && !semDocumentoNoCadastro) {
     await falhaIdentificacao(base44, "certificado:organizacao", "E-mail e documento não conferem com um pedido de monitor");
     return { status: "nao_encontrado" };
