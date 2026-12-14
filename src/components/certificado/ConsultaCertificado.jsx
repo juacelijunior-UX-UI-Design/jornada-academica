@@ -44,6 +44,7 @@ function Caixa({ tipo, titulo, texto }) {
 export default function ConsultaCertificado() {
   const consultar = useServerFn(consultarCertificado);
   const consultarOrganizacao = useServerFn(consultarCertificadoOrganizacao);
+  const registrarBaixado = useServerFn(registrarDownload);
   // "evento": participante ou apresentador (CPF). "organizacao": monitor da equipe (matrícula ou CPF).
   const [modo, setModo] = useState("evento");
   const [documento, setDocumento] = useState("");

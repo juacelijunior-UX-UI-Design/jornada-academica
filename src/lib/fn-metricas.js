@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireUser } from "@/lib/auth-middleware";
-import { todos, listarTudo } from "@/lib/jornada.server";
+import { todos, listarTudo, calcularResumo } from "@/lib/jornada.server";
 import { acessoDe } from "@/lib/painel-equipe.server";
 import { cursoPadrao } from "@/lib/evento";
 import { apresentacaoDe, DIAS_CRONOGRAMA } from "@/lib/cronograma";
@@ -157,6 +157,10 @@ export const metricasPainel = createServerFn({ method: "GET" })
       listarTudo(base44.entities.Sessao, "data"),
       listarTudo(base44.entities.FichaAvaliacao, "-updated_date").catch(() => []),
     ]);
+    const [resumo, certificados] = await Promise.all([
+      calcularResumo(base44).catch(() => ({ alunos: [] })),
+      listarTudo(base44.entities.Certificado).catch(() => []),
+    ]);
     const equipe = equipeToda.filter((m) => m.perfil === "professor");
     const agora = Date.now();
     const hoje = diaBr(new Date(agora).toISOString());
@@ -288,8 +292,53 @@ export const metricasPainel = createServerFn({ method: "GET" })
       d.total += 1;
       if (comFichaIds.has(t.id)) d.com += 1;
     }
+    // ---- certificados: total do evento (quem tem direito), emitidos (código gerado) e baixados (PDF) ----
+    const certPorPessoa = new Map();
+    for (const c of certificados) {
+      if (!c.codigo) continue;
+      const chave = c.tipo === "organizacao" ? `o:${c.equipe_id || c.participante_id}` : `e:${c.participante_id}`;
+      const atual = certPorPessoa.get(chave);
+      if (!atual || (c.baixado_em && !atual.baixado_em)) certPorPessoa.set(chave, c);
+    }
+    const grupoCert = (rotulo, chaves) => {
+      let emitidos = 0;
+      let baixados = 0;
+      let downloads = 0;
+      let hoje_baixados = 0;
+      for (const k of chaves) {
+        const c = certPorPessoa.get(k);
+        if (!c) continue;
+        emitidos += 1;
+        if (c.baixado_em) {
+          baixados += 1;
+          downloads += Number(c.downloads || 1);
+          if (diaBr(c.baixado_em) === hoje) hoje_baixados += 1;
+        }
+      }
+      return { rotulo, total: chaves.length, emitidos, baixados, downloads, hoje_baixados };
+    };
+    const aptos = (resumo.alunos || []).filter((a) => a.elegivel);
+    const gruposCert = [
+      grupoCert("Apresentadores (20 h)", aptos.filter((a) => a.tipo !== "participante").map((a) => `e:${a.id}`)),
+      grupoCert("Participantes (4 h)", aptos.filter((a) => a.tipo === "participante").map((a) => `e:${a.id}`)),
+      grupoCert(
+        "Monitores (30 h)",
+        equipeToda.filter((m) => m.perfil === "monitor" && m.servico === "aprovado").map((m) => `o:${m.id}`),
+      ),
+    ];
+    const somaCert = (campo) => gruposCert.reduce((s, g) => s + g[campo], 0);
+    const certificadosResumo = {
+      total: somaCert("total"),
+      emitidos: somaCert("emitidos"),
+      baixados: somaCert("baixados"),
+      downloads: somaCert("downloads"),
+      hoje_baixados: somaCert("hoje_baixados"),
+      grupos: gruposCert,
+    };
+
     return {
       ok: true,
+      certificados: certificadosResumo,
       atualizado_em: new Date(agora).toISOString(),
       hoje,
       totais: {
