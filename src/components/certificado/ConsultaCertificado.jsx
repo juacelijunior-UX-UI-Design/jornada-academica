@@ -415,7 +415,7 @@ export default function ConsultaCertificado() {
                 titulo="Por segurança, entre com sua conta para consultar"
                 texto="A consulta está temporariamente disponível só para quem entra com a conta. Entre usando o mesmo e-mail informado aqui e consulte de novo."
               />
-              <a href="/login?returnTo=%2Fcertificado" className="jr-btn jr-btn-primario inline-flex">
+              <a href="/login?returnTo=%2Fcertificado" className="jr-botao jr-botao-cta inline-flex">
                 Entrar e consultar
               </a>
             </div>
