@@ -146,7 +146,8 @@ export const consultarCorrecao = createServerFn({ method: "POST" }).handler(asyn
   if (!(await freio(base44, "correcao:consultar", 300, 60 * 60 * 1000, "Consulta de correção do trabalho"))) {
     return { encontrado: false, erro: NAO_ENCONTRADO };
   }
-  const p = await localizar(base44, data);
+  const p = await localizar(base44, data, context);
+  if (p?.protegido) return { encontrado: false, erro: MSG_PROTEGIDO };
   if (!p) return { encontrado: false, erro: NAO_ENCONTRADO };
   const pedidos = (await todos(base44.entities.SolicitacaoCorrecao.filter({ participante_id: p.id }))).sort((a, b) =>
     String(b.created_date || "").localeCompare(String(a.created_date || "")),
@@ -170,7 +171,8 @@ export const solicitarCorrecao = createServerFn({ method: "POST" }).handler(asyn
   if (!(await freio(base44, "correcao:solicitar", 60, 60 * 60 * 1000, "Pedido de correção do trabalho"))) {
     return { ok: false, erro: "Recebemos muitos pedidos deste acesso em pouco tempo. Aguarde alguns minutos e tente novamente." };
   }
-  const p = await localizar(base44, data);
+  const p = await localizar(base44, data, context);
+  if (p?.protegido) return { ok: false, erro: MSG_PROTEGIDO };
   if (!p) return { ok: false, erro: NAO_ENCONTRADO };
   if (p.avaliacao === "negado") return { ok: false, erro: "Trabalhos recusados não recebem certificado de apresentação." };
   if (!correcoesAbertas()) return { ok: false, erro: MSG_ENCERRADO };
@@ -228,7 +230,8 @@ export const cancelarCorrecao = createServerFn({ method: "POST" }).handler(async
   }
   // Depois do prazo, nada muda nos pedidos (a decisão fica só com a administração e o suporte).
   if (!correcoesAbertas()) return { ok: false, erro: MSG_ENCERRADO };
-  const p = await localizar(base44, data);
+  const p = await localizar(base44, data, context);
+  if (p?.protegido) return { ok: false, erro: MSG_PROTEGIDO };
   if (!p) {
     await falhaIdentificacao(base44, "correcao", "E-mail e CPF não conferem com um trabalho inscrito");
     return { ok: false, erro: NAO_ENCONTRADO };

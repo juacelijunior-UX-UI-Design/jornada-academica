@@ -402,10 +402,23 @@ export default function ConsultaCertificado() {
               titulo={modo === "organizacao" ? "Não encontramos seu cadastro de monitor" : "Não encontramos sua inscrição"}
               texto={
                 modo === "organizacao"
-                  ? "Confira se o e-mail e a matrícula (ou o CPF) são os mesmos do pedido para ser monitor."
+                  ? "Confira se o e-mail e a matrícula (ou o CPF) são os mesmos do pedido para ser monitor. Se a coordenação incluiu você direto na equipe, sem pedido de monitor, entre com sua conta (mesmo e-mail) e consulte de novo."
                   : "Confira se o CPF e o e-mail são os mesmos usados na inscrição."
               }
             />
+          )}
+
+          {resultado.status === "entrar_necessario" && (
+            <div className="space-y-3">
+              <Caixa
+                tipo="info"
+                titulo="Por segurança, entre com sua conta para consultar"
+                texto="A consulta está temporariamente disponível só para quem entra com a conta. Entre usando o mesmo e-mail informado aqui e consulte de novo."
+              />
+              <a href="/login?returnTo=%2Fcertificado" className="jr-btn jr-btn-primario inline-flex">
+                Entrar e consultar
+              </a>
+            </div>
           )}
 
           {resultado.status === "erro" && (
