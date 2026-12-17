@@ -54,3 +54,13 @@ export async function permitir(base44, chave, maximo, janelaMs) {
     return naMemoria(chave, maximo, janelaMs);
   }
 }
+// Só lê o contador (sem registrar tentativa): quantas vezes a chave foi usada na janela atual.
+export async function contagemAtual(base44, chave) {
+  try {
+    const registro = (await base44.entities.FreioTentativa.filter({ chave }))[0];
+    if (!registro || !(Date.parse(registro.expira_em) > Date.now())) return 0;
+    return Number(registro.total || 0);
+  } catch {
+    return 0;
+  }
+}

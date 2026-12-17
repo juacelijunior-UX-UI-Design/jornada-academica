@@ -5,7 +5,7 @@ import { acessoDe, permitido } from "@/lib/painel-equipe.server";
 import { apenasDigitos } from "@/lib/validacao";
 import { PERFIS_GESTAO } from "@/lib/perfis";
 import { MAX_COAUTORES, PRAZO_CORRECOES, correcoesAbertas, cursoPadrao } from "@/lib/evento";
-import { falhaIdentificacao, freio } from "@/lib/seguranca.server";
+import { emailDaSessao, falhaIdentificacao, freio, modoProtegido } from "@/lib/seguranca.server";
 
 // Pedidos de correção do trabalho: quem submeteu pede, na página "Correção do trabalho" (e-mail e CPF, sem login), para corrigir o título,
 // o nome do apresentador ou os coautores. Nada muda no cadastro até a administração ou o suporte aprovar.
@@ -126,10 +126,14 @@ const dadosAtuais = (p) => ({
 
 // Identificação pública (sem login): e-mail e CPF da inscrição, juntos. Nunca revela se um CPF existe.
 const NAO_ENCONTRADO = "Não encontramos um trabalho submetido com esse e-mail e CPF. Use os mesmos dados da inscrição.";
-async function localizar(base44, data) {
+const MSG_PROTEGIDO =
+  "Por segurança, a consulta está temporariamente disponível só para quem entra com a conta. Clique em Entrar (no topo do site), use o mesmo e-mail da inscrição e tente de novo.";
+async function localizar(base44, data, context) {
   const cpf = apenasDigitos(data?.cpf);
   const email = String(data?.email || "").trim().toLowerCase();
   if (cpf.length !== 11 || !email) return null;
+  // Sob ataque distribuído (modo protegido), só consulta quem entrou com a conta do mesmo e-mail.
+  if ((await modoProtegido(base44, "correcao")) && (await emailDaSessao(context)) !== email) return { protegido: true };
   const lista = await todos(base44.entities.Participante.filter({ cpf }));
   const achado = lista.find((p) => String(p.email || "").trim().toLowerCase() === email && ehSubmissao(p)) || null;
   if (!achado) await falhaIdentificacao(base44, "correcao", "E-mail e CPF não conferem com um trabalho inscrito");

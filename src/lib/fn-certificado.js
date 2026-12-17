@@ -10,7 +10,7 @@ import {
   garantirCertificadoOrganizacao,
 } from "@/lib/certificado.server";
 import { CARGA_HORARIA_ORGANIZACAO } from "@/lib/perfis";
-import { falhaIdentificacao, freio } from "@/lib/seguranca.server";
+import { emailDaSessao, falhaIdentificacao, freio, modoProtegido } from "@/lib/seguranca.server";
 import {
   calcularResumo,
   certificadosLiberados,
@@ -121,6 +121,9 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
   const email = String(data?.email || "").trim().toLowerCase();
   const documento = apenasDigitos(data?.documento);
   if (!email || documento.length < 5) return { status: "nao_encontrado" };
+  // Sob ataque distribuído (modo protegido), só consulta quem entrou com a conta do mesmo e-mail.
+  const logadoComEsteEmail = (await emailDaSessao(context)) === email;
+  if (!logadoComEsteEmail && (await modoProtegido(base44, "certificado:organizacao"))) return { status: "entrar_necessario" };
 
   const membros = await todos(base44.entities.Equipe.filter({ email, perfil: "monitor" }));
   // Com dois cadastros no mesmo e-mail, vale o que teve o serviço confirmado.
@@ -157,8 +160,10 @@ export const consultarCertificadoOrganizacao = createServerFn({ method: "POST" }
   if (!pedido && !porCpfInscricao && !pedidos.length) {
     inscricaoDoEmail = await todos(base44.entities.Participante.filter({ email }));
   }
-  // Só para quem a coordenação marcou como tendo prestado o serviço.
+  // Só para quem a coordenação marcou como tendo prestado o serviço. Sem documento para conferir,
+  // a prova de identidade é a conta logada com o mesmo e-mail (o cadastro confirma o e-mail por código).
   const semDocumentoNoCadastro =
+    logadoComEsteEmail &&
     membro.servico === "aprovado" && !pedido && !porCpfInscricao && !pedidos.length && !inscricaoDoEmail.length;
   if (!pedido && !porCpfInscricao && !semDocumentoNoCadastro) {
     await falhaIdentificacao(base44, "certificado:organizacao", "E-mail e documento não conferem com um pedido de monitor");
@@ -210,6 +215,10 @@ export const consultarCertificado = createServerFn({ method: "POST" }).handler(a
   const cpf = apenasDigitos(data.cpf);
   const email = String(data.email || "").trim().toLowerCase();
   if (cpf.length !== 11 || !email) return { status: "nao_encontrado" };
+  // Sob ataque distribuído (modo protegido), só consulta quem entrou com a conta do mesmo e-mail.
+  if ((await modoProtegido(base44, "certificado:consulta")) && (await emailDaSessao(context)) !== email) {
+    return { status: "entrar_necessario" };
+  }
 
   const encontrados = await todos(base44.entities.Participante.filter({ cpf }));
   const aluno = encontrados.find((p) => String(p.email).toLowerCase() === email);

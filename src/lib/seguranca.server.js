@@ -2,7 +2,7 @@
 // Duas camadas: um freio por origem em cada rota pública e um e-mail de alerta
 // quando o freio estoura ou quando alguém erra os dados de identificação repetidas vezes.
 import { enviarPorGmail } from "@/lib/gmail.server";
-import { ipDoPedido, permitir } from "@/lib/limite.server";
+import { contagemAtual, ipDoPedido, permitir } from "@/lib/limite.server";
 
 // Quem recebe os avisos de segurança do site.
 export const EMAIL_SEGURANCA = "juacelijunior@gmail.com";
@@ -81,13 +81,42 @@ export async function freioGeral(base44, chave, maximo, janelaMs, descricao) {
   return false;
 }
 
+// Modo protegido: se, somando TODOS os acessos, houver mais de LIMITE_FALHAS_GERAL tentativas com dados
+// que não conferem em uma hora, a consulta passa a exigir login com o mesmo e-mail informado.
+// É o que segura um teste de dados vindo de muitos endereços (que o freio por origem não vê), sem
+// travar o site para ninguém: quem é dono dos dados entra com a conta e consulta normalmente.
+const LIMITE_FALHAS_GERAL = 150;
+const JANELA_FALHAS_GERAL = 60 * 60 * 1000;
+const chaveFalhaGeral = (rota) => `falha-geral:${rota}`;
+
 // Conta as tentativas com dados que não conferem (CPF, e-mail, matrícula ou código).
 // Ao passar de 10 em 15 minutos, avisa: é o sinal típico de alguém testando dados de outras pessoas.
 export async function falhaIdentificacao(base44, rota, descricao) {
+  if (!(await permitir(base44, chaveFalhaGeral(rota), LIMITE_FALHAS_GERAL, JANELA_FALHAS_GERAL))) {
+    await alertarSeguranca(base44, {
+      tipo: "Modo protegido ativado",
+      detalhe: `${descricao}: mais de ${LIMITE_FALHAS_GERAL} tentativas com dados que não conferem em 1 hora, somando todos os acessos. Por 1 hora, a consulta exige login com o mesmo e-mail.`,
+      rota,
+    });
+  }
   if (await permitir(base44, `falha:${rota}:${ipDoPedido()}`, 10, 15 * 60 * 1000)) return;
   await alertarSeguranca(base44, {
     tipo: "Tentativas com dados que não conferem",
     detalhe: `${descricao}: mais de 10 tentativas em 15 minutos.`,
     rota,
   });
+}
+
+export async function modoProtegido(base44, rota) {
+  return (await contagemAtual(base44, chaveFalhaGeral(rota))) > LIMITE_FALHAS_GERAL;
+}
+
+// E-mail da conta logada que fez o pedido (já confirmado por código no cadastro), ou "" se anônimo.
+export async function emailDaSessao(context) {
+  try {
+    const user = await context.getBase44().auth.me();
+    return String(user?.email || "").trim().toLowerCase();
+  } catch {
+    return "";
+  }
 }
