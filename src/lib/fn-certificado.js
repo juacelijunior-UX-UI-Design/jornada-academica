@@ -303,6 +303,8 @@ export const registrarDownload = createServerFn({ method: "POST" }).handler(asyn
   if (!certificadosLiberados(await obterConfiguracao(base44))) return { ok: false };
   const cert = (await todos(base44.entities.Certificado.filter({ codigo })))[0];
   if (!cert) return { ok: false };
+  // Repetições em menos de 1 minuto não contam: evita inflar as métricas chamando a rota em sequência.
+  if (cert.ultimo_download_em && Date.now() - Date.parse(cert.ultimo_download_em) < 60 * 1000) return { ok: true };
   const agora = new Date().toISOString();
   await base44.entities.Certificado.update(cert.id, {
     baixado_em: cert.baixado_em || agora,
